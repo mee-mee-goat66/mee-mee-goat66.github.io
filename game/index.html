@@ -649,8 +649,9 @@
           <div class="res"><div class="lab"><span class="kanji">兵</span>兵力</div><div class="val" id="resTroops">0</div><div class="rate" id="rateTroops">+0/秒</div></div>
           <div class="res fame"><div class="lab"><span class="kanji">名</span>名声</div><div class="val" id="resFame">0</div><div class="rate" id="rateFame">生産 +0%</div></div>
         </div>
-        <!-- v2.6：主バナー枠は資源バーの内側に置き、資源バーと一体で sticky 固定する（スクロールしても画面上部に残る／表示のみ・細身・全幅）。中身は mountBannerAds が差し込む -->
-        <div class="top-banner-wrap"><div class="banner-slot top" data-banner="top"></div></div>
+        <!-- v2.6：主バナー枠は資源バーの内側に置き、資源バーと一体で sticky 固定する（スクロールしても画面上部に残る／表示のみ・細身・全幅）。
+             静的タグ化：中身は忍者AdMaxのタグを静的に直接置く（JS動的挿入では document.write 型タグが動かず、実機で空枠のままだったため） -->
+        <div class="top-banner-wrap"><div class="banner-slot top has-ad" data-banner="top"><script src="https://adm.shinobi.jp/s/0a4b1aea0da775666d0b71bfcd4f1d8e"></script></div></div>
       </div>
     </div>
 
@@ -705,8 +706,8 @@
       </div>
 
       <div id="eventBox"></div>
-      <!-- v2.7：中段バナー枠（年貢徴収／徴兵の直下・タブ行の真上）。スマホ・PCともメインカラム内の同位置に表示。中身は mountBannerAds が差し込む（表示のみ・報酬とは結びつけない） -->
-      <div class="banner-slot mid" data-banner="mid"></div>
+      <!-- v2.7：中段バナー枠（年貢徴収／徴兵の直下・タブ行の真上）。スマホ・PCともメインカラム内の同位置に表示。中身は忍者AdMaxのタグを静的に直接置く（表示のみ・報酬とは結びつけない） -->
+      <div class="banner-slot mid has-ad" data-banner="mid"><script src="https://adm.shinobi.jp/s/1d5e95a42db32d093008d0cf23ae4fdc"></script></div>
 <!-- タブ -->
       <div class="tabs">
         <button class="tab-btn on" data-tab="domestic">内政・施設</button>
@@ -892,7 +893,7 @@
 
      <!-- v2.4：広幅（PC）でのみ出す右サイドレール。バナー枠は常時可視 -->
      <aside class="side-rail" aria-label="サイドバー">
-       <div class="banner-slot rail" data-banner="rail"></div>
+       <div class="banner-slot rail has-ad" data-banner="rail"><script src="https://adm.shinobi.jp/s/95445c2cc720b5113f64b56355427a67"></script></div>
        <div class="rail-card">
          <div class="rc-title">武器図鑑の収集</div>
          <div><span class="rc-num" id="railDexTxt">― / 96</span></div>
@@ -2848,34 +2849,19 @@ function renderScrolls() {
      忍者AdMaxの実タグを設置した。これで3枠すべてに実タグが入った。
      実タグが入った枠は .has-ad が付き、レールは padding:0 で300pxクリエイティブを
      見切れさせない（既存の .banner-slot.rail.has-ad 調整をそのまま使う）。
-   script タグは innerHTML では実行されないため、実タグは createElement で
-   script 要素を作り、src を設定して該当スロットへ append する方式で挿入する。 */
+   静的タグ化（2026-12-04）：createElement で後挿入する方式では、忍者AdMaxの
+   document.write 型タグが実機で描画されず3枠とも空枠のままだった（審査は通過し
+   全枠「配信中」、ポータルの静的タグは表示されていた）。そのためタグは各枠の
+   HTMLに <script src> を静的に直接置く方式へ変更した。BANNER_AD_TAGS は
+   枠とタグURLの対応表としてのみ残し、mountBannerAds は無害化（何もしない）。 */
 var BANNER_AD_TAGS = {
   top: "https://adm.shinobi.jp/s/0a4b1aea0da775666d0b71bfcd4f1d8e",
   mid: "https://adm.shinobi.jp/s/1d5e95a42db32d093008d0cf23ae4fdc",
   rail: "https://adm.shinobi.jp/s/95445c2cc720b5113f64b56355427a67"
 };
 function mountBannerAds() {
-  var slots = document.querySelectorAll(".banner-slot");
-  for (var i = 0; i < slots.length; i++) {
-    var kind = slots[i].getAttribute("data-banner") || "";
-    var src = BANNER_AD_TAGS[kind] || "";
-    if (src) {
-      if (slots[i].getAttribute("data-ad-mounted") === "1") continue;
-      slots[i].setAttribute("data-ad-mounted", "1");
-      slots[i].innerHTML = "";
-      slots[i].classList.add("has-ad");
-      var sc = document.createElement("script");
-      sc.src = src;
-      sc.async = false;
-      slots[i].appendChild(sc);
-      continue;
-    }
-    slots[i].classList.remove("has-ad");
-    slots[i].innerHTML = '<span class="b-ad">AD ・ スポンサー</span>' +
-      '<span class="b-main">広告</span>' +
-      '<span class="b-sub">' + (kind === "rail" ? "バナー広告枠（300×250相当）" : kind === "top" ? "バナー広告枠（横長・主枠）" : kind === "mid" ? "バナー広告枠（横長・中段）" : "バナー広告枠") + '</span>';
-  }
+  /* 静的タグ化済み：タグは各 .banner-slot の HTML に直接置いてある。
+     二重挿入を防ぐため、ここでは何もしない（呼び出し側の互換のために関数だけ残す）。 */
 }
 
 /* ================= v2.4：軍備サブタブ・武器庫フィルタ（画面状態のみ・保存しない） ================= */
