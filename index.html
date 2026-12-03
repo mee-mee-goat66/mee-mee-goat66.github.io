@@ -1,54 +1,844 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>メエメエの領国 | ブラウザゲーム置き場</title>
-<meta name="description" content="ブラウザで遊べる戦国領国経営クリッカー「領国経営クリッカー」の入口ページです。ポータルサイトとゲーム本体へのリンクをまとめています。">
-<style>
-  :root{ color-scheme: light; }
-  *{ box-sizing:border-box; }
-  body{ margin:0; font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif; background:#f6f1e7; color:#2b2118; }
-  header{ background:#3d2b1f; color:#f6f1e7; padding:28px 16px 20px; text-align:center; }
-  header h1{ margin:0 0 6px; font-size:26px; letter-spacing:.08em; }
-  header p{ margin:0; font-size:13px; opacity:.85; }
-  main{ max-width:720px; margin:0 auto; padding:20px 16px 40px; }
-  .ad-top{ display:flex; justify-content:center; margin:4px 0 20px; min-height:50px; }
-  .card{ background:#fffdf8; border:1px solid #d9cdb4; border-radius:10px; padding:18px; margin-bottom:16px; }
-  .card h2{ margin:0 0 8px; font-size:18px; }
-  .card p{ margin:0 0 12px; font-size:14px; line-height:1.7; }
-  a.btn{ display:inline-block; background:#8a5a2b; color:#fff; text-decoration:none; padding:10px 18px; border-radius:6px; font-size:15px; }
-  a.btn.sub{ background:#5c5348; }
-  footer{ text-align:center; font-size:12px; color:#7a6a55; padding:0 16px 28px; }
-</style>
-</head>
-<body>
-<header>
-  <h1>メエメエの領国</h1>
-  <p>ブラウザゲームの入口ページです</p>
-</header>
-<main>
-  <div class="ad-top" aria-label="広告">
-    <script src="https://adm.shinobi.jp/s/0a4b1aea0da775666d0b71bfcd4f1d8e"></script>
-  </div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="ブラウザゲーム『領国経営クリッカー』のポータルサイト。ゲーム紹介、遊び方ガイド、武器図鑑、開発日記を掲載しています。" />
+    <link rel="icon" href="data:," />
+    <title>領国経営クリッカーポータルサイト</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#131009;
+        --bg-2:#1a150d;
+        --panel:#211a10;
+        --panel-2:#2a2113;
+        --line:#57482c;
+        --line-soft:#3d3320;
+        --kinari:#f0e7cf;
+        --kinari-dim:#cfc3a4;
+        --kinari-faint:#a99c7c;
+        --gold:#d9a92c;
+        --gold-deep:#9a7414;
+        --aka:#c0452c;
+        --ao:#4d7ba6;
+        --midori:#5d8563;
+        --murasaki:#7a5f9e;
+        --radius:10px;
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0;
+        background:var(--bg);
+        color:var(--kinari);
+        font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+        font-size:16px;
+        line-height:1.85;
+        -webkit-text-size-adjust:100%;
+      }
+      h1,h2,h3,.serif{ font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif; }
+      a{ color:var(--gold); }
+      a:hover{ text-decoration:none; }
+      button{ font:inherit; }
 
-  <section class="card">
-    <h2>領国経営クリッカー</h2>
-    <p>米を集め、家臣を雇い、襲い来る敵から領国を守る、戦国領国経営クリッカーです。合戦は俊敏順のオートバトル。武器ガチャや武器図鑑、家臣の育成など、長く遊べる要素を用意しています。スマートフォンでもパソコンでも、ブラウザですぐに遊べます。</p>
-    <a class="btn" href="https://mee-mee-goat66.github.io/ryokoku-keiei/game/">▶ ゲームで遊ぶ</a>
-  </section>
+      /* ---------- 共通ナビゲーション ---------- */
+      .site-nav{
+        position:sticky; top:0; z-index:50;
+        background:rgba(19,16,9,.96);
+        border-bottom:1px solid var(--line);
+      }
+      .site-nav-inner{
+        max-width:1180px; margin:0 auto; padding:0 16px;
+        display:flex; align-items:center; gap:4px; flex-wrap:wrap;
+      }
+      .site-nav .brand{
+        font-family:"Noto Serif JP",serif; font-weight:700; font-size:15px;
+        color:var(--kinari); padding:10px 10px 10px 0; white-space:nowrap;
+      }
+      .site-nav .brand small{ color:var(--kinari-faint); font-size:11px; margin-left:6px; }
+      .site-nav nav{ display:flex; flex-wrap:wrap; gap:2px; margin-left:auto; }
+      .site-nav nav a{
+        display:inline-flex; align-items:center; min-height:44px;
+        padding:6px 12px; color:var(--kinari-dim); text-decoration:none;
+        font-size:14px; font-weight:500; border-bottom:3px solid transparent;
+      }
+      .site-nav nav a:hover{ color:var(--kinari); }
+      .site-nav nav a.active{ color:var(--gold); border-bottom-color:var(--gold); }
 
-  <section class="card">
-    <h2>ポータルサイト</h2>
-    <p>遊び方ガイド、武器図鑑、開発日記、プライバシーポリシーなどをまとめた公式ポータルサイトです。初めての方は、まずこちらをご覧ください。</p>
-    <a class="btn sub" href="https://mee-mee-goat66.github.io/ryokoku-keiei/">ポータルを開く</a>
-  </section>
+      /* ---------- レイアウト ---------- */
+      .layout{
+        max-width:1180px; margin:0 auto; padding:24px 16px 8px;
+        display:grid; grid-template-columns:1fr; gap:28px;
+      }
+      @media (min-width:960px){
+        .layout{ grid-template-columns:minmax(0,1fr) 292px; padding:32px 24px 8px; }
+      }
+      .page[hidden]{ display:none; }
 
-  <section class="card">
-    <h2>運営者について</h2>
-    <p>運営：メエメエ（個人開発）。このページは、公開中のブラウザゲーム「領国経営クリッカー」への入口として設置しています。お問い合わせはポータルサイトのお問い合わせページからお願いします。</p>
-  </section>
-</main>
-<footer>© 2026 メエメエ</footer>
-</body>
+      /* ---------- サイドバー ---------- */
+      .side{ display:flex; flex-direction:column; gap:20px; }
+      @media (min-width:960px){ .side{ position:sticky; top:76px; align-self:start; } }
+      .side-box{
+        background:var(--bg-2); border:1px solid var(--line-soft);
+        border-radius:var(--radius); padding:18px 18px 14px;
+      }
+      .side-box h2{
+        font-size:16px; margin:0 0 10px; padding-bottom:8px;
+        border-bottom:1px solid var(--line-soft); color:var(--kinari);
+      }
+      .side-box ul{ margin:0; padding:0; list-style:none; }
+      .side-box li{ margin:2px 0; }
+      .side-box li a{
+        display:flex; align-items:center; min-height:40px; padding:4px 6px;
+        color:var(--kinari-dim); text-decoration:none; font-size:14.5px; border-radius:6px;
+      }
+      .side-box li a:hover{ background:var(--panel); color:var(--kinari); }
+      .side-box p{ font-size:13.5px; color:var(--kinari-dim); margin:0 0 8px; line-height:1.8; }
+      .side-box .mini{ font-size:12.5px; color:var(--kinari-faint); }
+
+      /* ---------- 見出し・本文 ---------- */
+      .page-head{ margin-bottom:8px; }
+      .page-head h1{ font-size:clamp(26px,5vw,38px); font-weight:900; margin:0 0 6px; line-height:1.35; }
+      .page-head .lead{ color:var(--kinari-dim); font-size:16.5px; margin:0; }
+      section.block{ margin:34px 0; }
+      section.block > h2{
+        font-size:clamp(20px,3.6vw,25px); font-weight:700; margin:0 0 14px;
+        padding-bottom:8px; border-bottom:2px solid var(--gold-deep);
+      }
+      section.block h3{ font-size:18px; margin:22px 0 8px; color:var(--kinari); }
+      section.block p{ margin:0 0 14px; color:#e7ddc2; }
+      section.block ul, section.block ol{ margin:0 0 14px; padding-left:1.4em; color:#e7ddc2; }
+      section.block li{ margin:5px 0; }
+      .note{ font-size:14px; color:var(--kinari-faint); }
+      strong{ color:var(--kinari); }
+
+      /* ---------- トップ：ヒーロー ---------- */
+      .hero{
+        background:var(--panel);
+        border:1px solid var(--line);
+        border-radius:var(--radius);
+        padding:28px 22px 26px;
+        background-image:radial-gradient(ellipse 90% 60% at 50% -10%, rgba(217,169,44,.13), transparent 70%);
+      }
+      @media (min-width:960px){ .hero{ padding:40px 40px 34px; } }
+      .hero h1{ font-size:clamp(30px,6vw,46px); font-weight:900; margin:0 0 4px; line-height:1.3; }
+      .hero .kari{ font-size:.55em; color:var(--kinari-dim); font-weight:600; }
+      .hero .tagline{ font-family:"Noto Serif JP",serif; font-size:clamp(16px,3vw,20px); color:var(--gold); margin:0 0 14px; }
+      .hero p{ color:#e7ddc2; margin:0 0 12px; max-width:44em; }
+      .hero .status{ font-size:13.5px; color:var(--kinari-faint); margin-top:14px; }
+
+      /* プレイボタン */
+      .play-slot{
+        margin:20px 0 6px; border:2px dashed var(--gold-deep); border-radius:var(--radius);
+        background:rgba(217,169,44,.06); padding:18px; text-align:center;
+      }
+      .play-slot .play-dummy{
+        display:inline-flex; align-items:center; justify-content:center; gap:10px;
+        min-height:56px; padding:10px 34px; border-radius:8px;
+        background:#3a3120; color:var(--kinari-faint);
+        font-family:"Noto Serif JP",serif; font-weight:700; font-size:19px;
+        border:1px solid var(--line); cursor:not-allowed; user-select:none;
+      }
+      .play-slot p{ margin:10px 0 0; font-size:13.5px; color:var(--kinari-dim); }
+
+      /* ---------- 資源タイル ---------- */
+      .resources{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:16px 0 6px; }
+      @media (min-width:700px){ .resources{ grid-template-columns:repeat(4,1fr); } }
+      .res{
+        background:var(--panel); border:1px solid var(--line-soft); border-radius:8px; padding:14px 14px 10px;
+      }
+      .res .mark{
+        display:inline-flex; align-items:center; justify-content:center;
+        width:30px; height:30px; border-radius:5px; font-weight:700; font-size:16px;
+        font-family:"Noto Serif JP",serif; color:#171208; background:var(--kinari);
+        margin-bottom:6px;
+      }
+      .res.gold .mark{ background:var(--gold); }
+      .res.aka .mark{ background:var(--aka); color:#fff5ea; }
+      .res .name{ font-family:"Noto Serif JP",serif; font-weight:700; font-size:17px; display:block; }
+      .res p{ font-size:13.5px; color:var(--kinari-dim); margin:4px 0 4px; line-height:1.7; }
+
+      /* ---------- 特徴リスト ---------- */
+      .features{ display:grid; grid-template-columns:1fr; gap:12px; margin-top:14px; }
+      @media (min-width:700px){ .features{ grid-template-columns:1fr 1fr; } }
+      .feature{
+        background:var(--bg-2); border:1px solid var(--line-soft); border-radius:var(--radius);
+        padding:16px 18px 10px;
+      }
+      .feature h3{ margin:0 0 6px; font-size:17px; }
+      .feature h3 .num{ color:var(--gold); margin-right:8px; font-size:14px; }
+      .feature p{ font-size:14.5px; color:var(--kinari-dim); margin:0 0 8px; line-height:1.8; }
+
+      /* ---------- テーブル ---------- */
+      .tbl-wrap{ overflow-x:auto; margin:12px 0 16px; border:1px solid var(--line-soft); border-radius:8px; }
+      table{ border-collapse:collapse; width:100%; min-width:520px; background:var(--bg-2); }
+      th,td{ padding:10px 14px; text-align:left; font-size:14.5px; border-bottom:1px solid var(--line-soft); vertical-align:top; }
+      th{ background:var(--panel-2); font-family:"Noto Serif JP",serif; color:var(--kinari); white-space:nowrap; }
+      tr:last-child td{ border-bottom:none; }
+      table.fit{ min-width:0; }
+      table.fit th{ white-space:normal; width:7.5em; }
+      td .limited{
+        display:inline-block; background:var(--aka); color:#fff5ea; font-size:11.5px; font-weight:700;
+        border-radius:4px; padding:1px 7px; margin-left:6px; vertical-align:2px;
+      }
+
+      /* ---------- 開発日記 ---------- */
+      .diary-index{ background:var(--bg-2); border:1px solid var(--line-soft); border-radius:var(--radius); padding:16px 20px 10px; }
+      .diary-index ul{ margin:0; padding-left:1.2em; }
+      article.diary{
+        margin:36px 0; padding-top:6px;
+      }
+      article.diary > h2{
+        font-size:clamp(20px,3.8vw,26px); font-weight:700; line-height:1.5; margin:0 0 4px;
+        padding-bottom:10px; border-bottom:2px solid var(--gold-deep);
+      }
+      article.diary .date{ color:var(--kinari-faint); font-size:13.5px; margin:0 0 14px; }
+      article.diary p{ color:#e7ddc2; margin:0 0 14px; }
+      article.diary h3{ font-size:17px; margin:20px 0 6px; }
+
+      /* ---------- 案内ボックス ---------- */
+      .placeholder-box{
+        border:2px dashed var(--line); border-radius:var(--radius);
+        background:var(--bg-2); padding:22px; margin:16px 0;
+      }
+      .placeholder-box p{ margin:0 0 10px; }
+      .placeholder-box p:last-child{ margin-bottom:0; }
+
+      /* ---------- フッター ---------- */
+      footer{
+        margin-top:48px; border-top:1px solid var(--line); background:var(--bg-2);
+      }
+      .footer-inner{ max-width:1180px; margin:0 auto; padding:26px 16px 34px; }
+      @media (min-width:960px){ .footer-inner{ padding:26px 24px 34px; } }
+      footer nav{ display:flex; flex-wrap:wrap; gap:4px 18px; margin-bottom:14px; }
+      footer nav a{
+        display:inline-flex; align-items:center; min-height:40px;
+        color:var(--kinari-dim); text-decoration:none; font-size:14px;
+      }
+      footer nav a:hover{ color:var(--gold); }
+      footer p{ font-size:13px; color:var(--kinari-faint); margin:4px 0; }
+
+      /* ---------- トップ：広告枠（画面上部） ---------- */
+      .ad-top{
+        display:flex; justify-content:center; align-items:flex-start;
+        min-height:50px; margin:0 0 20px; overflow:hidden;
+      }
+
+      .to-guide{
+        display:inline-flex; align-items:center; min-height:44px; padding:6px 4px;
+        font-weight:700;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 共通ナビゲーション -->
+    <header class="site-nav">
+      <div class="site-nav-inner">
+        <span class="brand">領国経営クリッカー<small>ポータル</small></span>
+        <nav aria-label="サイト内メニュー">
+          <a href="#/home" data-nav="home">トップ</a>
+          <a href="#/guide" data-nav="guide">遊び方ガイド</a>
+          <a href="#/weapons" data-nav="weapons">武器図鑑</a>
+          <a href="#/diary" data-nav="diary">開発日記</a>
+          <a href="#/privacy" data-nav="privacy">プライバシーポリシー</a>
+          <a href="#/contact" data-nav="contact">お問い合わせ</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="layout">
+      <main>
+        <!-- ================= トップ ================= -->
+        <section class="page" id="page-home">
+          <!-- 広告枠（画面上部 320×50）：忍者AdMax -->
+          <div class="ad-top" aria-label="広告">
+            <script src="https://adm.shinobi.jp/s/0a4b1aea0da775666d0b71bfcd4f1d8e"></script>
+          </div>
+
+          <div class="hero">
+            <h1>領国経営クリッカー</h1>
+            <p class="tagline">タップで領地を育て、襲撃に備える領国経営ゲーム</p>
+            <p>
+              『領国経営クリッカー』は、戦国時代の小さな領地を預かる領主となって、米を実らせ、兵を集め、城と施設を育てていくブラウザ向けクリッカーゲームです。
+              画面をタップ（クリック）する素朴な操作がすべての始まり。集めた資源で施設を建てれば、目を離している間も領地は少しずつ育っていきます。
+            </p>
+            <p>
+              そして領地が育てば、敵の襲撃も本格化します。襲撃は1日に最大3回。合戦は最大12部隊の全軍が出撃するオートバトルで、
+              武将たちが俊敏の順に動き、覚えたスキルを自動で放ちます。日暮れまでの15ラウンド、領地を守り切れるかどうかは、日頃の編成と軍備にかかっています。
+            </p>
+            <div class="play-slot" role="group" aria-label="ゲームプレイボタン">
+              <a class="play-dummy" href="game/">▶ ゲームで遊ぶ</a>
+              <p>『領国経営クリッカー』は、ブラウザでそのまま遊べるゲームです。</p>
+            </div>
+          </div>
+
+          <section class="block">
+            <h2>4つの資源</h2>
+            <p>領地の運営は、米・金・兵力・名声の4つの資源で回っています。どれかひとつに偏ると、どこかで行き詰まります。</p>
+            <div class="resources">
+              <div class="res">
+                <span class="mark">米</span>
+                <span class="name">米</span>
+                <p>領地の食糧。タップで増え、施設でも自動で実ります。兵の維持や両替、施しの元手になります。</p>
+              </div>
+              <div class="res gold">
+                <span class="mark">金</span>
+                <span class="name">金</span>
+                <p>施設の建設や強化、ガチャや雇用に使う資金。米を両替して得ることもできます。</p>
+              </div>
+              <div class="res">
+                <span class="mark">兵</span>
+                <span class="name">兵力</span>
+                <p>タップで集まる兵士たち。部隊に配れば合戦の力になり、米を食べて維持されます。</p>
+              </div>
+              <div class="res aka">
+                <span class="mark">名</span>
+                <span class="name">名声</span>
+                <p>領主としての評判。施しなどで高まり、城の発展の鍵になります。生産への後押しにもなります。</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="block">
+            <h2>ゲームの特徴</h2>
+            <div class="features">
+              <div class="feature">
+                <h3><span class="num">一</span>タップで増える米と兵</h3>
+                <p>基本操作はタップだけ。年貢と徴兵で米と兵が増えていきます。まずはここから領地づくりが始まります。</p>
+              </div>
+              <div class="feature">
+                <h3><span class="num">二</span>施設の自動生産</h3>
+                <p>施設を建てると、タップしなくても資源が自動で増えていきます。担当者を付けると生産に倍率がかかり、領地の育ち方が変わります。</p>
+              </div>
+              <div class="feature">
+                <h3><span class="num">三</span>1日最大3回の襲撃</h3>
+                <p>敵の襲撃は1日に最大3回まで。襲撃が来たら、保有する全部隊で迎え撃ちます。日頃の備えがそのまま合戦の結果になります。</p>
+              </div>
+              <div class="feature">
+                <h3><span class="num">四</span>全軍出撃のオートバトル</h3>
+                <p>合戦は最大12部隊の全軍出撃。行動順は俊敏の高い順で、スキルは自動で発動します。敵を全滅させるか、日暮れ（15ラウンド）まで守り切れば勝利です。</p>
+              </div>
+              <div class="feature">
+                <h3><span class="num">五</span>武器ガチャと図鑑</h3>
+                <p>武器は全96種（汎用64種＋限定32種）。ガチャで集めて大将・副将に装備させ、図鑑で収集状況を確認できます。不要な武器は溶かして強化素材に変えることもできます。</p>
+              </div>
+              <div class="feature">
+                <h3><span class="num">六</span>スキル巻物30種</h3>
+                <p>スキルは巻物で覚える装備型。合戦向きと内政向きを合わせて全30種あり、部隊ごとに1つずつ付け替えて戦い方を作れます。</p>
+              </div>
+            </div>
+            <p style="margin-top:18px;">
+              <a class="to-guide" href="#/guide">→ 遊び方ガイドで詳しく読む</a><br />
+              <a class="to-guide" href="#/weapons">→ 武器図鑑のページへ</a><br />
+              <a class="to-guide" href="#/diary">→ 開発日記を読む</a>
+            </p>
+          </section>
+        </section>
+
+        <!-- ================= 遊び方ガイド ================= -->
+        <section class="page" id="page-guide" hidden>
+          <div class="page-head">
+            <h1>遊び方ガイド</h1>
+            <p class="lead">資源の集め方から編成、襲撃への出陣、合戦の見方、軍備の整え方までを順に説明します。</p>
+          </div>
+
+          <section class="block">
+            <h2>1. 米と兵はタップで増える</h2>
+            <p>
+              領地づくりの第一歩はタップです。画面の年貢・徴兵の操作で、<strong>米</strong>と<strong>兵</strong>がその場で増えていきます。
+              最初はこの手作業が領地のほぼ唯一の収入源です。米は兵を維持するための食糧でもあるので、兵だけを増やし続けると米が不足し、兵舎への補充が止まってしまいます。
+              米と兵のバランスを見ながらタップするのが、序盤の基本になります。
+            </p>
+            <p>
+              米が余ってきたら、相場で金に両替することもできます。金は施設の建設・強化やガチャ、雇用の資金になるので、
+              「米を貯める → 金に換える → 領地に投資する」という循環を作ることが、領地を大きくする近道です。
+            </p>
+          </section>
+
+          <section class="block">
+            <h2>2. 施設を建てると自動でも増えていく</h2>
+            <p>
+              資源が貯まってきたら、施設を建てましょう。施設が建つと、タップをしていない間も資源が自動で増えていきます。
+              ゲームを開いていない時間も領地は止まらないので、短い合間のプレイでも少しずつ前進している実感が得られます。
+            </p>
+            <p>
+              施設には担当者を付けることができ、担当者を付けると生産に倍率がかかります。
+              誰をどの施設に付けるかで領地の伸び方が変わるので、人材の配置も領地運営のうちです。
+              また、施設の強化を積み重ねていくと、後述する武器ガチャの<strong>等級</strong>が順に解放されていきます。
+            </p>
+          </section>
+
+          <section class="block">
+            <h2>3. 編成：大将・副将を置き、兵を部隊に配る</h2>
+            <p>
+              合戦に備えるのが「編成」タブです。各部隊に<strong>大将</strong>と<strong>副将</strong>を置き、集めた兵を部隊ごとに配分します。
+              合戦に出るのは、保有する<strong>全部隊（最大12部隊）</strong>です。出撃する部隊を選ぶのではなく、全軍で迎え撃つ形なので、
+              弱い部隊を1つ作ってしまうと、そこがそのまま軍全体の弱点になります。部隊は前衛と後衛に分かれて配置されます。
+            </p>
+            <p>
+              部隊の強さは、<strong>大将・副将・装備した武器・覚えたスキル</strong>の4つで決まります。
+              兵の数が同じでも、誰を大将に据え、どの武器を持たせ、どの巻物のスキルを覚えさせるかで、部隊の働きは大きく変わります。
+              スキルは巻物で覚える装備型で、合戦向きと内政向きを合わせて全30種。部隊ごとに付け替えられるので、相手や役割に合わせて組み替えることができます。
+            </p>
+          </section>
+
+          <section class="block">
+            <h2>4. 襲撃が来たら、まず軍議</h2>
+            <p>
+              敵の襲撃は1日に最大3回までやってきます。襲撃が来たら「出陣する」を選んで合戦に臨みますが、
+              いきなり戦闘が始まるわけではありません。まず<strong>軍議（出陣確認）</strong>の画面が開きます。
+            </p>
+            <p>
+              軍議では、味方と敵の<strong>総兵力・部隊数・平均の攻撃と防御</strong>を見比べることができます。
+              さらに各部隊の内訳（大将／副将／武器／スキル）まで確認できるので、「どの部隊がどの敵とぶつかるのか」「勝ち目はあるのか」を出陣前に判断できます。
+              兵力で劣っていても、武器やスキルの噛み合わせで覆せる場合があります。軍議で内訳まで読むことが、このゲームの合戦の第一歩です。
+            </p>
+          </section>
+
+          <section class="block">
+            <h2>5. 合戦は全自動（オートバトル）</h2>
+            <p>
+              出陣すると合戦が始まります。合戦は<strong>全自動</strong>で進み、プレイヤーが途中で操作することはありません。
+              部隊は俊敏の高い順に行動し、画面上部の行動順の表示で「いま誰の行動か」が分かります。
+              各部隊のスキルは、発動の間隔（クールターン）が明けると自動で発動し、大将のカットインが入ります。
+              合戦中にできる操作は、一時停止・速度切替（×1／×2／×3）・スキップだけです。止めて戦況を読みたいときは一時停止を使いましょう。
+            </p>
+            <p>
+              勝利条件は、<strong>敵を全滅させるか、日暮れ（15ラウンド）まで守り切るか</strong>のどちらかです。
+              攻め切れなくても、守り切れば勝利になります。兵力はそのまま部隊の体力でもあるため、兵が減るほど部隊の攻撃も弱まっていきます。
+              長引く合戦ほど、序盤にどれだけ兵を残せるかが効いてきます。
+            </p>
+            <p>
+              決着後は、<strong>部隊ごとの残兵と、精算の内訳</strong>が表示されます。どの部隊がどれだけ減り、何を得たのかをここで確認できます。
+              負けた部隊の立て直しも含めて、精算表を見ることが次の編成への一番の材料になります。
+            </p>
+          </section>
+
+          <section class="block">
+            <h2>6. 施しは1時間に1回</h2>
+            <p>
+              「施し」は、備蓄した米の25％を領民に分け与えて、名声を得る仕組みです。実行できるのは<strong>1時間に1回</strong>までで、
+              次に使えるまでの時間は現実の時間で数えます。名声は城の発展に必要なほか、生産の後押しにもなるので、定期的に回しておきたい行動です。
+            </p>
+            <p>
+              クールダウン中でも、広告を見ると<strong>残り時間を15分ずつ短縮</strong>できます。あと少しで使える、という場面で時間を進めたいときの手段です。
+              なお、広告を見るかどうかは任意で、待てば通常どおり時間で回復します。
+            </p>
+          </section>
+
+          <section class="block">
+            <h2>7. 軍備タブ：ガチャ／武器庫／図鑑</h2>
+            <p>
+              武器まわりは「軍備」タブにまとまっていて、<strong>ガチャ／武器庫／図鑑</strong>の3つに分かれています。
+            </p>
+            <h3>ガチャ</h3>
+            <p>
+              武器を入手する場所です。武器には8つの等級があり、施設の強化などの累積に応じて上の等級が解放されていきます。
+              解放は「入れ替わり」ではなく「追加」なので、下の等級はいつまでも引くことができます。
+            </p>
+            <h3>武器庫</h3>
+            <p>
+              手に入れた武器の一覧です。<strong>等級・種別で絞り込み</strong>ができるので、目当ての武器を探したり、装備の候補を比べたりするときに使います。
+              ここから武器の強化や、不要な武器の溶解も行えます。
+            </p>
+            <h3>図鑑</h3>
+            <p>
+              全96種（汎用64種＋限定32種）の武器の<strong>収集状況</strong>が分かる場所です。入手した武器は記録され、
+              たとえ後で溶かして手放しても、図鑑の入手記録は残ります。詳しくは<a href="#/weapons">武器図鑑のページ</a>をご覧ください。
+            </p>
+          </section>
+
+          <section class="block">
+            <h2>8. 不要な武器は溶かして素材に</h2>
+            <p>
+              ガチャを回していると、使わない武器も増えてきます。不要な武器は<strong>溶かす</strong>ことができ、
+              溶かすと確率で強化素材である<strong>希少物資</strong>が得られます。確率は武器の<strong>等級が高いほど上がります</strong>。
+              上位の等級の武器ほど素材になりやすいので、「使わないからすぐ溶かす」か「素材化に期待して残す」かも判断のうちです。
+            </p>
+            <p class="note">※ 装備中の武器は溶かせません。溶かしたい場合は、先に装備を外してください。</p>
+          </section>
+        </section>
+
+        <!-- ================= 武器図鑑 ================= -->
+        <section class="page" id="page-weapons" hidden>
+          <div class="page-head">
+            <h1>武器図鑑</h1>
+            <p class="lead">全96種の武器の仕組み――等級・品質・必要レベル・種別と、溶解の仕組みを解説します。</p>
+          </div>
+
+          <section class="block">
+            <h2>武器は全96種</h2>
+            <p>
+              本作の武器は全部で<strong>96種</strong>です。内訳は、どの等級でも手に入る<strong>汎用武器64種</strong>と、
+              限られた枠で現れる<strong>限定武器32種</strong>。名前の重複はなく、96種すべてが異なる武器として用意されています。
+            </p>
+            <p>
+              武器の入手状況はゲーム内の図鑑で管理され、全体の収集数（n／96）と、限定武器だけの収集数（n／32）が分かります。
+              一度入手した武器は、後で溶かして手放しても図鑑の記録に残ります。
+            </p>
+            <p><strong>全96種の一覧はゲーム内の図鑑で確認できます。</strong>このページでは、仕組みの説明と、代表的な武器の実例を紹介します。</p>
+          </section>
+
+          <section class="block">
+            <h2>8つの等級</h2>
+            <p>
+              武器には<strong>8つの等級</strong>があります。等級は最初からすべて開いているわけではなく、
+              施設の強化などを積み重ねていくことで、上の等級が順に解放されていきます。
+              解放されても下の等級が消えることはなく、<strong>下の等級はいつまでも引けます</strong>。
+              領地が育つほど、ガチャで狙える武器の幅が広がっていく仕組みです。
+            </p>
+            <p>
+              限定武器は<strong>各等級に4種ずつ</strong>あり、8等級×4種で合計32種になります。
+              汎用武器は各等級8種で、8等級×8種の64種です。図鑑を埋めるうえでは、限定武器の32種が収集の本命になります。
+            </p>
+          </section>
+
+          <section class="block">
+            <h2>品質と必要レベルは独立した要素</h2>
+            <p>
+              同じ名前の武器でも、個体ごとに性能の条件が異なります。見るべき数字は<strong>品質</strong>と<strong>必要レベル</strong>の2つです。
+            </p>
+            <ul>
+              <li><strong>品質</strong>：1〜6の6段階。武器そのものの出来の良さを示します。</li>
+              <li><strong>必要レベル</strong>：その武器を装備するために必要なレベルで、最大で180。装備する武将のレベルが足りないと持たせられません。</li>
+            </ul>
+            <p>
+              この2つは<strong>独立した要素</strong>です。品質が高い武器でも必要レベルが低いことがあり、逆に品質が並でも必要レベルが高い武器もあります。
+              「強いけれど今はまだ装備できない武器」を先に手に入れることもあるので、武器庫で個体ごとの数字を見比べることが大切です。
+              また、同じ武器を重ねて手に入れた場合は鍛錬によって強化されていきます。
+            </p>
+          </section>
+
+          <section class="block">
+            <h2>武器の種別</h2>
+            <p>武器には種別があり、部隊の戦い方や俊敏にも関わってきます。主な種別は次のとおりです。</p>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>種別</th><th>説明</th></tr></thead>
+                <tbody>
+                  <tr><td>刀</td><td>武将の基本となる武器。名刀と呼ばれる固有の武器も多い種別です。</td></tr>
+                  <tr><td>槍</td><td>戦場の主力。日本号のような著名な槍もここに含まれます。</td></tr>
+                  <tr><td>薙刀</td><td>長い柄で薙ぐ武器。岩融はこちらに分類されます。</td></tr>
+                  <tr><td>弓</td><td>遠くから射る武器。後衛の部隊と相性がよい種別です。</td></tr>
+                  <tr><td>鉄砲</td><td>火縄銃の種別。戦国後期の戦を象徴する武器です。</td></tr>
+                  <tr><td>長巻</td><td>長い柄に刀身を付けた武器。各地の地名を冠したものが多くあります。</td></tr>
+                  <tr><td>雑刀</td><td>分類しきれない実用の刀の総称。序盤から手に入りやすい種別です。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="block">
+            <h2>武器の実例</h2>
+            <p>96種の中から、代表的な武器を紹介します。地名を冠した汎用武器と、固有の名を持つ限定武器があります。</p>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>武器名</th><th>種別</th><th>備考</th></tr></thead>
+                <tbody>
+                  <tr><td>村正</td><td>刀</td><td>固有の名を持つ武器</td></tr>
+                  <tr><td>日本号<span class="limited">限定</span></td><td>槍</td><td>固有の名を持つ限定武器</td></tr>
+                  <tr><td>岩融<span class="limited">限定</span></td><td>薙刀</td><td>固有の名を持つ限定武器</td></tr>
+                  <tr><td>薩摩の長巻</td><td>長巻</td><td>地名を冠した汎用武器</td></tr>
+                  <tr><td>筑前の長巻</td><td>長巻</td><td>地名を冠した汎用武器</td></tr>
+                  <tr><td>越前の刀</td><td>刀</td><td>地名を冠した汎用武器</td></tr>
+                  <tr><td>美濃の薙刀</td><td>薙刀</td><td>地名を冠した汎用武器</td></tr>
+                  <tr><td>尾張の槍</td><td>槍</td><td>地名を冠した汎用武器</td></tr>
+                  <tr><td>大和の鉄砲</td><td>鉄砲</td><td>地名を冠した汎用武器</td></tr>
+                  <tr><td>備前の刀</td><td>刀</td><td>地名を冠した汎用武器</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="note">※ ここに挙げたのは実例の一部です。全96種の一覧はゲーム内の図鑑で確認できます。</p>
+          </section>
+
+          <section class="block">
+            <h2>溶解の仕組み</h2>
+            <p>
+              不要な武器は武器庫で<strong>溶かす</strong>ことができます。溶かすと、その武器は失われる代わりに、
+              確率で武器の強化素材である<strong>希少物資</strong>が得られます。
+            </p>
+            <p>
+              希少物資が得られる確率は、武器の<strong>等級が高いほど上がります</strong>。下の等級の武器は素材になりにくく、
+              上の等級の武器ほど「溶かせば素材が返ってきやすい」設計です。等級を指定して、未装備の武器をまとめて溶かすこともできます。
+              装備中の武器は溶かせないので、大事な武器を誤って失う心配はありません。
+            </p>
+            <p>
+              また、溶かした武器でも<strong>図鑑の入手記録は残ります</strong>。図鑑のコンプリートを目指しながら、
+              余った武器は素材に回す――という遊び方ができるようになっています。
+            </p>
+          </section>
+        </section>
+
+        <!-- ================= 開発日記 ================= -->
+        <section class="page" id="page-diary" hidden>
+          <div class="page-head">
+            <h1>開発日記</h1>
+            <p class="lead">『領国経営クリッカー』が形になるまでの記録です。</p>
+          </div>
+
+          <div class="diary-index">
+            <ul>
+              <li><a href="#diary-1">はじまり：クッキークリッカーの襲撃案から領国経営クリッカーへ</a></li>
+              <li><a href="#diary-2">会戦システムの転換：リアルタイムの野戦をやめ、メメントモリ式のオートバトルへ</a></li>
+              <li><a href="#diary-3">武器図鑑とUIの作り替え：96種の武器と読みやすい画面</a></li>
+            </ul>
+          </div>
+
+          <article class="diary" id="diary-1">
+            <h2>はじまり：クッキークリッカーの襲撃案から領国経営クリッカーへ</h2>
+            <p class="date">2026年12月3日</p>
+            <p>
+              このゲームの出発点は、クッキークリッカーに「襲撃」の要素を足したらどうなるか、という思いつきでした。
+              タップして増やして、施設を建てて自動で増える。そこへ敵が攻めてくる緊張感を足すと、ただの数字増やしではなく「守るもののあるクリッカー」になるのではないか。
+              題材は、米と兵と城が自然に噛み合う戦国時代に決まりました。
+            </p>
+            <p>
+              資源は米・金・兵力・名声の4つに絞りました。米を食わせて兵を維持し、余った米を金に換えて施設を育て、施しで名声を高めて城を発展させる。
+              この循環が回り始めると、タップの単純さの向こうに領地経営の手触りが出てきます。
+            </p>
+            <p>
+              実際の開発は、2026年12月2日の夜から3日にかけて一気に進みました。思いつきの勢いそのままに、
+              クリッカーの核、施設、編成、合戦までを一晩と少しで組み上げたのがこのゲームです。
+              勢いで作った分、途中で大きな方向転換もありました。それが次の記事の話です。
+            </p>
+          </article>
+
+          <article class="diary" id="diary-2">
+            <h2>会戦システムの転換：リアルタイムの野戦をやめ、メメントモリ式のオートバトルへ</h2>
+            <p class="date">2026年12月3日</p>
+            <p>
+              最初、合戦はリアルタイムで部隊が動き回る野戦として作っていました。ところが、作り込んでいくほどに、
+              動きの気持ちよさも見た目の説得力も、自分が納得できるクオリティに届かないことがはっきりしてきました。
+              中途半端な合戦なら、ない方がいい。そう判断して、リアルタイムの野戦は廃案にし、関連する仕様ごと保管庫にしまいました。
+            </p>
+            <p>
+              代わりに採用したのが、メメントモリ式のオートバトルです。部隊は俊敏の順に行動し、スキルは自動で発動する。
+              プレイヤーの仕事は合戦中の操作ではなく、出陣前の編成と軍議に寄せました。眺める合戦なら、速度切替（×1／×2／×3）とスキップを用意して、
+              じっくり見たいときと結果だけ見たいときの両方に応えます。
+            </p>
+            <p>
+              出撃する部隊も、当初は一部の部隊だけを選ぶ想定でしたが、「全軍出撃」に変えました。保有する全部隊、最大12部隊がそのまま戦力になる。
+              弱い部隊を放置できない分、育成の手応えが軍全体に返ってきます。
+            </p>
+            <p>
+              バランスについては、強さの異なる4つの帯で実際に戦わせて勝率を計測し、全帯で50〜60％に収まることを目標に調整しています。
+              強すぎて作業にも、弱すぎて理不尽にもならない、その中間に落とすのが狙いです。
+            </p>
+          </article>
+
+          <article class="diary" id="diary-3">
+            <h2>武器図鑑とUIの作り替え：96種の武器と読みやすい画面</h2>
+            <p class="date">2026年12月3日</p>
+            <p>
+              武器は全部で96種あります。汎用64種と限定32種、8つの等級に分かれていて、名前の重複はありません。
+              実装の前に全件を照合して、重複がないことを確認してから図鑑の母集団を96種に固定しました。
+              図鑑は「集めきれる夢が見える」数であることが大事だと思っていて、96種はその落としどころです。
+            </p>
+            <p>
+              一方で、武器を管理する画面には問題がありました。武器庫が画面のずっと下に埋もれていて、
+              武器の一覧も分類も絞り込みもなく、狭くて見づらい。せっかくの96種が、画面の都合で埋もれてしまっていました。
+            </p>
+            <p>
+              そこで軍備まわりのUIを作り替えました。軍備タブをガチャ／武器庫／図鑑の3つに分け、
+              武器庫はカード形式の一覧に等級・種別の絞り込みと並び替えを付け、図鑑では全体（n／96）と限定（n／32）の収集状況が見えるようにしました。
+              画面の幅に合わせてレイアウトが変わるレスポンシブな作りにして、スマホでもPCでも読みやすい形を目指しています。
+            </p>
+            <p>
+              不要な武器を溶かすと確率で強化素材が得られる仕組みも、この作り替えの流れで入れました。
+              溶かしても図鑑の記録は残るので、「集める」と「使い回す」が喧嘩しない設計になっています。
+            </p>
+          </article>
+        </section>
+
+        <!-- ================= プライバシーポリシー ================= -->
+        <section class="page" id="page-privacy" hidden>
+          <div class="page-head">
+            <h1>プライバシーポリシー</h1>
+            <p class="lead">本サイトおよびゲームにおける、個人情報と広告・アクセス解析の取り扱いについて定めます。</p>
+          </div>
+          <section class="block">
+            <h2>運営者情報</h2>
+            <p>サイト名：領国経営クリッカーポータルサイト</p>
+            <p>運営者：メエメエ</p>
+            <p>連絡先：お問い合わせは Muse Mail のお便り箱で受け付けています。</p>
+          </section>
+
+          <section class="block">
+            <h2>個人情報の取り扱い</h2>
+            <p>
+              本サイトでは、お問い合わせの際に、名前やメールアドレスなどの個人情報をご入力いただく場合があります。
+              取得した個人情報は、お問い合わせへの回答や必要な連絡のためにのみ利用し、あらかじめご本人の同意を得ることなく、
+              利用目的の範囲を超えて取り扱うことはありません。
+            </p>
+            <p>
+              取得した個人情報は適切に管理し、法令に基づく場合を除いて、第三者に開示することはありません。
+              また、ご本人からの個人情報の開示・訂正・削除のご希望には、ご本人であることを確認したうえで対応いたします。
+            </p>
+          </section>
+
+          <section class="block">
+            <h2>広告の配信について</h2>
+            <p>
+              本サイトでは、第三者配信の広告サービス（Google AdSense 等）を利用する場合があります。
+              広告配信事業者は、ユーザーの興味に応じた広告を表示するために Cookie を使用することがあります。
+              Cookie を使用することで、ユーザーが本サイトや他のサイトへ過去にアクセスした際の情報に基づいて広告が配信されます。
+            </p>
+            <p>
+              ユーザーは、Google の広告設定からパーソナライズ広告を無効にすることができます。
+              また、使用しているブラウザの設定で Cookie を無効にすることも可能です。Cookie を無効にした場合、本サイトの一部機能が利用できなくなることがあります。
+            </p>
+            <p class="note">※ 実際に利用する広告サービスについては、導入状況に応じて本ページの記載を更新します。</p>
+          </section>
+
+          <section class="block">
+            <h2>アクセス解析ツールについて</h2>
+            <p>
+              本サイトでは、サイトの利用状況を把握するためにアクセス解析ツールを利用する場合があります。
+              アクセス解析ツールはトラフィックデータの収集のために Cookie を使用しますが、収集されるデータは匿名であり、個人を特定するものではありません。
+              この機能は Cookie を無効にすることで収集を拒否できます。
+            </p>
+          </section>
+
+          <section class="block">
+            <h2>免責事項</h2>
+            <p>
+              本サイトに掲載する情報については、正確な情報を提供するよう努めますが、その正確性や安全性を保証するものではありません。
+              本サイトの情報を利用したことによって生じた損害等について、運営者は一切の責任を負いかねます。
+              また、本サイトからリンクやバナーによって他のサイトへ移動された場合、移動先サイトで提供される情報・サービス等についても責任を負いません。
+            </p>
+          </section>
+
+          <section class="block">
+            <h2>プライバシーポリシーの変更</h2>
+            <p>
+              本ポリシーの内容は、法令の変更やサイト運営上の必要に応じて、事前の予告なく変更することがあります。
+              変更後のプライバシーポリシーは、本ページに掲載した時点から効力を生じるものとします。
+            </p>
+            <p>制定日：2026年12月3日</p>
+          </section>
+        </section>
+
+        <!-- ================= お問い合わせ・運営者情報 ================= -->
+        <section class="page" id="page-contact" hidden>
+          <div class="page-head">
+            <h1>お問い合わせ・運営者情報</h1>
+            <p class="lead">本サイトの運営者情報と、お問い合わせについてのご案内です。</p>
+          </div>
+
+          <section class="block">
+            <h2>運営者情報</h2>
+            <div class="tbl-wrap">
+              <table class="fit">
+                <tbody>
+                  <tr><th>サイト名</th><td>領国経営クリッカーポータルサイト</td></tr>
+                  <tr><th>運営者</th><td>メエメエ</td></tr>
+                  <tr><th>連絡先</th><td>お問い合わせは Muse Mail のお便り箱で受け付けています</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="block">
+            <h2>お問い合わせについて</h2>
+            <div class="placeholder-box">
+              <p><strong>お問い合わせは Muse Mail のお便り箱で受け付けています。</strong></p>
+              <p>
+                ゲームへのご意見・ご感想、不具合のご報告などがありましたら、Muse Mail のお便り箱へお寄せください。
+                内容を確認のうえ、必要に応じてご返信いたします。
+              </p>
+            </div>
+            <p>
+              ゲームの遊び方については<a href="#/guide">遊び方ガイド</a>、武器については<a href="#/weapons">武器図鑑</a>のページにまとめています。
+              そちらもあわせてご確認ください。
+            </p>
+          </section>
+        </section>
+      </main>
+
+      <!-- サイドバー -->
+      <aside class="side">
+        <div class="side-box">
+          <h2>サイトメニュー</h2>
+          <ul>
+            <li><a href="#/home">トップ</a></li>
+            <li><a href="#/guide">遊び方ガイド</a></li>
+            <li><a href="#/weapons">武器図鑑</a></li>
+            <li><a href="#/diary">開発日記</a></li>
+            <li><a href="#/privacy">プライバシーポリシー</a></li>
+            <li><a href="#/contact">お問い合わせ・運営者情報</a></li>
+          </ul>
+        </div>
+        <div class="side-box">
+          <h2>このゲームについて</h2>
+          <p>
+            『領国経営クリッカー』は、戦国時代の領地を育てるブラウザ向けクリッカーゲームです。
+            タップで米と兵を集め、施設で自動生産し、最大12部隊の全軍出撃オートバトルで襲撃を迎え撃ちます。
+          </p>
+          <p class="mini">資源：米・金・兵力・名声／武器：全96種／スキル巻物：全30種</p>
+        </div>
+        <div class="side-box">
+          <h2>開発日記・新着</h2>
+          <ul>
+            <li><a href="#/diary">はじまり：クッキークリッカーの襲撃案から</a></li>
+            <li><a href="#/diary">会戦システムの転換：オートバトルへ</a></li>
+            <li><a href="#/diary">武器図鑑とUIの作り替え</a></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 共通フッター -->
+    <footer>
+      <div class="footer-inner">
+        <nav aria-label="フッターメニュー">
+          <a href="#/home">トップ</a>
+          <a href="#/guide">遊び方ガイド</a>
+          <a href="#/weapons">武器図鑑</a>
+          <a href="#/diary">開発日記</a>
+          <a href="#/privacy">プライバシーポリシー</a>
+          <a href="#/contact">お問い合わせ・運営者情報</a>
+        </nav>
+        <p>領国経営クリッカーポータルサイト。ゲーム紹介、遊び方ガイド、武器図鑑、開発日記を掲載しています。</p>
+        <p>運営者：メエメエ</p>
+        <p>© 領国経営クリッカーポータル</p>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        var PAGES = ["home", "guide", "weapons", "diary", "privacy", "contact"];
+        function parseHash() {
+          var raw = location.hash.replace(/^#/, "");
+          if (raw.charAt(0) === "/") {
+            var p = raw.slice(1);
+            return { page: PAGES.indexOf(p) >= 0 ? p : "home", anchor: null };
+          }
+          if (/^diary-\d+$/.test(raw)) return { page: "diary", anchor: raw };
+          return { page: "home", anchor: null };
+        }
+        function render() {
+          var r = parseHash();
+          PAGES.forEach(function (id) {
+            var el = document.getElementById("page-" + id);
+            if (el) el.hidden = id !== r.page;
+          });
+          var links = document.querySelectorAll("[data-nav]");
+          for (var i = 0; i < links.length; i++) {
+            links[i].classList.toggle("active", links[i].getAttribute("data-nav") === r.page);
+          }
+          if (r.anchor) {
+            var target = document.getElementById(r.anchor);
+            if (target) { target.scrollIntoView(); return; }
+          }
+          window.scrollTo(0, 0);
+        }
+        window.addEventListener("hashchange", render);
+        render();
+      })();
+    </script>
+  </body>
 </html>
