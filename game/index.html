@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>領国経営クリッカー v4.4</title>
+    <title>領国経営クリッカー v4.5</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -345,13 +345,49 @@
       }
       .modal h2 { font-family: "Shippori Mincho B1", serif; font-weight: 800; font-size: 20px; margin: 0 0 6px; text-align: center; }
       .modal .m-body { font-size: 14px; }
-      /* v4.3：武将詳細モーダル */
+      /* v4.5：武将詳細モーダル（メメントモリ式：ステージ＋ヘッダー帯＋タブ＋独立パネル） */
       .modal-wide { max-width: 600px; }
       .pd-stage { position: relative; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #241c0e; background-size: cover; background-position: center 28%; min-height: 300px; height: 44vh; max-height: 430px; display: flex; align-items: flex-end; justify-content: center; }
       .pd-art { position: relative; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
       .pd-art img { display: block; max-height: 100%; max-width: 100%; object-fit: contain; }
       .pd-art .pd-face-big { width: 168px; height: 168px; align-self: center; border-radius: 8px; border: 1px solid var(--line); overflow: hidden; }
       .pd-art .pd-face-big img, .pd-art .pd-face-big svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+      /* ステージ上のヘッダー帯（名前・Lv・性別・性格を半透明の帯に集約） */
+      .pd-band { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 14px 11px; background: linear-gradient(rgba(18,13,5,0), rgba(18,13,5,.86) 52%); color: #f5ecd2; pointer-events: none; }
+      .pd-band-name { font-family: "Shippori Mincho B1", serif; font-weight: 800; font-size: 25px; line-height: 1.25; text-shadow: 0 1px 4px rgba(0,0,0,.8); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .pd-band-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; align-items: center; }
+      .pd-meta-chip { background: rgba(20,15,5,.6); border: 1px solid rgba(217,169,44,.7); color: #f5ecd2; border-radius: 99px; padding: 1px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+      .pd-meta-chip .pers { color: #ffd98a; font-weight: 900; }
+      /* タブバー */
+      .pd-tabs { display: flex; gap: 4px; margin-top: 12px; border-bottom: 2px solid var(--gold); }
+      .pd-tab { flex: 1; min-height: 42px; border: 1px solid var(--line); border-bottom: none; border-radius: 7px 7px 0 0; background: var(--panel2); color: var(--ink-dim); font-weight: 900; font-size: 14px; letter-spacing: .06em; }
+      .pd-tab.on { background: var(--gold); color: #241c0e; border-color: var(--gold); }
+      .pd-panel { padding: 14px 2px 2px; }
+      /* ステータスタブ：2列グリッドの行表示 */
+      .pd-stat-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; }
+      .pd-stat-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+      .pd-stat-lab { font-size: 13px; font-weight: 900; color: var(--ink-dim); letter-spacing: .1em; }
+      .pd-stat-val { font-family: "Shippori Mincho B1", serif; font-weight: 800; font-size: 24px; line-height: 1.1; white-space: nowrap; }
+      .pd-power { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding: 13px 14px; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; }
+      .pd-power-lab { font-weight: 900; font-size: 13px; color: var(--ink-dim); letter-spacing: .12em; }
+      .pd-power-val { font-family: "Shippori Mincho B1", serif; font-weight: 800; font-size: 34px; line-height: 1; white-space: nowrap; }
+      .pd-power-note { font-size: 11.5px; color: var(--ink-dim); }
+      /* パネル共通：見出し＋ラベル/値の行 */
+      .pd-sec-head { font-family: "Shippori Mincho B1", serif; font-weight: 800; font-size: 15.5px; margin: 18px 0 4px; padding-bottom: 4px; border-bottom: 1.5px solid var(--gold); }
+      .pd-sec-head:first-child { margin-top: 0; }
+      .pd-kv { display: flex; gap: 12px; padding: 9px 2px; border-bottom: 1px solid var(--line); line-height: 1.7; font-size: 13.5px; }
+      .pd-kv-lab { flex: none; width: 92px; font-weight: 900; color: var(--ink-dim); font-size: 12.5px; padding-top: 2px; }
+      .pd-kv-val { flex: 1; min-width: 0; }
+      .pd-kv-val .num { white-space: nowrap; }
+      /* スキルタブ：アイコンチップ（タップで詳細がその場に開く） */
+      .pd-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+      .pd-skill-chip { display: flex; align-items: center; gap: 8px; max-width: 100%; background: var(--panel2); border: 1.5px solid var(--gold); border-radius: 8px; padding: 7px 10px 7px 7px; cursor: pointer; box-shadow: var(--shadow); }
+      .pd-skill-chip.tactic { border-style: dashed; border-color: var(--accent); }
+      .pd-chip-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; text-align: left; }
+      .pd-chip-name { font-weight: 900; font-size: 13.5px; white-space: nowrap; }
+      .pd-chip-sum { color: var(--ink-dim); font-size: 11.5px; line-height: 1.45; }
+      .pd-skill-chip.open .sk-caret { transform: rotate(180deg); }
+      .pd-chips .sk-detail { flex: 1 1 100%; margin: 0; }
       .reward-table { width: 100%; border-collapse: collapse; margin: 9px 0; font-size: 13.5px; }
       .reward-table td { padding: 5px 6px; border-bottom: 1px solid var(--line); }
       .reward-table td:last-child { text-align: right; font-weight: 700; }
@@ -504,7 +540,8 @@
       .art-banner { height: 104px; border: 1px solid var(--line); border-radius: 6px; background-size: cover; background-position: center 30%; margin-bottom: 10px; box-shadow: var(--shadow); }
       .art-banner.tall { height: 128px; background-position: center 22%; }
       /* ---------- v1.0：スキル ---------- */
-      .skill-chip { display: inline-block; background: var(--gold-bg); border: 1px solid var(--gold); border-radius: 4px; padding: 1px 7px; font-size: 11.5px; font-weight: 700; margin: 1px 2px 1px 0; }
+      .skill-chip { display: inline-flex; align-items: center; gap: 5px; background: var(--panel2); border: 1.5px solid var(--gold); border-radius: 6px; padding: 2px 8px 2px 3px; font-size: 12px; font-weight: 700; margin: 1px 3px 1px 0; vertical-align: middle; box-shadow: var(--shadow); }
+      .skill-chip .sk-chip-ico { flex: none; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; background: var(--gold-bg); border-radius: 4px; font-family: "Shippori Mincho B1", serif; font-weight: 900; font-size: 12px; }
       .skill-row { display: flex; gap: 8px; align-items: baseline; padding: 5px 2px; border-bottom: 1px dotted var(--line); font-size: 12.5px; }
       .skill-row .sk-name { font-weight: 900; flex: none; min-width: 92px; }
       .skill-row .sk-own { flex: none; font-family: "Shippori Mincho B1", serif; font-weight: 800; }
@@ -516,7 +553,7 @@
       .sk-tog .sk-desc { flex: 1; min-width: 0; }
       .sk-caret { flex: none; color: var(--ink-dim); font-size: 11px; transition: transform .15s ease; }
       .sk-tog.open .sk-caret, .sk-line.open .sk-caret { transform: rotate(180deg); }
-      .sk-line { display: flex; align-items: center; gap: 8px; padding: 5px 2px; border-bottom: 1px dotted var(--line); cursor: pointer; }
+      .sk-line { display: flex; align-items: center; gap: 8px; padding: 6px 8px; margin-top: 5px; background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
       .sk-line-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
       .sk-line-name { font-weight: 900; font-size: 13px; }
       .sk-line-sum { color: var(--ink-dim); font-size: 12px; }
@@ -669,7 +706,7 @@
     <div class="resbar">
       <div class="resbar-inner">
         <div class="masthead">
-          <span><span class="game-name">領国経営クリッカー</span> <span class="ver">v4.4</span></span>
+          <span><span class="game-name">領国経営クリッカー</span> <span class="ver">v4.5</span></span>
           <span class="month" id="raidClock">次の襲撃まで ―</span>
         </div>
         <div class="res-grid">
@@ -1053,12 +1090,20 @@
       </div>
     </div>
 
-    <!-- v4.3：武将詳細モーダル（顔タップで開く。全体絵ビューアを統合） -->
+    <!-- v4.5：武将詳細モーダル（顔タップで開く。ステージ＋ヘッダー帯＋タブ構成） -->
     <div class="modal-back" id="personBack" hidden>
       <div class="modal modal-wide">
-        <h2 id="pdName"></h2>
-        <div class="pd-stage" id="pdStage"><div class="pd-art" id="pdArt"></div></div>
-        <div class="m-body" id="pdBody"></div>
+        <div class="pd-stage" id="pdStage"><div class="pd-art" id="pdArt"></div><div class="pd-band" id="pdBand"></div></div>
+        <div class="pd-tabs" role="tablist" aria-label="武将詳細の切り替え">
+          <button class="pd-tab on" data-pdtab="status">ステータス</button>
+          <button class="pd-tab" data-pdtab="skill">スキル</button>
+          <button class="pd-tab" data-pdtab="profile">プロフィール</button>
+        </div>
+        <div class="m-body">
+          <div class="pd-panel" id="pdPanelStatus"></div>
+          <div class="pd-panel" id="pdPanelSkill" hidden></div>
+          <div class="pd-panel" id="pdPanelProfile" hidden></div>
+        </div>
         <button class="btn btn-block" id="btnPersonClose" style="margin-top:10px;">閉じる</button>
       </div>
     </div>
@@ -3008,7 +3053,7 @@ function personCard(p, isCand) {
   if (!isCand) {
     var skList = Array.isArray(p.skills) ? p.skills : [];
     html += '<div class="p-meta" style="margin-top:6px;">スキル（枠 ' + skList.length + '／' + skillSlots(p) + (skillSlots(p) >= 2 ? '・大将職' : '') + '）：' +
-      (skList.length ? skList.map(function (sid) { var d = skillDef(sid); return '<span class="skill-chip">' + esc(d ? d.name : sid) + '</span>'; }).join("") : 'なし') + '</div>';
+      (skList.length ? skList.map(function (sid) { var d = skillDef(sid); var nm = d ? d.name : sid; return '<span class="skill-chip"><span class="sk-chip-ico">' + esc(nm.charAt(0)) + '</span>' + esc(nm) + '</span>'; }).join("") : 'なし') + '</div>';
     skList.forEach(function (sid) {
       var d = skillDef(sid); if (!d) return;
       html += '<div class="sk-line" data-skt="1"><span class="sk-ico">' + esc(d.name.charAt(0)) + '</span>' +
@@ -3126,56 +3171,110 @@ var vb = document.querySelectorAll("[data-voice]");
   });
 }
 
-/* v4.3：武将詳細モーダルを開く（顔タップ／「全体絵を見る」から。候補者も対象）。
-   表示のみの集約画面で、計算は既存関数（personPower／abPickSkill／skillDetailHTML 等）をそのまま使う */
+/* v4.5：武将詳細モーダルのタブ切替（ステータス／スキル／プロフィール） */
+function pdShowTab(name) {
+  var tabs = document.querySelectorAll("[data-pdtab]");
+  for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("on", tabs[i].getAttribute("data-pdtab") === name);
+  $("#pdPanelStatus").hidden = name !== "status";
+  $("#pdPanelSkill").hidden = name !== "skill";
+  $("#pdPanelProfile").hidden = name !== "profile";
+}
+
+/* v4.5：武将詳細モーダルを開く（顔タップ／「全体絵を見る」から。候補者も対象）。
+   メメントモリ式の構成：ステージ（水墨背景＋全体絵＋ヘッダー帯）の下にタブで情報を分ける。
+   表示のみの作り替えで、計算は既存関数（personPower／abPickSkill／skillDetailHTML 等）をそのまま使う */
 function openPersonDetail(pid) {
   var p = personById(pid);
   if (!p && S.candidate && S.candidate.id === pid) p = S.candidate;
   if (!p) return;
-  $("#pdName").textContent = displayName(p) + (p.special ? "（剣豪）" : "");
+  var injured = isInjured(p);
+  /* ステージ：水墨背景＋全体絵（personBodySrc の優先順位は従来どおり） */
   $("#pdStage").style.backgroundImage = 'url("' + DETAIL_BG + '")';
   var bodySrc = personBodySrc(p);
   $("#pdArt").innerHTML = bodySrc
     ? '<img src="' + bodySrc + '" alt="全体絵" />'
     : '<div class="pd-face-big">' + faceHTML(p) + '</div>';
-  var html = "";
-  /* a. 基本情報 */
-  html += '<div class="p-meta" style="margin-top:8px;">性別：' + (p.gender === "F" ? "女" : "男") +
-    '／性格：<span class="pers">' + esc(p.personality) + '</span>／Lv.' + p.lv +
-    (p.origin ? '／出身：' + esc(p.origin) : '') +
-    (p.voice ? '／声：' + esc(voiceLabel(p.voice)) : '') + '</div>';
-  /* b. ステータス */
-  html += '<div class="stat-grid">' +
-    '<div class="stat"><div class="s-lab">武勇</div><div class="s-val">' + p.stats.bu + '</div></div>' +
-    '<div class="stat"><div class="s-lab">統率</div><div class="s-val">' + p.stats.tou + '</div></div>' +
-    '<div class="stat"><div class="s-lab">知略</div><div class="s-val">' + p.stats.chi + '</div></div>' +
-    '<div class="stat"><div class="s-lab">内政</div><div class="s-val">' + p.stats.nai + '</div></div></div>';
-  /* c. 戦力 */
-  html += '<div class="p-meta" style="margin-top:6px;">戦力：<b>' + Math.round(personPower(p)) + '</b>（武勇＋知略×0.5＋統率×0.5＋武器攻撃力）</div>';
-  /* d. 装備武器 */
+  /* ステージ上のヘッダー帯：名前・Lv・性別・性格（旧 h2 見出しはここに統合） */
+  $("#pdBand").innerHTML =
+    '<div class="pd-band-name">' + esc(displayName(p)) + (p.special ? '<span class="badge-special">剣豪</span>' : '') + '</div>' +
+    '<div class="pd-band-meta">' +
+      '<span class="pd-meta-chip">Lv.' + p.lv + '</span>' +
+      '<span class="pd-meta-chip">' + (p.gender === "F" ? "女" : "男") + '</span>' +
+      '<span class="pd-meta-chip">性格：<span class="pers">' + esc(p.personality) + '</span></span>' +
+      (injured ? '<span class="badge-injured">温泉宿で療養中</span>' : '') +
+    '</div>';
+  function statRow(lab, val) {
+    return '<div class="pd-stat-row"><span class="pd-stat-lab">' + lab + '</span><span class="pd-stat-val">' + val + '</span></div>';
+  }
+  function kvRow(lab, valHtml) {
+    return '<div class="pd-kv"><span class="pd-kv-lab">' + lab + '</span><span class="pd-kv-val">' + valHtml + '</span></div>';
+  }
+  /* ===== ステータスタブ ===== */
   var w = p.weaponId ? weaponById(p.weaponId) : null;
-  html += '<div class="p-meta">武器：' + (w ? '<b>' + esc(w.name) + '</b>（' + (w.tier || 8) + '等級／品質' + w.quality + '／攻撃力' + weaponAtk(w) + '）' : 'なし') + '</div>';
-  /* e. スキル（詳細は最初から展開。「忘れる」操作は人材カード側に残す） */
+  var stHtml = '<div class="pd-stat-grid">' +
+    statRow("武勇", p.stats.bu) + statRow("統率", p.stats.tou) +
+    statRow("知略", p.stats.chi) + statRow("内政", p.stats.nai) +
+    '</div>' +
+    '<div class="pd-power"><span class="pd-power-lab">戦力</span><span class="pd-power-val">' + Math.round(personPower(p)) + '</span><span class="pd-power-note">武勇＋知略×0.5＋統率×0.5＋武器攻撃力</span></div>' +
+    '<h3 class="pd-sec-head">装備・状態</h3>' +
+    kvRow("装備武器", w ? '<b>' + esc(w.name) + '</b>（' + (w.tier || 8) + '等級／品質<span class="num">' + w.quality + '</span>／攻撃力 <b class="num">' + weaponAtk(w) + '</b>）' : 'なし') +
+    (injured ? kvRow("負傷", '温泉宿で療養中（残り<span class="num">' + fmtDur((p.injuredUntil - Date.now()) / 1000) + '</span>）') : '');
+  $("#pdPanelStatus").innerHTML = stHtml;
+  /* ===== スキルタブ ===== */
   var skList = Array.isArray(p.skills) ? p.skills : [];
-  html += '<div class="p-meta" style="margin-top:6px;">スキル（枠 ' + skList.length + '／' + skillSlots(p) + (skillSlots(p) >= 2 ? '・大将職' : '') + '）：' + (skList.length ? '' : 'なし') + '</div>';
-  skList.forEach(function (sid) {
-    var d = skillDef(sid); if (!d) return;
-    html += '<div class="sk-line"><span class="sk-ico">' + esc(d.name.charAt(0)) + '</span>' +
-      '<span class="sk-line-main"><span class="sk-line-name">' + esc(d.name) + '</span><span class="sk-line-sum">' + esc(skillEffectLines(d).join("／")) + '</span></span></div>' +
-      '<div class="sk-detail">' + skillDetailHTML(d) + '</div>';
-  });
-  /* f. 大将時の発動スキル（personCard と同じ組み立て） */
   var capSk = abPickSkill(p);
+  var skHtml = kvRow("スキル枠", '<b class="num">' + skList.length + '／' + skillSlots(p) + '</b>' + (skillSlots(p) >= 2 ? '（大将職は2枠）' : '（大将職になると2枠）'));
+  if (skList.length || capSk.tactic) {
+    skHtml += '<div class="pd-chips">';
+    skList.forEach(function (sid) {
+      var d = skillDef(sid); if (!d) return;
+      skHtml += '<div class="pd-skill-chip" data-skt="1"><span class="sk-ico">' + esc(d.name.charAt(0)) + '</span>' +
+        '<span class="pd-chip-main"><span class="pd-chip-name">' + esc(d.name) + '</span><span class="pd-chip-sum">' + esc(skillEffectLines(d).join("／")) + '</span></span><span class="sk-caret">▾</span></div>' +
+        '<div class="sk-detail" hidden>' + skillDetailHTML(d) + '</div>';
+    });
+    /* 性格戦法（abPickSkill が戦法を返した場合）もチップとして並べる */
+    if (capSk.tactic) {
+      var tacDetail =
+        '<div class="skd-row"><span class="skd-lab">種別</span><span>アクティブ（攻撃）※性格戦法</span></div>' +
+        '<div class="skd-head">現在の効果</div>' +
+        '<ul class="skd-list"><li>威力倍率 ×' + capSk.mult.toFixed(2) + '</li></ul>' +
+        '<div class="skd-row"><span class="skd-lab">発動条件</span><span>大将の時のみ、クールダウン明けに自動発動（合戦スキルを覚えていない大将が使う）</span></div>' +
+        '<div class="skd-row"><span class="skd-lab">クールダウン</span><span>' + capSk.cdMax + 'ターン（初回は' + (capSk.cd + 1) + '回目の行動で発動）</span></div>' +
+        '<div class="skd-head">強化・解放条件</div>' +
+        '<div class="skd-row"><span class="skd-lab">強化</span><span>強化要素なし（性格で決まる固有の戦法）</span></div>' +
+        '<div class="skd-row"><span class="skd-lab">解放条件</span><span>なし（性格に応じて最初から使える）</span></div>';
+      skHtml += '<div class="pd-skill-chip tactic" data-skt="1"><span class="sk-ico">' + esc(capSk.name.charAt(0)) + '</span>' +
+        '<span class="pd-chip-main"><span class="pd-chip-name">' + esc(capSk.name) + '</span><span class="pd-chip-sum">性格戦法／威力倍率 ×' + capSk.mult.toFixed(2) + '／クールダウン' + capSk.cdMax + 'ターン</span></span><span class="sk-caret">▾</span></div>' +
+        '<div class="sk-detail" hidden>' + tacDetail + '</div>';
+    }
+    skHtml += '</div>';
+  } else {
+    skHtml += '<p class="empty-note">スキルはまだ覚えていない（巻物を人材カードから覚えさせられる）。</p>';
+  }
+  /* 大将時の発動スキル（personCard と同じ組み立て）と副将時の注記 */
   var capTxt = capSk.kind === "heal"
     ? esc(capSk.name) + '（アクティブ（回復）／回復量＝対象の最大兵力の約' + skillPctStr(capSk.power) + '%／クールダウン' + capSk.cdMax + 'ターン／初回は' + (capSk.cd + 1) + '回目の行動で発動）'
     : esc(capSk.name) + '（アクティブ（攻撃）／威力倍率 ×' + capSk.mult.toFixed(2) + '／クールダウン' + capSk.cdMax + 'ターン／初回は' + (capSk.cd + 1) + '回目の行動で発動）' + (capSk.tactic ? ' ※性格戦法' : '');
-  html += '<div class="p-meta" style="margin-top:4px;">大将時の発動スキル：' + capTxt + '</div>';
-  /* g. 副将時の注記 */
-  html += '<div class="p-meta">※副将のときはアクティブは発動せず、パッシブ効果が×0.4で部隊に加わる（先手・軍配の初回短縮は副将分も効く）。</div>';
-  /* h. 性格の説明 */
+  skHtml += '<h3 class="pd-sec-head">合戦での発動</h3>' +
+    kvRow("大将時", capTxt) +
+    kvRow("副将時", 'アクティブは発動せず、パッシブ効果が×0.4で部隊に加わる（先手・軍配の初回短縮は副将分も効く）');
+  $("#pdPanelSkill").innerHTML = skHtml;
+  bindSkillToggles($("#pdPanelSkill"));
+  /* ===== プロフィールタブ ===== */
   var pd = persDef(p.personality);
-  html += '<div class="p-meta" style="margin-top:6px;">性格：<b>' + esc(p.personality) + '</b> ― ' + esc(pd.desc) + '<br>向いているポスト：' + esc(pd.post) + '／セリフ傾向：' + esc(pd.line) + (p.quote ? '<br><i>' + esc(p.quote) + '</i>' : '') + (p.origin ? '<br>出身：' + esc(p.origin) : '') + '</div>';
-  $("#pdBody").innerHTML = html;
+  var prHtml =
+    kvRow("出身", p.origin ? esc(p.origin) : '―') +
+    kvRow("性別", p.gender === "F" ? "女" : "男") +
+    kvRow("性格", '<b>' + esc(p.personality) + '</b>') +
+    kvRow("性格の説明", esc(pd.desc)) +
+    kvRow("向いているポスト", esc(pd.post)) +
+    kvRow("セリフ傾向", esc(pd.line)) +
+    (p.quote ? kvRow("セリフ", '<i>' + esc(p.quote) + '</i>') : '') +
+    kvRow("声", p.voice ? esc(voiceLabel(p.voice)) : '―') +
+    kvRow("全体絵", bodySrc ? 'あり' : 'なし（顔を大きく表示している）');
+  $("#pdPanelProfile").innerHTML = prHtml;
+  /* 開いた直後は「ステータス」タブ */
+  pdShowTab("status");
   $("#personBack").hidden = false;
 }
 
@@ -4406,6 +4505,8 @@ $("#btnSortie").addEventListener("click", function () { if (!AB) abStartRaid(); 
 $("#btnResultClose").addEventListener("click", function () { $("#resultBack").hidden = true; });
 $("#btnInfoClose").addEventListener("click", function () { $("#infoBack").hidden = true; });
 $("#btnPersonClose").addEventListener("click", function () { $("#personBack").hidden = true; });
+var pdTabBtns = document.querySelectorAll("[data-pdtab]");
+for (var pti = 0; pti < pdTabBtns.length; pti++) pdTabBtns[pti].addEventListener("click", function () { pdShowTab(this.getAttribute("data-pdtab")); });
 $("#personBack").addEventListener("click", function (ev) { if (ev.target === this) this.hidden = true; });
 $("#btnAwayClose").addEventListener("click", function () { $("#awayBack").hidden = true; });
 var resetArmed = false;
