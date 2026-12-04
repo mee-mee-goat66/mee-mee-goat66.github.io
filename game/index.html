@@ -5,7 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>領国経営クリッカー v4.9</title>
+    <title>領国経営クリッカー</title>
+    <meta name="description" content="戦国時代の領地を育てる放置・クリッカーゲーム。米・金・兵力を稼ぎ、家臣を育て、襲撃を退け、クエストと遠征で名声と素材を集めて領国を天下に近づけよう。ブラウザで無料・登録不要ですぐ遊べます。" />
+    <meta property="og:title" content="領国経営クリッカー" />
+    <meta property="og:description" content="戦国時代の領地を育てる放置・クリッカーゲーム。家臣育成・合戦・クエスト・遠征で領国を大きくしよう。ブラウザで無料・登録不要。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://mee-mee-goat66.github.io/game/" />
+    <meta property="og:site_name" content="領国経営クリッカー" />
+    <meta name="twitter:card" content="summary" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -703,6 +710,33 @@
       .melt-bar .sel { min-height: 38px; font-size: 13px; }
       .melt-bar .melt-bar-note { font-size: 12px; color: var(--ink-dim); }
       .melt-bar .btn.armed { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+      /* ---------- v5.0：保持効果バー／領地の風景／家臣図鑑モーダル ---------- */
+      #fxBar {
+        margin-top: 6px; background: var(--gold-bg); border: 1px solid var(--gold); border-radius: 6px;
+        padding: 5px 9px; font-size: 12.5px; font-weight: 700; color: var(--ink);
+        display: flex; flex-wrap: wrap; gap: 4px 12px;
+      }
+      #fxBar .fx-lab { color: var(--gold); font-weight: 900; }
+      .terr {
+        border: 1px solid var(--line); border-radius: 6px; overflow: hidden;
+        margin-bottom: 10px; box-shadow: var(--shadow); line-height: 0;
+      }
+      .terr svg { display: block; width: 100%; height: auto; }
+      .terr .sky { fill: #f3e3ae; }
+      .terr .ground { fill: #a8b06a; }
+      .terr.season-spring .sky { fill: #f7e7c8; }
+      .terr.season-spring .ground { fill: #a8b06a; }
+      .terr.season-summer .sky { fill: #dcebc8; }
+      .terr.season-summer .ground { fill: #7d9b4e; }
+      .terr.season-autumn .sky { fill: #f3ddba; }
+      .terr.season-autumn .ground { fill: #b98d4f; }
+      .terr.season-winter .sky { fill: #e6ebee; }
+      .terr.season-winter .ground { fill: #c9ced0; }
+      .dex-person-row { display: flex; gap: 8px; align-items: baseline; padding: 5px 2px; border-bottom: 1px dotted var(--line); font-size: 13px; }
+      .dex-person-row .dp-name { font-weight: 900; flex: none; min-width: 110px; }
+      .dex-person-row .dp-meta { color: var(--ink-dim); flex: 1; }
+      .dex-person-row .dp-count { flex: none; font-family: "Shippori Mincho B1", serif; font-weight: 800; }
     </style>
   </head>
   <body>
@@ -710,7 +744,7 @@
     <div class="resbar">
       <div class="resbar-inner">
         <div class="masthead">
-          <span><span class="game-name">領国経営クリッカー</span> <span class="ver">v4.9</span></span>
+          <span><span class="game-name">領国経営クリッカー</span> <span class="ver">v5.0</span> <span class="ver" id="seasonTxt"></span></span>
           <span class="month" id="raidClock">次の襲撃まで ―</span>
         </div>
         <div class="res-grid">
@@ -720,6 +754,8 @@
           <div class="res fame"><div class="lab"><span class="kanji">名</span>名声</div><div class="val" id="resFame">0</div><div class="rate" id="rateFame">生産 +0%</div></div>
           <div class="res stam"><div class="lab"><span class="kanji">力</span>スタミナ</div><div class="val" id="resStamina">100</div><div class="rate" id="rateStamina">上限100</div></div>
         </div>
+        <!-- v5.0：保持中の効果（クリックイベント等で得た、消費されるまで残る効果） -->
+        <div id="fxBar" hidden></div>
         <!-- v2.6：主バナー枠は資源バーの内側に置き、資源バーと一体で sticky 固定する（スクロールしても画面上部に残る／表示のみ・細身・全幅）。中身は mountBannerAds が差し込む -->
         <div class="top-banner-wrap"><div class="banner-slot top has-ad" data-banner="top"><script src="https://adm.shinobi.jp/s/0a4b1aea0da775666d0b71bfcd4f1d8e"></script></div></div>
       </div>
@@ -727,6 +763,8 @@
 
     <div class="wrap">
      <div class="main-col">
+      <!-- v5.0：領地の風景（城レベルで育ち、季節で色調が変わる水墨シルエット） -->
+      <div id="territoryView" class="terr season-spring" role="img" aria-label="領地の風景"></div>
       <!-- 遊び方（v0.8） -->
       <details class="howto" id="howtoBox" open>
         <summary>遊び方</summary>
@@ -735,17 +773,29 @@
           <li>「編成」タブで大将・副将を置き、兵を部隊に配ろう。合戦に出るのは保有する全部隊（最大12部隊・前衛／後衛）だ。各部隊の強さは大将・副将・装備武器・覚えたスキルで決まる。</li>
           <li>襲撃が来たら「出陣する」。まず軍議（出陣確認）で味方と敵の総兵力・部隊数・平均の攻守と、各部隊の内訳（大将／副将／武器／スキル）を見比べてから出陣できる。合戦は全自動（オートバトル）で、敵を全滅させるか、日暮れ（15ラウンド）まで守り切れば勝利。決着後は部隊ごとの残兵と精算の内訳が表示される。</li>
           <li>施しは1時間に1回。クールダウン中は「おまけ」で残り時間を15分短縮できる。おまけは雇用枠・ガチャ枠の拡張と共通で1時間に1回まで（広告連携はアップデートで追加予定）。</li>
-          <li>「軍備」タブはガチャ／武器庫／図鑑の3つに分かれている。武器庫では等級・種別で絞り込め、図鑑では全96種（汎用64＋限定32）の収集状況が分かる。</li>
+          <li>「軍備」タブはガチャ／武器庫／図鑑の3つに分かれている。武器庫では等級・種別で絞り込め、図鑑では全100種（汎用64＋限定32＋クエスト限定4）の収集状況が分かる。</li>
           <li>不要な武器は武器庫で「溶かす」と、確率で強化素材の希少物資が戻ってくる（等級が高いほど高確率で、限定・高品質はさらに上乗せ。装備中の武器は溶かせない）。等級を指定して未装備をまとめて溶かすこともできる。溶かしても図鑑の入手記録は残る。</li>
           <li>表示は画面幅で自動的に切り替わる。画面最下部の設定「表示：自動／スマホ／PC」で手動で固定もできる。</li>
           <li>セーブはこのアドレス（ドメイン）のブラウザ内に保存されるため、公開アドレスが変わると自動では引き継がれない。画面最下部の「セーブの引き継ぎ」で引き継ぎコードを書き出しておき、移行先で読み込めば続きから遊べる（機種変更の際も同じ手順）。</li>
           <li>各部隊には、兵力込みの実戦力「戦力」がある。戦力＝兵力×（1＋武勇×0.01＋統率×0.004）＋武器の攻撃力で、副将の能力は4割を加算する。クエスト・軍議・偵察の総戦力と勝算は全てこの同じ物差しで出る。個人の能力値だけの強さは、武将詳細の「個人戦力」（武勇＋知略×0.5＋統率×0.5＋武器攻撃力）で見られる。兵力（＝合戦でのHP）は城レベルで大きく伸びていく。</li>
-          <li>クエストは4系統×8ティア。討伐（主報酬：経験値）／遠征（主報酬：名声）／魔物・人員（主報酬：限界突破素材）／魔物・武器（主報酬：武器限界突破素材）で、ティアごとに敵のレベル帯が分かれ、城レベルが上がると上位ティアが解放される（Tier2＝城4／Tier3＝城6／Tier4＝城11／Tier5＝城17／Tier6＝城22／Tier7＝城27／Tier8＝城32）。城レベルは最大40まで上げられる。敵の総兵力はティアごとに決まった絶対値（解放時点の領地規模が基準）で、自分の領地の育ち具合では変わらない。出撃にはスタミナ（上限100・1分に1回復・オフラインでも回復／消費はティアごとに10〜24）と米を消費する。推奨戦力は敵総戦力の9割で、勝算は自軍総戦力と敵総戦力の比から判定される。限界突破素材には等級があり（魔物クエストのティアと対応：T1＝8等級…T8＝1等級）、人物のレベルゲートと武器の鍛錬ゲートの突破に使う。</li>
+          <li>クエストは4系統×8ティア。討伐（主報酬：経験値）／遠征（主報酬：名声）／魔物・人員（主報酬：限界突破素材）／魔物・武器（主報酬：武器限界突破素材）で、ティアごとに敵のレベル帯が分かれ、城レベルが上がると上位ティアが解放される（Tier2＝城4／Tier3＝城6／Tier4＝城11／Tier5＝城17／Tier6＝城22／Tier7＝城27／Tier8＝城32）。城レベルは最大40まで上げられる。敵の総兵力はティアごとに決まった絶対値（解放時点の領地規模が基準）で、自分の領地の育ち具合では変わらない。出撃にはスタミナ（上限100・1分に1回復・オフラインでも回復／消費はティアごとに10〜24）と米を消費する。推奨戦力は敵総戦力の9割で、勝算は自軍総戦力と敵総戦力の比から判定される。限界突破素材には等級と名前があり（魔物クエストのティアと対応：T1＝8等級…T8＝1等級。キャラ用は玉の欠片→八尺瓊勾玉、武器用は砂鉄→神代の鋼）、人物のレベルゲートと武器の鍛錬ゲートの突破に使う。</li>
           <li>家臣はそれぞれ4つの「固有スキル」を持つ（剣豪6人は専用セット、他は決まったパターンから抽選され、生成時に固定される）。人物レベル（Lv1／20／50／100）で順に解放され、人物レベルの到達（Lv30／60／90）でLv4まで強化できる。武将詳細のスキルタブで、現在の効果・次のレベルの効果・解放と強化の条件が全部見られる。合戦では攻撃低下・防御低下・火傷・毒といった状態異常が付くことがあり、部隊の横にアイコンと残りターンで表示される。</li>
           <li>人物のレベルは Lv30／60／90／120／150／180 の手前で止まる（レベルゲート）。対応する等級の限界突破素材（キャラ用）で突破でき、貯まっていた経験値は突破後にそのまま反映される。武器の鍛錬（+値）にも +30 ごとのゲートがあり、武器限界突破素材（武器用）で鍛錬上限を上げられる。性格ごとに「性格特性」という小さな常時パッシブがあり、武将詳細のプロフィールで確認できる。</li>
           <li>人材探索では、顔とは別に「全体絵」も指定できる（全体絵だけの指定も可）。全体絵を登録した者は、合戦のスキル発動カットインで全体絵が表示され、人材カードからも全体絵を見られる。画像は取り込み時に自動で縮小・圧縮される。</li>
           <li>人材には性別があり、顔・全体絵・名前・声は性別で一貫する。女性の家臣には女武者／内政の女性の肖像と全体絵が付き、声も女性の声だけになる。人材探索では「探す人の性別」を選べ、声の選択肢もその性別に合うものだけが並ぶ。家臣の顔をタップすると武将詳細が開き、全体絵とスキル効果をまとめて見られる。</li>
           <li>スキルの詳細は、人材カードと軍備タブの『スキルの巻物 一覧』で確認できる。アクティブは大将の時だけ自動発動し（回復系が優先）、パッシブは常時効く。副将の効果は×0.4。内政スキルは領内全員の合計（上限あり）で効く。</li>
+          <li><b>v5.0：クリックイベントが一新された。</b>40タップごとの小イベントは全7種（茶人の来訪／南蛮商人の密売／一揆の兆し／刀工の弟子入り／剣客の売り込み／神社への寄進／密偵の報告）になり、コストは領地の規模（備蓄上限）に連動する。選んだ結果はその場限りで終わらず、「保持効果」として残るものがある：次のガチャの等級補正（ガチャ補正）／次のガチャの品質+1保証／次の合戦（クエスト・襲撃）の敵弱体化／生産バフ30分／一揆による米の生産低下10分。保持中の効果は資源バーの下に表示される。名声が上がる選択肢も各所にある。</li>
+          <li><b>v5.0：希少アイテム5種。</b>温泉の素（療養中の家臣を全員即回復）／金印「領国守護」（名声+5）／古地図（所持中、襲撃の偵察予告に次の襲撃の編成内訳が追加される）／大茶器（所持中は施しの名声×1.5。売却すると金が備蓄上限の15%入る）／秘伝書（まだ持っていない巻物を1つ得る）。討伐クエストの高ティア、魔物クエスト、襲撃の勝利で手に入る。</li>
+          <li><b>v5.0：絆。</b>同じ部隊で一緒に出撃（クエスト・襲撃）した大将・副将のペアには絆が貯まる（5回でLv1／15回でLv2／30回でLv3）。同じ部隊にいるペアは部隊戦力を押し上げ（1ペアごとに×(1＋0.02×絆Lv)、部隊内の合計は×1.12まで）、編成画面の部隊カードに表示される。</li>
+          <li><b>v5.0：コレクション。</b>人材タブの「家臣図鑑・実績／称号」から、出会った家臣の一覧（家臣図鑑）と、条件を満たすと解放される称号が見られる。称号は1つだけ装備でき、生産・部隊戦力・施し・クエストの名声・ガチャの限定確率などに効果がある。武器には品質と鍛錬から決まる「銘」が付き、武器庫と武器図鑑に表示される。</li>
+          <li><b>v5.0：名馬「松風」とクエスト限定武器。</b>魔物クエストのTier7以上で初めて勝利すると名馬「松風」が手に入る。駆らせるのは1人だけ（人物カードや武将詳細から付け替え）で、駆っている家臣が大将の部隊は俊敏+25%。クエスト限定武器は全4本（遠征T6／魔物・人員T7／魔物・武器T8／遠征T8の初勝利で各1本、品質5）。武器図鑑のコンプリート率はこの4本を含めた100本が分母になる。</li>
+          <li><b>v5.0：季節と領地の見た目。</b>実時間の季節で生産に補正が付く（春＝金+10%／夏＝兵+10%／秋＝米+15%／冬＝米−10%）。画面上部の領地の風景は城レベルで育ち（田畑と小屋→町家と蔵→小城と櫓→城下町と天守→大天守）、季節で色調が変わる。</li>
+        </ol>
+        <div class="howto-sub">v5.0 更新ログ</div>
+        <ol>
+          <li>クリックイベントを全7種に刷新し、保持効果（ガチャ補正／品質+1保証／敵弱体化／生産バフ／一揆）を導入。コストは備蓄上限連動の相対量になった。</li>
+          <li>希少アイテム5種（温泉の素／金印／古地図／大茶器／秘伝書）、絆、家臣図鑑、実績・称号（8種）、武器の銘、名馬「松風」、クエスト限定武器4本、季節補正と領地の風景を追加。</li>
+          <li>限界突破素材に正式名称を付けた（キャラ用：玉の欠片／小勾玉／勾玉／大勾玉／宝玉／霊玉／神玉／八尺瓊勾玉。武器用：砂鉄／玉鋼／上玉鋼／極玉鋼／霊鋼／神鋼／天鋼／神代の鋼）。</li>
         </ol>
         <div class="howto-sub">合戦（オートバトル）の見方</div>
         <ol>
@@ -820,6 +870,7 @@
         <h2 class="sec-title">浪人を雇う <span class="note">金で雇用／俸禄は米／稀に名のある剣豪が流れ着く</span></h2>
 <p class="empty-note" style="padding-top:0;">浪人経由でのみ、低確率で実在の剣豪級（塚原卜伝・上泉信綱・宮本武蔵など）が登場する。諸策の顔指定探索では剣豪は出ない。</p>
         <p class="empty-note" style="padding-top:0;">本日の雇用枠：あと <b id="hireLeftTxt">2</b> 回（1日2回まで。回数制限は<b>実時間の日付</b>でリセット）</p>
+        <p style="margin:0 0 8px;"><button class="btn btn-small btn-gold" id="btnOpenDex" type="button">家臣図鑑・実績／称号を開く</button></p>
         <div id="candBox"></div>
         <div class="ad-slot">おまけ枠<br />おまけを使うと本日の雇用枠が +1 される（1日3回まで）<br />広告連携はアップデートで追加予定。今は広告なしで、1時間に1回だけ使える
           <br /><button class="btn btn-small btn-gold" id="btnAdHire">おまけで雇用枠 +1</button></div>
@@ -875,10 +926,21 @@
             <div class="item-chip"><span>経験値玉・大（経験値+250）</span><b id="itemXpL">×0</b></div>
           </div>
           <div class="item-row">
-            <div class="item-chip"><span>限界突破素材（キャラ用・等級別）</span><b id="itemBreakP">なし</b></div>
-            <div class="item-chip"><span>武器限界突破素材（武器用・等級別）</span><b id="itemBreakW">なし</b></div>
+            <div class="item-chip"><span>限界突破素材（キャラ用）</span><b id="itemBreakP">なし</b></div>
+            <div class="item-chip"><span>武器限界突破素材（武器用）</span><b id="itemBreakW">なし</b></div>
           </div>
-          <p class="empty-note" style="padding-top:0;">経験値玉は襲撃の撃退報酬（規模が大きいほど大きな玉）。人材カードから使って経験値を付けられる。限界突破素材は魔物クエストの主報酬で、等級がある（ティアが高いほど上位の等級）。人物のレベルゲート（Lv30/60/90/120/150/180）と武器の鍛錬ゲート（+30ごと）の突破に使う。</p>
+          <div class="item-row">
+            <div class="item-chip"><span>温泉の素（療養を全員即回復）</span><b id="itemOnsen">×0</b><button class="btn btn-small btn-gold" id="btnUseOnsen" type="button">使う</button></div>
+            <div class="item-chip"><span>金印「領国守護」（名声+5）</span><b id="itemKinin">×0</b><button class="btn btn-small btn-gold" id="btnUseKinin" type="button">使う</button></div>
+          </div>
+          <div class="item-row">
+            <div class="item-chip"><span>古地図（所持中：襲撃の偵察予告に編成内訳）</span><b id="itemMap">×0</b></div>
+            <div class="item-chip"><span>大茶器（所持中：施しの名声×1.5／売却で金+上限の15%）</span><b id="itemChaki">×0</b><button class="btn btn-small" id="btnSellChaki" type="button">売却</button></div>
+          </div>
+          <div class="item-row">
+            <div class="item-chip"><span>秘伝書（未所持の巻物を1つ得る）</span><b id="itemHiden">×0</b><button class="btn btn-small btn-gold" id="btnUseHiden" type="button">使う</button></div>
+          </div>
+          <p class="empty-note" style="padding-top:0;">経験値玉は襲撃の撃退報酬（規模が大きいほど大きな玉）。人材カードから使って経験値を付けられる。限界突破素材は魔物クエストの主報酬で、等級ごとに名前がある（キャラ用：玉の欠片／小勾玉／勾玉／大勾玉／宝玉／霊玉／神玉／八尺瓊勾玉、武器用：砂鉄／玉鋼／上玉鋼／極玉鋼／霊鋼／神鋼／天鋼／神代の鋼。ティアが高いほど上位の等級）。人物のレベルゲート（Lv30/60/90/120/150/180）と武器の鍛錬ゲート（+30ごと）の突破に使う。希少アイテム（温泉の素・金印・古地図・大茶器・秘伝書）はクエストや襲撃の勝利で手に入る。</p>
           <div class="ad-slot">おまけ枠<br />おまけを使うと本日のガチャ枠が +1 される（1日3回まで）<br />広告連携はアップデートで追加予定。今は広告なしで、1時間に1回だけ使える
             <br /><button class="btn btn-small btn-gold" id="btnAdGacha">おまけでガチャ枠 +1</button></div>
         </div>
@@ -926,7 +988,7 @@
         </div>
 
         <div id="armsSub-dex" hidden>
-          <h2 class="sec-title">武器図鑑 <span class="note">現行ガチャ全96種（汎用64＋限定32）</span></h2>
+          <h2 class="sec-title">武器図鑑 <span class="note">全100種（汎用64＋限定32＋クエスト限定4）</span></h2>
           <div id="dexHead"></div>
           <div id="dexList"></div>
         </div>
@@ -984,7 +1046,7 @@
        <div class="banner-slot rail has-ad" data-banner="rail"><script src="https://adm.shinobi.jp/s/95445c2cc720b5113f64b56355427a67"></script></div>
        <div class="rail-card">
          <div class="rc-title">武器図鑑の収集</div>
-         <div><span class="rc-num" id="railDexTxt">― / 96</span></div>
+         <div><span class="rc-num" id="railDexTxt">― / 100</span></div>
          <div style="color:var(--ink-dim);font-size:12px;">限定武器は <span id="railDexLimTxt">― / 32</span>。詳しくは「軍備」タブの武器図鑑で。</div>
        </div>
      </aside>
@@ -1099,6 +1161,7 @@
         <div class="m-body" id="tapEvBody"></div>
         <button class="btn btn-gold btn-block" id="tapEvBtn0" style="margin-top:10px;"></button>
         <button class="btn btn-block" id="tapEvBtn1" style="margin-top:8px;"></button>
+        <button class="btn btn-block" id="tapEvBtn2" style="margin-top:8px;" hidden></button>
       </div>
     </div>
 
@@ -1117,6 +1180,21 @@
           <div class="pd-panel" id="pdPanelProfile" hidden></div>
         </div>
         <button class="btn btn-block" id="btnPersonClose" style="margin-top:10px;">閉じる</button>
+      </div>
+    </div>
+
+    <!-- v5.0：コレクションモーダル（家臣図鑑／実績・称号） -->
+    <div class="modal-back" id="dexBack" hidden>
+      <div class="modal modal-wide">
+        <h2>コレクション</h2>
+        <div class="m-body">
+          <h3 class="pd-sec-head">家臣図鑑 <span style="font-size:12px;color:var(--ink-dim);" id="dexPersonCount"></span></h3>
+          <div id="dexPersonList"></div>
+          <h3 class="pd-sec-head">実績・称号</h3>
+          <p class="empty-note" style="padding-top:0;">条件を満たすと解放され、1つだけ装備できる。効果は装備中の称号だけが効く。</p>
+          <div id="dexTitleList"></div>
+        </div>
+        <button class="btn btn-block" id="btnDexClose" style="margin-top:10px;">閉じる</button>
       </div>
     </div>
 
@@ -1243,7 +1321,11 @@ function normBreakStore(v) {
 }
 function breakCount(kind, grade) { var s = S.items ? S.items[kind] : null; if (!s || typeof s !== "object") return 0; return Math.floor(Number(s[grade]) || 0); }
 function addBreak(kind, grade, n) { if (!S.items) return; if (!S.items[kind] || typeof S.items[kind] !== "object") S.items[kind] = {}; S.items[kind][grade] = breakCount(kind, grade) + n; }
-function breakText(kind) { var parts = []; for (var gr = 8; gr >= 1; gr--) { var c = breakCount(kind, gr); if (c > 0) parts.push(gr + "等級×" + c); } return parts.length ? parts.join("・") : "なし"; }
+/* v5.0：突破素材の正式名称（等級→名前）。内部フィールド名（breakMat／breakMatW）は不変 */
+var MAT_NAME_P = {8:"玉の欠片",7:"小勾玉",6:"勾玉",5:"大勾玉",4:"宝玉",3:"霊玉",2:"神玉",1:"八尺瓊勾玉"};
+var MAT_NAME_W = {8:"砂鉄",7:"玉鋼",6:"上玉鋼",5:"極玉鋼",4:"霊鋼",3:"神鋼",2:"天鋼",1:"神代の鋼"};
+function matName(kind, grade) { var t = kind === "breakMatW" ? MAT_NAME_W : MAT_NAME_P; return t[grade] || (grade + "等級"); }
+function breakText(kind) { var parts = []; for (var gr = 8; gr >= 1; gr--) { var c = breakCount(kind, gr); if (c > 0) parts.push(matName(kind, gr) + "×" + c); } return parts.length ? parts.join("・") : "なし"; }
 function questMatGrade(q) { return 9 - (q.tier || 1); } /* 魔物クエストのティア→素材等級 */
 /* ---- 人物のゲート ---- */
 function personGatePassed(p) {
@@ -1257,10 +1339,10 @@ function breakthroughPerson(pid) {
   var p = personById(pid); if (!p) return;
   var g = gateBlockFor(p);
   if (!g) { toast("今は限界突破の必要がない（次のゲートは Lv" + (nextGateFor(p) ? nextGateFor(p).lv : "―") + "）"); return; }
-  if (breakCount("breakMat", g.grade) < g.cost) { toast("限界突破素材（キャラ用・" + g.grade + "等級）が足りない（" + g.cost + "個必要）"); return; }
+  if (breakCount("breakMat", g.grade) < g.cost) { toast(matName("breakMat", g.grade) + "が足りない（" + g.cost + "個必要）"); return; }
   addBreak("breakMat", g.grade, -g.cost);
   p.gate = personGatePassed(p) + 1;
-  addLog(p.name + "が限界突破した（Lv" + g.lv + "ゲート／キャラ用" + g.grade + "等級素材×" + g.cost + "）。");
+  addLog(p.name + "が限界突破した（Lv" + g.lv + "ゲート／" + matName("breakMat", g.grade) + "×" + g.cost + "）。");
   toast(p.name + " が限界突破！ Lv" + g.lv + "への道が開けた");
   gainXp(p, 0); /* 貯まっていた経験値をそのまま反映する */
   renderAll(); save();
@@ -1278,11 +1360,11 @@ function breakthroughWeapon(wid) {
   var g = weaponNextGate(w);
   if (!g) { toast("この武器は全てのゲートを突破済みだ"); return; }
   if ((w.plus || 0) < g.lv) { toast("鍛錬が +" + g.lv + " に達すると限界突破できる"); return; }
-  if (breakCount("breakMatW", g.grade) < g.cost) { toast("武器限界突破素材（" + g.grade + "等級）が足りない（" + g.cost + "個必要）"); return; }
+  if (breakCount("breakMatW", g.grade) < g.cost) { toast(matName("breakMatW", g.grade) + "が足りない（" + g.cost + "個必要）"); return; }
   addBreak("breakMatW", g.grade, -g.cost);
   w.gate = weaponGatePassed(w) + 1;
   var cap = weaponPlusCap(w);
-  addLog(w.name + "が限界突破した（鍛錬+" + g.lv + "ゲート／武器用" + g.grade + "等級素材×" + g.cost + "）。鍛錬上限は " + (cap === Infinity ? "上限なし" : "+" + cap) + " になった。");
+  addLog(w.name + "が限界突破した（鍛錬+" + g.lv + "ゲート／" + matName("breakMatW", g.grade) + "×" + g.cost + "）。鍛錬上限は " + (cap === Infinity ? "上限なし" : "+" + cap) + " になった。");
   toast(w.name + " が限界突破！");
   renderAll(); save();
 }
@@ -2498,12 +2580,15 @@ function genPerson(isStarter, gender) {
   };
 }
 function genCandidate() {
+  var c;
   if (Math.random() < 0.08) {
     var sp = pick(SPECIAL_SWORDSMEN);
     var owned = S.personnel.some(function (x) { return x.name === sp.name; });
-    if (!owned) return { id: uid(), name: sp.name, seed: irand(1000, 99999999), stats: { bu: sp.stats.bu, tou: sp.stats.tou, chi: sp.stats.chi, nai: sp.stats.nai }, personality: "剣豪", lv: sp.lv, xp: 0, weaponId: null, injuredUntil: 0, faceImg: null, bodyImg: null, gender: "M", skills: [], voice: SWORDSMAN_VOICE[sp.name] || null, origin: sp.origin, special: true, quote: sp.quote };
+    if (!owned) c = { id: uid(), name: sp.name, seed: irand(1000, 99999999), stats: { bu: sp.stats.bu, tou: sp.stats.tou, chi: sp.stats.chi, nai: sp.stats.nai }, personality: "剣豪", lv: sp.lv, xp: 0, weaponId: null, injuredUntil: 0, faceImg: null, bodyImg: null, gender: "M", skills: [], voice: SWORDSMAN_VOICE[sp.name] || null, origin: sp.origin, special: true, quote: sp.quote };
   }
-  return genPerson(false);
+  if (!c) c = genPerson(false);
+  dexPerson(c); /* v5.0：家臣図鑑へ登録 */
+  return c;
 }
 /* 顔ピクセルのハッシュから人材を生成（似顔絵探索の結果）。v4.2：第5引数で性別を受け取る（未指定は "M"） */
 function genPersonFromFace(hash, faceImg, voice, baseLv, gender) {
@@ -2545,7 +2630,14 @@ function genEnemy(month, clv, capOverride) {
 }
 function defaultState() {
   var st = {
-    version: 40, icGuideSeen: false, howtoSeen: false,
+    version: 41, icGuideSeen: false, howtoSeen: false,
+    fx: { gachaBias: false, qualityPlus: false, enemyWeak: false, prodBuffUntil: 0, ikkiUntil: 0 }, /* v5.0：保持効果 */
+    bonds: {}, /* v5.0：絆（人物ペアの同部隊出撃回数 "idA|idB" → 回数） */
+    personDex: {}, /* v5.0：家臣図鑑（人物名 → {name, gender, personality, special, count}） */
+    stats: { questWins: 0, raidWins: 0, gacha: 0, charity: 0 }, /* v5.0：実績・称号用の統計 */
+    title: null, /* v5.0：装備中の称号id */
+    matsukaze: { owned: false, holderId: null }, /* v5.0：名馬「松風」 */
+    qLimitedGot: {}, /* v5.0：クエスト限定武器の入手済み記録 */
     weaponDex: {}, /* v2.4：武器図鑑の入手済みキー集合 {"名前|種別|等級": true} */
     settings: { muteAll: false, voice: true, bgm: true, se: true, devMode: false, viewMode: "auto", volMaster: 1, volBgm: 1, volVoice: 1, volSe: 1, peopleSort: "hire" }, /* v2.5：viewMode は auto/sp/pc。v3.7：vol* は個別音量（1＝従来どおり）、peopleSort は家臣団の並び替え */
     formation: defaultFormation(),
@@ -2566,7 +2658,7 @@ function defaultState() {
     weakStreak: 0,
     personnel: [genPerson(true)],
     weapons: [],
-    items: { medicine: 1, rare: 0, xpS: 0, xpM: 0, xpL: 0, scrolls: {}, breakMat: {}, breakMatW: {} }, /* v4.9：突破素材は等級別オブジェクト */
+    items: { medicine: 1, rare: 0, xpS: 0, xpM: 0, xpL: 0, scrolls: {}, breakMat: {}, breakMatW: {}, onsen: 0, kinin: 0, map: 0, chaki: 0, hiden: 0 }, /* v4.9：突破素材は等級別オブジェクト／v5.0：希少アイテム5種を追加 */
     charityAt: 0,
     bonusAt: 0, /* v3.0：おまけ（旧リワード広告の効果）の最終使用時刻。3種共通で1時間に1回 */
     month: 1,
@@ -2690,6 +2782,7 @@ function migrate() {
   var wasV35 = (S.version || 35) < 36;
   var wasV36 = (S.version || 36) < 39;
   var wasV39 = (S.version || 39) < 40;
+  var wasV40 = (S.version || 40) < 41;
   /* v3.9：新フィールドの補完（練兵場レベル／タップカウンタ／商い強化） */
   if (typeof S.drillLv !== "number") S.drillLv = 0;
   if (typeof S.tapCount !== "number") S.tapCount = 0;
@@ -2816,7 +2909,30 @@ function migrate() {
     if (migrateBreakConv.p > 0 || migrateBreakConv.w > 0) addLog("v4.9：所持していた無等級の限界突破素材は、個数をそのまま8等級の素材へ振り替えた（キャラ用 " + migrateBreakConv.p + "個／武器用 " + migrateBreakConv.w + "個）。");
     addLog("v4.9：(1) 限界突破素材に等級制を導入し、人物のレベルゲート（Lv30/60/90/120/150/180）と武器の鍛錬ゲート（+30ごと）を実装した。既にゲートを超えている人物・武器はそのまま保持され、ゲートは今後の成長から適用される。(2) 固有スキルの強化は素材消費をやめ、人物レベルの到達（Lv30/60/90）で強化できるようになった。(3) 性格戦法を廃止し、性格ごとの常時パッシブ「性格特性」に置き換えた。(4) クエストの敵兵力を、ティアの解放城レベル時点の設計兵力上限×ティア別兵力比の絶対値に改めた（プレイヤーの現在値に連動しない）。");
   }
-  S.version = 40;
+  if (wasV40) {
+    /* v5.0：新フィールドの補完のみ（既存の資産・保持効果・所持品は一切減らさない） */
+    if (!S.fx || typeof S.fx !== "object") S.fx = { gachaBias: false, qualityPlus: false, enemyWeak: false, prodBuffUntil: 0, ikkiUntil: 0 };
+    ["gachaBias", "qualityPlus", "enemyWeak"].forEach(function (k) { if (typeof S.fx[k] !== "boolean") S.fx[k] = false; });
+    ["prodBuffUntil", "ikkiUntil"].forEach(function (k) { if (typeof S.fx[k] !== "number") S.fx[k] = 0; });
+    if (!S.items) S.items = { medicine: 0, rare: 0, xpS: 0, xpM: 0, xpL: 0, scrolls: {}, breakMat: {}, breakMatW: {} };
+    ["onsen", "kinin", "map", "chaki", "hiden"].forEach(function (k) { if (typeof S.items[k] !== "number") S.items[k] = 0; });
+    if (!S.bonds || typeof S.bonds !== "object" || Array.isArray(S.bonds)) S.bonds = {};
+    if (!S.personDex || typeof S.personDex !== "object" || Array.isArray(S.personDex)) S.personDex = {};
+    if (!S.stats || typeof S.stats !== "object") S.stats = { questWins: 0, raidWins: 0, gacha: 0, charity: 0 };
+    ["questWins", "raidWins", "gacha", "charity"].forEach(function (k) { if (typeof S.stats[k] !== "number") S.stats[k] = 0; });
+    if (S.title === undefined) S.title = null;
+    if (!S.matsukaze || typeof S.matsukaze !== "object") S.matsukaze = { owned: false, holderId: null };
+    if (typeof S.matsukaze.owned !== "boolean") S.matsukaze.owned = false;
+    if (S.matsukaze.holderId === undefined) S.matsukaze.holderId = null;
+    if (!S.qLimitedGot || typeof S.qLimitedGot !== "object" || Array.isArray(S.qLimitedGot)) S.qLimitedGot = {};
+    /* 移行時、現在の家臣と候補を家臣図鑑に登録する */
+    S.personnel.forEach(function (p) { dexPerson(p); });
+    if (S.candidate) dexPerson(S.candidate);
+    addLog("v5.0へ更新：クリックイベントを全7種に刷新（保持効果つき）、希少アイテム5種（温泉の素／金印／古地図／大茶器／秘伝書）、絆、家臣図鑑、実績・称号（8種）、武器の銘、名馬「松風」、クエスト限定武器4本、季節補正と領地の風景を追加。限界突破素材には正式名称が付いた。部隊・人材・武器・資源はそのまま引き継ぎ。");
+  }
+  /* 常時処理：現在の家臣と候補を家臣図鑑へ登録する（未登録の場合のみ） */
+  registerDexCurrent();
+  S.version = 41;
  clampAlloc();
 }
 function addLog(msg) {
@@ -2910,8 +3026,13 @@ function raidEstimateText() {
   else if (mine >= total * 1.25) verdict = "兵力では自軍が勝ると推定";
   else if (mine >= total * 0.8) verdict = "兵力はほぼ互角と推定";
   else verdict = "兵力では敵が勝ると推定（育成・編成・武器で覆したい）";
-  return "偵察推定：敵の練度は Lv" + lvBand + " 前後、約 " + count + " 部隊の編成と見られる。" + verdict + "。" +
+  var txt = "偵察推定：敵の練度は Lv" + lvBand + " 前後、約 " + count + " 部隊の編成と見られる。" + verdict + "。" +
     "敵総戦力の目安は約 " + fmt(enemyExpectedBattlePower(total)) + "、自軍総戦力は " + fmt(sortiePower()) + "。";
+  /* v5.0：古地図を所持している間、次の襲撃の編成内訳（部隊数・総戦力・実効レベルの推定）を追加表示する */
+  if (S.items && (S.items.map || 0) > 0) {
+    txt += "【古地図】次の襲撃の編成内訳：約 " + count + " 部隊／総戦力 約 " + fmt(enemyExpectedBattlePower(total)) + "／実効レベル 約 " + effLv + " と推定。";
+  }
+  return txt;
 }
 function tributeCost() { return { rice: Math.round(S.enemy.troops * 1.5), gold: Math.round(S.enemy.troops * 0.8) }; }
 function doTribute() {
@@ -2981,7 +3102,22 @@ function production() {
   var gold = (S.facilities.shop * 0.7 * facMul("shop") + S.facilities.mine * 3.5 * facMul("mine")) * fm * cs * (1 + (sk.prodPct || 0) + (sk.goldPct || 0));
   var troops = S.rice > 0 ? S.facilities.barracks * 0.45 * facMul("barracks") * fm * ts * (1 + (sk.prodPct || 0) + (sk.troopPct || 0)) : 0;
   var upkeep = S.troops * 0.008 * cs / ts + S.personnel.length * 0.012;
-  return { rice: rice, gold: gold, troops: troops, upkeep: upkeep, riceNet: rice - upkeep };
+  /* v5.0：季節補正（春=金+10%／夏=兵+10%／秋=米+15%／冬=米-10%は riceNet のプラス部分へ） */
+  var sn = seasonNow();
+  if (sn.id === "spring") gold *= 1.10;
+  else if (sn.id === "summer") troops *= 1.10;
+  else if (sn.id === "autumn") rice *= 1.15;
+  /* v5.0：称号の生産効果（装備中のものだけ） */
+  var tm = titleProdMul();
+  rice *= tm; gold *= tm; troops *= tm;
+  var tt = equippedTitle(); if (tt && tt.id === "taisho") troops *= 1.10;
+  /* v5.0：保持効果（生産バフは全生産×1.2） */
+  var nowFx = Date.now();
+  if (S.fx && nowFx < (S.fx.prodBuffUntil || 0)) { rice *= 1.2; gold *= 1.2; troops *= 1.2; }
+  var riceNet = rice - upkeep;
+  if (sn.id === "winter" && riceNet > 0) riceNet *= 0.90;
+  if (S.fx && nowFx < (S.fx.ikkiUntil || 0) && riceNet > 0) riceNet *= 0.8; /* 一揆：米の生産分×0.8 */
+  return { rice: rice, gold: gold, troops: troops, upkeep: upkeep, riceNet: riceNet };
 }
 function wallAssignee() {
   var pid = S.facilityAssign.wall;
@@ -3068,6 +3204,28 @@ function renderRes() {
   var stR = $("#rateStamina"); if (stR) setTxt(stR, staminaNow() >= STAMINA_MAX ? "満タン（上限" + STAMINA_MAX + "）" : "あと約" + staminaNextSec() + "秒で+1");
   var gl = $("#gachaLeftTxt"); if (gl) setTxt(gl, String(gachaLeft()));
   setTxt($("#hireLeftTxt"), String(hireLeft()));
+  /* v5.0：季節表示・希少アイテム数・保持効果バー */
+  var sn2 = seasonNow();
+  var sEl = $("#seasonTxt"); if (sEl) setTxt(sEl, "／" + sn2.name + "（" + sn2.note + "）");
+  var io = $("#itemOnsen"); if (io) setTxt(io, "×" + ((S.items && S.items.onsen) || 0));
+  var ik = $("#itemKinin"); if (ik) setTxt(ik, "×" + ((S.items && S.items.kinin) || 0));
+  var im = $("#itemMap"); if (im) setTxt(im, "×" + ((S.items && S.items.map) || 0));
+  var ic2 = $("#itemChaki"); if (ic2) setTxt(ic2, "×" + ((S.items && S.items.chaki) || 0));
+  var ih = $("#itemHiden"); if (ih) setTxt(ih, "×" + ((S.items && S.items.hiden) || 0));
+  var fxEl = $("#fxBar");
+  if (fxEl) {
+    var parts = [];
+    if (S.fx) {
+      var nowF = Date.now();
+      if (S.fx.gachaBias) parts.push("ガチャ補正（次の1回）");
+      if (S.fx.qualityPlus) parts.push("品質+1保証（次のガチャ）");
+      if (S.fx.enemyWeak) parts.push("敵弱体化（次の合戦）");
+      if (nowF < (S.fx.prodBuffUntil || 0)) parts.push("生産バフ ×1.2（あと" + fmtDur((S.fx.prodBuffUntil - nowF) / 1000) + "）");
+      if (nowF < (S.fx.ikkiUntil || 0)) parts.push("一揆の余波：米の生産×0.8（あと" + fmtDur((S.fx.ikkiUntil - nowF) / 1000) + "）");
+    }
+    if (parts.length) { fxEl.hidden = false; setHtml(fxEl, '<span class="fx-lab">保持効果</span><span>' + parts.map(esc).join("／") + '</span>'); }
+    else fxEl.hidden = true;
+  }
 }
 function clickRiceGain() { var lv = (S.clickUp ? S.clickUp.rice : 0); return Math.round(5 * fameMul() * (1 + lv) * (1 + lv * 0.5) * (1 + (domainSkillSum().clickPct || 0))); }
 function clickDraftGain() { var lv = (S.clickUp ? S.clickUp.draft : 0); return Math.round((3 + lv * 2) * (1 + (domainSkillSum().clickPct || 0)) * troopScale()); }
@@ -3252,7 +3410,7 @@ function personCard(p, isCand) {
     var gb = gateBlockFor(p);
     if (gb) {
       var own = breakCount("breakMat", gb.grade);
-      html += '<div class="p-foot"><span><b>限界突破が必要</b>：Lv' + gb.lv + 'ゲート（キャラ用 ' + gb.grade + '等級素材×' + gb.cost + '／所持 ' + own + '）。経験値は保持され、突破後に反映される</span>' +
+      html += '<div class="p-foot"><span><b>限界突破が必要</b>：Lv' + gb.lv + 'ゲート（' + matName("breakMat", gb.grade) + '×' + gb.cost + '／所持 ' + own + '）。経験値は保持され、突破後に反映される</span>' +
         '<button class="btn btn-small btn-accent" data-pbreak="' + p.id + '"' + (own >= gb.cost ? '' : ' disabled') + '>限界突破する</button></div>';
     }
     html += '<div class="p-foot">';
@@ -3269,6 +3427,11 @@ function personCard(p, isCand) {
     html += '</select>';
     if (w) html += '<button class="btn btn-small" data-unequip="' + p.id + '">外す</button>';
     if (injured && S.items.medicine > 0) html += '<button class="btn btn-small btn-gold" data-heal="' + p.id + '">薬で治療（薬×1）</button>';
+    /* v5.0：名馬「松風」の付け替え（所持時のみ・駆らせるのは1人だけ） */
+    if (S.matsukaze && S.matsukaze.owned) {
+      if (S.matsukaze.holderId === p.id) html += '<button class="btn btn-small" data-horseoff="' + p.id + '">松風を外す</button>';
+      else html += '<button class="btn btn-small btn-gold" data-horse="' + p.id + '">松風を駆らせる</button>';
+    }
     if (p.voice) html += '<button class="btn btn-small" data-voice="' + p.id + '">声を聞く</button>';
     html += '</div>';
   }
@@ -3314,6 +3477,8 @@ function renderPeople() {
 var lb = document.querySelectorAll("[data-learn]"); for(var li2=0; li2<lb.length; li2++) lb[li2].addEventListener("click", function(){ var pid=this.getAttribute("data-learn"); var sel=document.querySelector('[data-scroll-sel="' + pid + '"]'); if(sel) learnSkill(pid, sel.value); });
   var fg = document.querySelectorAll("[data-forget]"); for(var fi2=0; fi2<fg.length; fi2++) fg[fi2].addEventListener("click", function(){ var pr=this.getAttribute("data-forget").split(":"); forgetSkill(pr[0], pr[1]); });
   var pb2 = document.querySelectorAll("[data-pbreak]"); for(var pi2=0; pi2<pb2.length; pi2++) pb2[pi2].addEventListener("click", function(){ breakthroughPerson(this.getAttribute("data-pbreak")); });
+  var hr = document.querySelectorAll("[data-horse]"); for(var hi3=0; hi3<hr.length; hi3++) hr[hi3].addEventListener("click", function(){ setMatsukaze(this.getAttribute("data-horse")); });
+  var hro = document.querySelectorAll("[data-horseoff]"); for(var hi4=0; hi4<hro.length; hi4++) hro[hi4].addEventListener("click", function(){ setMatsukaze(null); });
 var rb = document.querySelectorAll("[data-riceheal]"); for(var ri=0; ri<rb.length; ri++) rb[ri].addEventListener("click", function(){ riceHeal(this.getAttribute("data-riceheal"));});
 var vb = document.querySelectorAll("[data-voice]");
   for (var n = 0; n < vb.length; n++) vb[n].addEventListener("click", function () {
@@ -3389,14 +3554,20 @@ function openPersonDetail(pid) {
   var gbD = gateBlockFor(p), ngD = nextGateFor(p);
   if (gbD) {
     var ownD = breakCount("breakMat", gbD.grade);
-    stHtml += kvRow("限界突破", '<b>Lv' + gbD.lv + 'ゲートに到達</b>：キャラ用 ' + gbD.grade + '等級素材×' + gbD.cost + '（所持 ' + ownD + '）で突破できる。経験値は保持され、突破後にそのまま反映される<br /><button class="btn btn-small btn-accent" data-pbreak="' + p.id + '"' + (ownD >= gbD.cost ? '' : ' disabled') + '>限界突破する</button>');
+    stHtml += kvRow("限界突破", '<b>Lv' + gbD.lv + 'ゲートに到達</b>：' + matName("breakMat", gbD.grade) + '×' + gbD.cost + '（所持 ' + ownD + '）で突破できる。経験値は保持され、突破後にそのまま反映される<br /><button class="btn btn-small btn-accent" data-pbreak="' + p.id + '"' + (ownD >= gbD.cost ? '' : ' disabled') + '>限界突破する</button>');
   } else if (ngD) {
-    stHtml += kvRow("限界突破", '次のゲートは Lv' + ngD.lv + '（キャラ用 ' + ngD.grade + '等級素材×' + ngD.cost + '）。ゲート手前でレベルが止まり、素材で突破する');
+    stHtml += kvRow("限界突破", '次のゲートは Lv' + ngD.lv + '（' + matName("breakMat", ngD.grade) + '×' + ngD.cost + '）。ゲート手前でレベルが止まり、素材で突破する');
   } else {
     stHtml += kvRow("限界突破", '全てのゲートを突破済み（Lv180まで到達可能）');
   }
+  /* v5.0：名馬「松風」の付け替え（武将詳細からも） */
+  if (S.matsukaze && S.matsukaze.owned) {
+    var isHolder = S.matsukaze.holderId === p.id;
+    stHtml += kvRow("名馬「松風」", isHolder ? 'この家臣が駆っている（大将の部隊は俊敏+25%）<br /><button class="btn btn-small" data-pdhorse="1">松風を外す</button>' : '駆らせるのは1人だけ<br /><button class="btn btn-small btn-gold" data-pdhorse="1">松風を駆らせる</button>');
+  }
   $("#pdPanelStatus").innerHTML = stHtml;
   $("#pdPanelStatus").querySelectorAll("[data-pbreak]").forEach(function (b) { b.addEventListener("click", function () { breakthroughPerson(this.getAttribute("data-pbreak")); openPersonDetail(p.id); }); });
+  $("#pdPanelStatus").querySelectorAll("[data-pdhorse]").forEach(function (b) { b.addEventListener("click", function () { setMatsukaze(S.matsukaze.holderId === p.id ? null : p.id); openPersonDetail(p.id); }); });
   /* ===== スキルタブ（v4.9：巻物スキル／固有スキルの2層構成に整理） ===== */
   var skList = Array.isArray(p.skills) ? p.skills : [];
   var capSk = abPickSkill(p);
@@ -3453,6 +3624,7 @@ function openPersonDetail(pid) {
     kvRow("セリフ傾向", esc(pd.line)) +
     (p.quote ? kvRow("セリフ", '<i>' + esc(p.quote) + '</i>') : '') +
     kvRow("声", p.voice ? esc(voiceLabel(p.voice)) : '―') +
+    ((S.matsukaze && S.matsukaze.owned && S.matsukaze.holderId === p.id) ? kvRow("駆る馬", '<b>松風</b>（俊敏+25%）') : '') +
     kvRow("全体絵", bodySrc ? 'あり' : 'なし（顔を大きく表示している）');
   $("#pdPanelProfile").innerHTML = prHtml;
   /* 開いた直後は「ステータス」タブ */
@@ -3536,12 +3708,247 @@ function dexRegister(name, type, tier) {
   if (!S.weaponDex || typeof S.weaponDex !== "object") S.weaponDex = {};
   S.weaponDex[dexKey(name, type, tier)] = true;
 }
+/* ================= v5.0：家臣図鑑・称号・季節・絆・銘・クエスト限定武器 ================= */
+function dexPerson(p) {
+  if (!p || !p.name) return;
+  if (typeof S === "undefined" || !S) return;
+  if (!S.personDex || typeof S.personDex !== "object") S.personDex = {};
+  var e = S.personDex[p.name];
+  if (e) { e.count = (e.count || 0) + 1; e.gender = p.gender || e.gender; e.personality = p.personality || e.personality; e.special = !!p.special || !!e.special; }
+  else S.personDex[p.name] = { name: p.name, gender: p.gender || "M", personality: p.personality || "", special: !!p.special, count: 1 };
+}
+/* 現在の家臣全員と候補を家臣図鑑へ登録する（未登録の場合のみ。登録済みの count は増やさない）。
+   migrate() の常時処理と、初期化（新規ゲームは migrate を通らないため）の両方から呼ぶ */
+function registerDexCurrent() {
+  if (typeof S === "undefined" || !S) return;
+  if (!S.personDex || typeof S.personDex !== "object" || Array.isArray(S.personDex)) S.personDex = {};
+  if (Array.isArray(S.personnel)) S.personnel.forEach(function (p) { if (p && p.name && !S.personDex[p.name]) dexPerson(p); });
+  if (S.candidate && S.candidate.name && !S.personDex[S.candidate.name]) dexPerson(S.candidate);
+}
+var TITLES = [
+  { id: "rookie",   name: "駆け出し領主", desc: "城レベル5に到達", effect: "生産 +3%", check: function () { return S.castleLv >= 5; } },
+  { id: "lord",     name: "大領主",       desc: "城レベル25に到達", effect: "生産 +5%", check: function () { return S.castleLv >= 25; } },
+  { id: "tenka",    name: "天下人",       desc: "城レベル40に到達", effect: "生産 +8%", check: function () { return S.castleLv >= 40; } },
+  { id: "veteran",  name: "歴戦の将",     desc: "クエスト勝利 50回", effect: "部隊戦力 +2%", check: function () { return ((S.stats && S.stats.questWins) || 0) >= 50; } },
+  { id: "guardian", name: "領国守護",     desc: "襲撃の撃退 10回", effect: "施しの名声 +20%", check: function () { return ((S.stats && S.stats.raidWins) || 0) >= 10; } },
+  { id: "fame100",  name: "名声赫々",     desc: "現在の名声 100", effect: "クエストの名声報酬 +1", check: function () { return (S.fame || 0) >= 100; } },
+  { id: "merchant", name: "武器商",       desc: "ガチャ 50回", effect: "ガチャの限定確率 +5%", check: function () { return ((S.stats && S.stats.gacha) || 0) >= 50; } },
+  { id: "taisho",   name: "兵大将",       desc: "兵力 10万に到達", effect: "兵の生産 +10%", check: function () { return Math.floor(S.troops || 0) >= 100000; } }
+];
+function titleDef(id) { for (var i = 0; i < TITLES.length; i++) if (TITLES[i].id === id) return TITLES[i]; return null; }
+function equippedTitle() { return (S && S.title) ? titleDef(S.title) : null; }
+function titleProdMul() { var t = equippedTitle(); if (!t) return 1; if (t.id === "rookie") return 1.03; if (t.id === "lord") return 1.05; if (t.id === "tenka") return 1.08; return 1; }
+function titleLimitedBonus() { var t = equippedTitle(); return (t && t.id === "merchant") ? 0.05 : 0; }
+/* 季節（実時間の月から）：春=金+10%／夏=兵+10%／秋=米+15%／冬=米-10% */
+function seasonNow() {
+  var m = new Date().getMonth() + 1;
+  if (m >= 3 && m <= 5) return { id: "spring", name: "春", note: "金+10%" };
+  if (m >= 6 && m <= 8) return { id: "summer", name: "夏", note: "兵+10%" };
+  if (m >= 9 && m <= 11) return { id: "autumn", name: "秋", note: "米+15%" };
+  return { id: "winter", name: "冬", note: "米-10%" };
+}
+/* 絆：同部隊出撃回数と段階、部隊戦力倍率（称号「歴戦の将」も同じ適用点で合算） */
+function bondStage(count) { count = count || 0; return count >= 30 ? 3 : count >= 15 ? 2 : count >= 5 ? 1 : 0; }
+function bondKey(a, b) { return [a, b].sort().join("|"); }
+function unitMemberIds(u) { var ids = []; if (!u) return ids; if (u.captainId) ids.push(u.captainId); (u.viceIds || []).forEach(function (v) { if (v) ids.push(v); }); return ids; }
+function bondMulFor(u) {
+  if (!u || !S.bonds) return 1;
+  var ids = unitMemberIds(u), mul = 1;
+  for (var i = 0; i < ids.length; i++) for (var j = i + 1; j < ids.length; j++) {
+    var st = bondStage(S.bonds[bondKey(ids[i], ids[j])] || 0);
+    if (st > 0) mul *= 1 + 0.02 * st;
+  }
+  return Math.min(1.12, mul);
+}
+function unitPowerMul(u) { var t = equippedTitle(); return bondMulFor(u) * ((t && t.id === "veteran") ? 1.02 : 1); }
+function countSortieBonds(allies) {
+  if (!S.bonds || typeof S.bonds !== "object") S.bonds = {};
+  (allies || []).forEach(function (a) {
+    var ids = unitMemberIds(a);
+    for (var i = 0; i < ids.length; i++) for (var j = i + 1; j < ids.length; j++) {
+      var k = bondKey(ids[i], ids[j]);
+      S.bonds[k] = (S.bonds[k] || 0) + 1;
+    }
+  });
+}
+/* 武器の銘：品質と鍛錬から決定的に生成する二つ名（表示のみ・セーブには保存しない） */
+var MEI_BY_QUALITY = { 6: "天覇", 5: "霊峰", 4: "烈火", 3: "剛毅", 2: "清流", 1: "朴訥" };
+function weaponMei(w) {
+  if (!w) return "";
+  var base = MEI_BY_QUALITY[w.quality] || MEI_BY_QUALITY[1];
+  var suf = (w.plus || 0) >= 20 ? "・極" : (w.plus || 0) >= 10 ? "・改" : (w.plus || 0) >= 5 ? "・磨" : "";
+  return (w.limited ? "名刀・" : "") + base + suf;
+}
+/* クエスト限定武器（全4本。名前は GENERIC_WEAPONS／LIMITED_WEAPONS のプールと重複しない） */
+var QUEST_WEAPONS = [
+  { key: "ensei6", questId: "ensei6", questLabel: "遠征T6 初勝利", name: "蒼穹槍", type: "槍", tier: 5 },
+  { key: "monp7",  questId: "monp7",  questLabel: "魔物・人員T7 初勝利", name: "羅刹斬", type: "刀", tier: 4 },
+  { key: "monw8",  questId: "monw8",  questLabel: "魔物・武器T8 初勝利", name: "魔縁断", type: "刀", tier: 3 },
+  { key: "ensei8", questId: "ensei8", questLabel: "遠征T8 初勝利", name: "天下布武", type: "刀", tier: 2 }
+];
+function questWeaponDef(key) { for (var i = 0; i < QUEST_WEAPONS.length; i++) if (QUEST_WEAPONS[i].key === key) return QUEST_WEAPONS[i]; return null; }
+function makeQuestWeapon(qw) {
+  var tierMul = Math.pow(2.6, 8 - qw.tier);
+  var rr = TIER_REQ_LV[qw.tier] || [1, 15];
+  return { id: uid(), type: qw.type, name: qw.name, quality: 5, tier: qw.tier, limited: true, questOnly: true,
+    baseAtk: Math.round(weaponTypeBase(qw.type) * tierMul * (0.6 + 0.45 * 5)), plus: 0, reqLv: rr[0], ownerId: null };
+}
+/* 希少アイテムの使用 */
+function grantRareItem(key, label) {
+  if (!S.items) return;
+  S.items[key] = (S.items[key] || 0) + 1;
+  toast(label + "を手に入れた！");
+  addLog("希少アイテム「" + label + "」を入手した。");
+}
+function useOnsen() {
+  if ((S.items.onsen || 0) <= 0) { toast("温泉の素がない"); return; }
+  var now = Date.now();
+  var injured = S.personnel.filter(function (p) { return p.injuredUntil > now; });
+  if (!injured.length) { toast("療養中の家臣はいない（温泉の素は消費しない）"); return; }
+  S.items.onsen--;
+  injured.forEach(function (p) { p.injuredUntil = 0; });
+  addLog("温泉の素を使い、療養中の家臣 " + injured.length + "名が全員回復した。");
+  toast("温泉の素：療養中の家臣 " + injured.length + "名が全員回復！");
+  renderAll(); save();
+}
+function useKinin() {
+  if ((S.items.kinin || 0) <= 0) { toast("金印がない"); return; }
+  S.items.kinin--;
+  S.fame += 5;
+  addLog("金印「領国守護」を使い、名声+5。");
+  toast("金印「領国守護」：名声 +5");
+  renderAll(); save();
+}
+function sellChaki() {
+  if ((S.items.chaki || 0) <= 0) { toast("大茶器がない"); return; }
+  S.items.chaki--;
+  var g = Math.round(goldCap() * 0.15);
+  S.gold = Math.min(goldCap(), S.gold + g);
+  addLog("大茶器を売却し、金+" + fmt(g) + "を得た。");
+  toast("大茶器を売却：金 +" + fmt(g));
+  renderAll(); save();
+}
+function useHiden() {
+  if ((S.items.hiden || 0) <= 0) { toast("秘伝書がない"); return; }
+  var unowned = SKILLS.filter(function (d) { return scrollCount(d.id) <= 0; });
+  S.items.hiden--;
+  if (unowned.length) {
+    var d = pick(unowned);
+    if (!S.items.scrolls) S.items.scrolls = {};
+    S.items.scrolls[d.id] = (S.items.scrolls[d.id] || 0) + 1;
+    addLog("秘伝書を開き、スキルの巻物「" + d.name + "」を得た（軍備タブの一覧から人材に覚えさせられる）。");
+    toast("秘伝書：巻物「" + d.name + "」を入手！");
+  } else {
+    S.items.rare = (S.items.rare || 0) + 2;
+    addLog("秘伝書を開いたが、巻物は全て所持済みだったため希少物資×2に変換した。");
+    toast("秘伝書：巻物は全種所持済み → 希少物資×2");
+  }
+  renderAll(); save();
+}
+/* 名馬「松風」の付け替え（駆らせるのは1人だけ） */
+function setMatsukaze(pid) {
+  if (!S.matsukaze || !S.matsukaze.owned) return;
+  S.matsukaze.holderId = pid || null;
+  if (pid) { var p = personById(pid); addLog((p ? p.name : "家臣") + "が名馬「松風」を駆るようになった（大将の部隊は俊敏+25%）。"); toast((p ? p.name : "") + " が松風を駆る"); }
+  else addLog("松風を外した。");
+  renderAll(); save();
+}
+/* コレクションモーダル（家臣図鑑／実績・称号） */
+function renderCollection() {
+  var dex = S.personDex || {};
+  var names = Object.keys(dex);
+  var cnt = $("#dexPersonCount"); if (cnt) cnt.textContent = "出会った人数：" + names.length + "名";
+  var list = $("#dexPersonList");
+  if (list) {
+    if (!names.length) list.innerHTML = '<p class="empty-note">まだ記録がない。</p>';
+    else {
+      var arr = names.map(function (k) { return dex[k]; });
+      arr.sort(function (a, b) { return (b.count - a.count) || (a.name < b.name ? -1 : 1); });
+      list.innerHTML = arr.map(function (e) {
+        return '<div class="dex-person-row"><span class="dp-name">' + esc(e.name) + (e.special ? ' <span class="badge-special">剣豪</span>' : '') + '</span>' +
+          '<span class="dp-meta">' + (e.gender === "F" ? "女" : "男") + "／性格：" + esc(e.personality || "―") + '</span>' +
+          '<span class="dp-count">出会い ×' + (e.count || 1) + '</span></div>';
+      }).join("");
+    }
+  }
+  var tl = $("#dexTitleList");
+  if (tl) {
+    tl.innerHTML = TITLES.map(function (t) {
+      var unl = t.check();
+      var eq = S.title === t.id;
+      return '<div class="dex-person-row"><span class="dp-name">' + esc(t.name) + (eq ? ' <span class="badge-role">装備中</span>' : '') + '</span>' +
+        '<span class="dp-meta">' + (unl ? esc(t.desc) + " ― 効果：" + esc(t.effect) : "未解放（条件：" + esc(t.desc) + "／効果：" + esc(t.effect) + ")") + '</span>' +
+        (unl ? '<button class="btn btn-small' + (eq ? '' : ' btn-gold') + '" data-title="' + t.id + '">' + (eq ? '外す' : '装備する') + '</button>' : '') + '</div>';
+    }).join("");
+    tl.querySelectorAll("[data-title]").forEach(function (b) { b.addEventListener("click", function () { equipTitle(this.getAttribute("data-title")); }); });
+  }
+}
+function equipTitle(id) {
+  var t = titleDef(id); if (!t || !t.check()) return;
+  S.title = (S.title === id) ? null : id;
+  addLog(S.title ? "称号「" + t.name + "」を装備した（" + t.effect + "）。" : "称号「" + t.name + "」を外した。");
+  toast(S.title ? "称号「" + t.name + "」を装備" : "称号を外した");
+  renderCollection(); renderAll(); save();
+}
+function openCollection() { renderCollection(); $("#dexBack").hidden = false; }
+/* 領地の風景（城Lv帯×季節の水墨シルエット） */
+function territoryHTML() {
+  var lv = S.castleLv || 1;
+  var band = lv >= 40 ? 5 : lv >= 30 ? 4 : lv >= 20 ? 3 : lv >= 10 ? 2 : 1;
+  var ink = "#3a3122", wall = "#f3ecd7", roof = "#5a4a2a", gold = "#97700d", acc = "#b3371f";
+  var s = '<svg viewBox="0 0 600 110" preserveAspectRatio="xMidYMax meet" aria-hidden="true">';
+  s += '<rect class="sky" x="0" y="0" width="600" height="110"/>';
+  s += '<circle cx="520" cy="24" r="13" fill="' + gold + '" opacity="0.75"/>';
+  s += '<path d="M0 62 Q120 44 260 58 T600 52 V110 H0 Z" fill="' + ink + '" opacity="0.18"/>';
+  s += '<rect class="ground" x="0" y="74" width="600" height="36"/>';
+  /* 田畑（全帯共通） */
+  s += '<g stroke="' + ink + '" stroke-width="1.4" opacity="0.55">';
+  for (var fx = 18; fx <= 150; fx += 22) s += '<line x1="' + fx + '" y1="80" x2="' + (fx - 8) + '" y2="104"/>';
+  for (var fy = 84; fy <= 102; fy += 9) s += '<line x1="6" y1="' + fy + '" x2="168" y2="' + fy + '"/>';
+  s += '</g>';
+  /* 小屋（全帯共通） */
+  s += '<g><rect x="196" y="82" width="30" height="20" fill="' + ink + '"/><polygon points="192,82 211,68 230,82" fill="' + roof + '"/></g>';
+  if (band >= 2) {
+    /* 町家と蔵 */
+    s += '<g><rect x="248" y="80" width="34" height="22" fill="' + ink + '"/><polygon points="244,80 265,66 286,80" fill="' + roof + '"/></g>';
+    s += '<g><rect x="296" y="76" width="30" height="26" fill="' + wall + '" stroke="' + ink + '" stroke-width="1.5"/><polygon points="292,76 311,62 330,76" fill="' + ink + '"/></g>';
+  }
+  if (band >= 3) {
+    /* 小城と櫓 */
+    s += '<g><rect x="356" y="66" width="16" height="36" fill="' + wall + '" stroke="' + ink + '" stroke-width="1.5"/><polygon points="352,66 364,54 376,66" fill="' + ink + '"/></g>';
+    s += '<g><rect x="392" y="58" width="52" height="44" fill="' + wall + '" stroke="' + ink + '" stroke-width="1.5"/><polygon points="386,58 418,40 450,58" fill="' + ink + '"/><rect x="404" y="34" width="28" height="14" fill="' + wall + '" stroke="' + ink + '" stroke-width="1.5"/><polygon points="400,34 418,22 436,34" fill="' + ink + '"/></g>';
+  }
+  if (band >= 4) {
+    /* 城下町（家並み追加） */
+    s += '<g fill="' + ink + '"><rect x="452" y="86" width="26" height="16"/><rect x="484" y="88" width="22" height="14"/><rect x="512" y="86" width="26" height="16"/></g>';
+    s += '<g fill="' + roof + '"><polygon points="449,86 465,76 481,86"/><polygon points="481,88 495,79 509,88"/><polygon points="509,86 525,76 541,86"/></g>';
+  }
+  if (band >= 5) {
+    /* 大天守（中央に大きく描き直す） */
+    s += '<g><rect x="386" y="52" width="66" height="50" fill="' + wall + '" stroke="' + ink + '" stroke-width="1.5"/><polygon points="378,52 419,30 460,52" fill="' + ink + '"/>' +
+      '<rect x="398" y="26" width="42" height="18" fill="' + wall + '" stroke="' + ink + '" stroke-width="1.5"/><polygon points="393,26 419,10 445,26" fill="' + ink + '"/>' +
+      '<rect x="408" y="6" width="22" height="12" fill="' + wall + '" stroke="' + ink + '" stroke-width="1.5"/><polygon points="404,6 419,-6 434,6" fill="' + ink + '"/>' +
+      '<rect x="415" y="60" width="8" height="12" fill="' + acc + '"/></g>';
+  }
+  s += '</svg>';
+  return s;
+}
+function renderTerritory() {
+  var el = $("#territoryView"); if (!el) return;
+  var sn = seasonNow();
+  var cls = "terr season-" + sn.id;
+  if (el.className !== cls) el.className = cls;
+  setHtml(el, territoryHTML());
+}
+
 var DEX_LIST = (function () {
   var list = [];
   [8, 7, 6, 5, 4, 3, 2, 1].forEach(function (t) {
     (GENERIC_WEAPONS[t] || []).forEach(function (d) { list.push({ name: d.name, type: d.type, tier: t, limited: false }); });
     (LIMITED_WEAPONS[t] || []).forEach(function (d) { list.push({ name: d.name, type: d.type, tier: t, limited: true }); });
   });
+  /* v5.0：クエスト限定武器4本も図鑑の母集団に含める（96＋4＝100本） */
+  QUEST_WEAPONS.forEach(function (qw) { list.push({ name: qw.name, type: qw.type, tier: qw.tier, limited: true, questOnly: true, questLabel: qw.questLabel }); });
   return list;
 })();
 function dexCounts() {
@@ -3570,7 +3977,7 @@ function renderDex() {
       '<div><div class="dh-lab">収集率（全体）</div><div class="dh-num">' + c.got + " / " + c.total + ' <span style="font-size:13px;color:var(--ink-dim);">' + Math.floor(c.got / c.total * 100) + '%</span></div></div>' +
       '<div><div class="dh-lab">限定武器</div><div class="dh-num">' + c.limGot + " / " + c.limTotal + '</div></div>' +
       '</div><div class="dex-bar"><div style="width:' + (c.got / c.total * 100) + '%"></div></div>' +
-      '<p class="empty-note" style="padding-bottom:0;">武器は各等級のガチャで手に入る。同じ武器を引くと鍛錬（+値）になり、図鑑の記録はそのまま残る。</p>';
+      '<p class="empty-note" style="padding-bottom:0;">武器は各等級のガチャで手に入る（クエスト限定4本は対象クエストの初勝利で入手）。同じ武器を引くと鍛錬（+値）になり、図鑑の記録はそのまま残る。</p>';
   }
   if (!list) return;
   var typeOrder = ["刀", "槍", "薙刀", "弓", "鉄砲", "長巻"];
@@ -3588,10 +3995,10 @@ function renderDex() {
     html += '<div class="weapon-grid">';
     entries.forEach(function (e) {
       var has = !!(S.weaponDex && S.weaponDex[dexKey(e.name, e.type, e.tier)]);
-      var limBadge = e.limited ? ' <span class="badge-special">限定</span>' : '';
+      var limBadge = e.questOnly ? ' <span class="badge-special">クエスト限定</span>' : (e.limited ? ' <span class="badge-special">限定</span>' : '');
       if (!has) {
         html += '<div class="wcard dex-cell is-locked"><div class="wc-name locked">？？？' + limBadge + '</div>' +
-          '<div class="wc-desc">' + e.type + "／" + t + "等級<br />未入手 ― " + t + '等級ガチャで入手</div></div>';
+          '<div class="wc-desc">' + e.type + "／" + t + "等級<br />" + (e.questOnly ? "未入手 ― クエスト限定（" + esc(e.questLabel || "") + "で入手）" : "未入手 ― " + t + '等級ガチャで入手') + '</div></div>';
         return;
       }
       var w = dexOwnedInstance(e);
@@ -3599,9 +4006,10 @@ function renderDex() {
       if (w) {
         var owner = w.ownerId ? personById(w.ownerId) : null;
         desc += "<br />品質" + w.quality + "／攻撃 " + weaponAtk(w) + (w.plus ? "／鍛錬 +" + w.plus : "／鍛錬 +0") +
+          "<br />銘：" + esc(weaponMei(w)) +
           "<br />" + (owner ? esc(owner.name) + "が装備中" : "未装備");
       } else {
-        desc += "<br />入手済み（現在は手元にない）";
+        desc += "<br />入手済み（現在は手元にない）<br />銘：" + esc(weaponMei({ quality: 3, plus: 0, limited: e.limited }));
       }
       var fl = weaponFlavor(e.name);
       html += '<div class="wcard dex-cell"><div class="wc-name">' + esc(e.name) + limBadge + '</div><div class="wc-desc">' + desc + '</div>' +
@@ -3676,12 +4084,12 @@ function weaponCardHTML(w) {
   var atGate = !!(wg && (w.plus || 0) >= wg.lv);
   return '<div class="wcard"><div class="wc-top"><div class="w-q q' + w.quality + '"><span class="q-num">' + w.quality + '</span><span class="q-lab">品質</span></div>' +
     '<div class="wc-name">' + esc(w.name) + (w.plus ? " +" + w.plus : "") + (w.limited ? ' <span class="badge-special">限定</span>' : '') + '</div></div>' +
-    '<div class="wc-desc">' + w.type + "／攻撃 " + weaponAtk(w) + "<br />装備Lv " + w.reqLv + "以上／" + (w.tier || 8) + "等級／鍛錬上限 " + (wcap === Infinity ? "なし（全ゲート突破）" : "+" + wcap) + "<br />" +
+    '<div class="wc-desc">' + w.type + "／攻撃 " + weaponAtk(w) + "<br />銘：" + esc(weaponMei(w)) + "<br />装備Lv " + w.reqLv + "以上／" + (w.tier || 8) + "等級／鍛錬上限 " + (wcap === Infinity ? "なし（全ゲート突破）" : "+" + wcap) + "<br />" +
     (owner ? esc(owner.name) + "が装備中" : "未装備") + '</div>' +
     (weaponFlavor(w.name) ? '<div class="wc-flavor">' + esc(weaponFlavor(w.name)) + '</div>' : '') +
     '<div class="wc-actions">' +
     (S.items.rare > 0 && (w.plus || 0) < wcap ? '<button class="btn btn-small btn-gold" data-forge="' + w.id + '">希少物資で鍛錬</button>' : '') +
-    (atGate ? '<button class="btn btn-small btn-accent" data-wbreak="' + w.id + '"' + (breakCount("breakMatW", wg.grade) >= wg.cost ? "" : " disabled") + '>限界突破（武器用' + wg.grade + '等級素材×' + wg.cost + '／所持' + breakCount("breakMatW", wg.grade) + '）</button>' : '') +
+    (atGate ? '<button class="btn btn-small btn-accent" data-wbreak="' + w.id + '"' + (breakCount("breakMatW", wg.grade) >= wg.cost ? "" : " disabled") + '>限界突破（' + matName("breakMatW", wg.grade) + '×' + wg.cost + '／所持' + breakCount("breakMatW", wg.grade) + '）</button>' : '') +
     '<button class="btn btn-small" data-melt="' + w.id + '"' + (equipped ? " disabled" : "") + '>溶かす（希少物資 ' + meltChance(w) + '%）</button>' +
     (equipped ? '<div class="wc-melt-note">装備中は溶かせない</div>' : '') +
     '</div></div>';
@@ -3757,7 +4165,7 @@ function renderGacha() {
   var gb = document.querySelectorAll("[data-gacha]");
   for (var i = 0; i < gb.length; i++) gb[i].addEventListener("click", function () { doGacha(Number(this.getAttribute("data-gacha"))); });
 }
-function renderAll() { renderRes(); renderCastle(); renderRiceActions(); renderFacilities(); renderDrill(); renderQuests(); renderLog(); renderPeople(); renderForm(); renderPolicyTab(); renderWeapons(); renderDevVisibility(); renderBonusStates(); }
+function renderAll() { renderRes(); renderTerritory(); renderCastle(); renderRiceActions(); renderFacilities(); renderDrill(); renderQuests(); renderLog(); renderPeople(); renderForm(); renderPolicyTab(); renderWeapons(); renderDevVisibility(); renderBonusStates(); }
 
 /* ================= 描画：部隊編成・領内諸策 ================= */
 function memberOptions(currentPid, kind) {
@@ -3788,6 +4196,17 @@ function renderUnits() {
       '<span class="u-troops">兵 ' + fmt(u.troops) + '</span></div>' +
       '<div class="u-row"><span class="u-lab">俊敏</span><span>' + unitAgility(u) + '（行動順は大将の知略＋武器種別＋スキルで決まる）</span></div>' +
       '<div class="u-row"><span class="u-lab">戦力</span><span>' + fmt(unitEffPower(u)) + '（兵力込み：兵力×（1＋武勇×0.01＋統率×0.004）＋武器攻撃力、副将は4割）</span></div>' +
+      (function () {
+        /* v5.0：絆（段階1以上のペアを表示） */
+        var ids = unitMemberIds(u), rows = [];
+        for (var bi = 0; bi < ids.length; bi++) for (var bj = bi + 1; bj < ids.length; bj++) {
+          var st = bondStage((S.bonds || {})[bondKey(ids[bi], ids[bj])] || 0);
+          if (st < 1) continue;
+          var pa = personById(ids[bi]), pb = personById(ids[bj]);
+          if (pa && pb) rows.push("絆：" + esc(pa.name) + "×" + esc(pb.name) + " Lv" + st);
+        }
+        return rows.length ? '<div class="u-row"><span class="u-lab">絆</span><span>' + rows.join("／") + '</span></div>' : '';
+      })() +
       '<div class="u-row"><span class="u-lab">大将</span><select class="sel" data-unit-cap="' + i + '">' + memberOptions(u.captainId, "captain") + '</select></div>' +
       '<div class="u-row"><span class="u-lab">副将</span><select class="sel" data-unit-vice="' + i + ':0">' + memberOptions(u.viceIds[0], "vice") + '</select></div>' +
       '<div class="u-row"><span class="u-lab">副将</span><select class="sel" data-unit-vice="' + i + ':1">' + memberOptions(u.viceIds[1], "vice") + '</select></div>' +
@@ -4131,6 +4550,7 @@ function completePolicy(pol) {
   if (pol.face) np = genPersonFromFace(pol.face.hash, pol.face.img, pol.voice, pol.baseLv, pol.gender);
   else { np = genPerson(false, pol.gender); np.lv = Math.max(np.lv, pol.baseLv); np.voice = pol.voice; }
   np.bodyImg = pol.body || null;
+  dexPerson(np); /* v5.0：家臣図鑑へ登録 */
   S.personnel.push(np);
   addLog("人材探索が完了！" + (a ? a.name : "担当者") + "が " + np.name + "（Lv." + np.lv + "／" + np.personality + "）を見つけてきた。");
   toast(np.name + "が家臣に加わった！");
@@ -4183,7 +4603,12 @@ function buyFacUp(fid) { var c = facUpCost(fid); if (S.gold < c) { toast("金が
 var CHARITY_CD_MS = 1 * 3600 * 1000;
 var CHARITY_AD_CUT_MS = 15 * 60 * 1000;
 function charityCost() { return Math.round(riceCap() * 0.25); }
-function charityFame() { return Math.max(2, Math.round((2 + castleEff() * 0.5) * (1 + (domainSkillSum().charityPct || 0)))); }
+function charityFame() {
+  var v = (2 + castleEff() * 0.5) * (1 + (domainSkillSum().charityPct || 0));
+  if ((S.items && S.items.chaki || 0) > 0) v *= 1.5; /* v5.0：大茶器の受動効果 */
+  var t = equippedTitle(); if (t && t.id === "guardian") v *= 1.2; /* v5.0：称号「領国守護」 */
+  return Math.max(2, Math.round(v));
+}
 function charityLeftMs() { return Math.max(0, CHARITY_CD_MS - (Date.now() - (S.charityAt || 0))); }
 function doCharity() {
   var cost = charityCost();
@@ -4192,6 +4617,7 @@ function doCharity() {
   S.rice -= cost;
   var g = charityFame();
   S.fame += g;
+  if (S.stats) S.stats.charity++;
   S.charityAt = Date.now();
   addLog("施しを行った：米" + fmt(cost) + "を民に配り、名声+" + g + "（領民に慕われている）。");
   toast("施し：米" + fmt(cost) + "を配った → 名声 +" + g);
@@ -4292,6 +4718,7 @@ function hireCandidate() {
   S.gold -= cost;
   S.daily.hire++;
   if (!c.voice) c.voice = randomVoiceIdFor(c.gender);
+  dexPerson(c); /* v5.0：家臣図鑑へ登録 */
   S.personnel.push(c);
   playVoice(c, 1);
   addLog(c.name + "（" + c.personality + "）を金" + fmt(cost) + "で雇用した。");
@@ -4340,11 +4767,16 @@ function forgeWithRare(wid) {
   renderAll(); save();
 }
 /* ---- 武器ガチャ（等級制：品質と必要レベルは独立した2軸） ---- */
-function rollWeapon(td) {
-  var limited = Math.random() < 0.15;
+function rollWeapon(td, opts) {
+  opts = opts || {};
+  /* v5.0：限定確率。素は15%（称号「武器商」で+5%）。ガチャ補正が上位等級に届かない場合は50%に跳ね上がる */
+  var limP = (opts.biasFallback ? 0.50 : 0.15) + titleLimitedBonus();
+  var limited = Math.random() < limP;
   var def = limited ? pick(LIMITED_WEAPONS[td.tier]) : pick(GENERIC_WEAPONS[td.tier]);
   var r = Math.random() * 100;
   var q = r < 30 ? 1 : r < 57 ? 2 : r < 77 ? 3 : r < 90 ? 4 : r < 97 ? 5 : 6;
+  if (opts.biasFallback) q = Math.min(6, q + 1); /* v5.0：ガチャ補正（フォールバック時）の品質+1 */
+  if (opts.qualityPlus) q = Math.min(6, q + 1); /* v5.0：品質+1保証（doGacha 経由でのみ渡される） */
   var tierMul = Math.pow(2.6, 8 - td.tier);
   /* v0.6：必要レベルは品質とは独立のまま、等級ごとの範囲でロールする（下限も等級で持つ） */
   var rr = TIER_REQ_LV[td.tier] || [1, 15];
@@ -4363,7 +4795,18 @@ function doGacha(tier) {
   if (S.gold < cost) return;
   S.gold -= cost;
   S.daily.gacha++;
-  var w = rollWeapon(td);
+  if (S.stats) S.stats.gacha++;
+  /* v5.0：保持効果の消費。ガチャ補正＝1つ上の等級が解放済みならその等級で抽選（コストと日次枠は選択した等級のまま）。
+     最上位または未解放なら限定確率50%・品質+1として扱う。品質+1保証はこの経路でのみ消費する */
+  var rollTd = td, biasFallback = false, qualityPlus = false;
+  if (S.fx && S.fx.gachaBias) {
+    S.fx.gachaBias = false;
+    var upTd = td.tier > 1 ? tierDef(td.tier - 1) : null;
+    if (upTd && totalUpgrades() >= upTd.need) rollTd = upTd;
+    else biasFallback = true;
+  }
+  if (S.fx && S.fx.qualityPlus) { S.fx.qualityPlus = false; qualityPlus = true; }
+  var w = rollWeapon(rollTd, { biasFallback: biasFallback, qualityPlus: qualityPlus });
   dexRegister(w.name, w.type, w.tier); /* v2.4：図鑑へ記録（ダブり＝鍛錬の場合も入手扱い） */
   var dup = null;
   for (var i = 0; i < S.weapons.length; i++) {
@@ -4382,8 +4825,8 @@ function doGacha(tier) {
     }
   } else {
     S.weapons.push(w);
-    resEl.innerHTML = td.tier + "等級：品質" + w.quality + "「" + esc(w.name) + "」（" + w.type + "／攻撃 " + weaponAtk(w) + "／装備Lv" + w.reqLv + "〜" + (w.limited ? "／限定" : "") + "）を手に入れた！";
-    addLog(td.tier + "等級ガチャ：品質" + w.quality + "「" + w.name + "」を入手。");
+    resEl.innerHTML = w.tier + "等級：品質" + w.quality + "「" + esc(w.name) + "」（" + w.type + "／攻撃 " + weaponAtk(w) + "／装備Lv" + w.reqLv + "〜" + (w.limited ? "／限定" : "") + "）を手に入れた！" + (rollTd !== td ? "（ガチャ補正で1つ上の等級）" : "");
+    addLog(w.tier + "等級ガチャ：品質" + w.quality + "「" + w.name + "」を入手。" + (rollTd !== td ? "（ガチャ補正）" : ""));
   }
   if (Math.random() < 0.20) { var gd = grantScrollRandom(td.tier + "等級ガチャのおまけ"); resEl.innerHTML += "<br />おまけ：スキルの巻物「" + esc(gd.name) + "」も付いてきた！"; }
   renderAll(); save();
@@ -4529,7 +4972,7 @@ function unitPower(u) {
   });
   return { atkMul: 1 + bu * 0.01 + tou * 0.004, wAtk: wAtk, chi: chi, capName: cap ? cap.name : "（大将なし）" };
 }
-function unitEffPower(u) { var pw = unitPower(u); return Math.round(u.troops * pw.atkMul + pw.wAtk); }
+function unitEffPower(u) { var pw = unitPower(u); return Math.round((u.troops * pw.atkMul + pw.wAtk) * unitPowerMul(u)); /* v5.0：絆と称号「歴戦の将」の倍率 */ }
 /* v4.7：戦力の統一指標。部隊戦力＝兵力×攻撃係数（1＋武勇×0.01＋統率×0.004、副将は4割）＋武器攻撃力（unitEffPower）。
    敵も同じ式（攻＝武勇・守＝統率として）で数え、クエスト・軍議・偵察の総戦力と勝算は全てこの単一の物差しで出す */
 function enemyUnitBattlePower(u) { return Math.round((u.troops || 0) * (1 + (u.atk || 0) * 0.01 + (u.def || 0) * 0.004) + (u.wAtk || 0)); }
@@ -4654,8 +5097,8 @@ function renderQuests() {
       var st = questStamina(q);
       var rewardNote = "";
       if (lin.id === "fame") rewardNote = '／名声+' + (q.fame || 0) + '（主報酬）';
-      else if (lin.id === "monP") rewardNote = '／限界突破素材（キャラ用・' + questMatGrade(q) + '等級）×' + (q.mat || 0) + '（主報酬）' + (q.fame ? '／名声+' + q.fame : '');
-      else if (lin.id === "monW") rewardNote = '／武器限界突破素材（武器用・' + questMatGrade(q) + '等級）×' + (q.mat || 0) + '（主報酬）' + (q.fame ? '／名声+' + q.fame : '');
+      else if (lin.id === "monP") rewardNote = '／' + matName("breakMat", questMatGrade(q)) + '×' + (q.mat || 0) + '（主報酬）' + (q.fame ? '／名声+' + q.fame : '');
+      else if (lin.id === "monW") rewardNote = '／' + matName("breakMatW", questMatGrade(q)) + '×' + (q.mat || 0) + '（主報酬）' + (q.fame ? '／名声+' + q.fame : '');
       else rewardNote = q.fame ? '／名声+' + q.fame : '';
       var bonusNote = q.bonus === "t4" ? '／追加戦利品の抽選あり' : q.bonus === "t5" ? '／戦利品（希少物資／経験値オーブ大／巻物のいずれか）確定' : '';
       var unlocked = questUnlocked(q);
@@ -4708,25 +5151,51 @@ setTimeout(function(){ if(activeEvent){ activeEvent=null; var b2=$("#eventBox");
 }
 /* ================= v3.9：タップイベント（40タップごとの小イベント） ================= */
 var TAP_EV_NEED = 40;
+/* v5.0：タップイベントのコストは上限連動の相対量 */
+function evGold(frac) { return Math.max(20, Math.round(goldCap() * frac)); }
+function evRice(frac) { return Math.max(30, Math.round(riceCap() * frac)); }
+/* v5.0：剣客イベント用の強い浪人を生成する（大将クラスの補正つき） */
+function makeTapSwordsman(factor) {
+  var p = genPerson(false);
+  p.stats.bu += Math.round(20 * castleEff() * factor);
+  var lvTarget = factor >= 1 ? 8 + S.castleLv : Math.max(8, Math.round((8 + S.castleLv) * 0.8));
+  p.lv = Math.max(p.lv, lvTarget);
+  p.xp = 0;
+  return p;
+}
+/* v5.0：イベント経由の正式雇用（hireCandidate と同じ後処理。支払いはイベント側で済ませる） */
+function hireEventPerson(p) {
+  if (!p.voice) p.voice = randomVoiceIdFor(p.gender);
+  dexPerson(p);
+  S.personnel.push(p);
+  S.daily.hire++;
+  playVoice(p, 1);
+  addLog(p.name + "（" + p.personality + "）が剣客の売り込みから家臣になった。");
+  S.candidate = genCandidate();
+}
 var TAP_EVENTS = [
-{title:"旅の茶人", desc:"旅の茶人が立ち寄り、茶の湯の話に花が咲いた", choices:[
-  {label:"歓談に応じる", run:function(){ S.fame += 1; }},
-  {label:"茶器を買い取る（金60）", run:function(){ if (S.gold >= 60) { S.gold -= 60; S.items.rare++; } else { S.fame += 1; } }}]},
-{title:"行商人", desc:"行商人が珍しい品と噂話を持ってきた", choices:[
-  {label:"米100で金60と取引", run:function(){ if (S.rice >= 100) { S.rice -= 100; S.gold = Math.min(goldCap(), S.gold + 60); } else { S.gold = Math.min(goldCap(), S.gold + 20); } }},
-  {label:"珍品を買う（金80）", run:function(){ if (S.gold >= 80) { S.gold -= 80; S.items.xpM = (S.items.xpM || 0) + 1; } else { S.fame += 1; } }}]},
-{title:"行き倒れの浪人", desc:"領地の外れで浪人が倒れている", choices:[
-  {label:"米50で介抱する", run:function(){ if (S.rice >= 50) { S.rice -= 50; S.fame += 1; if (S.personnel[0]) gainXp(S.personnel[0], 5); } else { S.fame += 1; } }},
-  {label:"兵として迎える", run:function(){ S.troops = Math.min(troopCap(), S.troops + 15 * Math.max(1, Math.round(troopScale()))); clampAlloc(); }}]},
-{title:"村祭りの相談", desc:"村々から祭りの相談が持ち込まれた", choices:[
-  {label:"米80で祭りを開く", run:function(){ if (S.rice >= 80) { S.rice -= 80; S.fame += 2; } else { S.fame += 1; } }},
-  {label:"寄進を受ける", run:function(){ S.gold = Math.min(goldCap(), S.gold + 50); }}]},
-{title:"流れの剣客", desc:"流れの剣客が道場破りのような顔で現れた", choices:[
-  {label:"演習に付き合う", run:function(){ if (S.personnel[0]) gainXp(S.personnel[0], 15); else S.gold = Math.min(goldCap(), S.gold + 30); }},
-  {label:"酒を振る舞う（米30）", run:function(){ if (S.rice >= 30) S.rice -= 30; S.fame += 1; }}]},
-{title:"野武士の残党", desc:"野武士の残党が領地の境に潜んでいる", choices:[
-  {label:"小競り合いで追い払う", run:function(){ S.troops = Math.max(0, S.troops - 10 * Math.max(1, Math.round(troopScale()))); clampAlloc(); S.gold = Math.min(goldCap(), S.gold + 50); }},
-  {label:"米60で懐柔する", run:function(){ if (S.rice >= 60) { S.rice -= 60; S.fame += 1; } else { S.gold = Math.min(goldCap(), S.gold + 30); } }}]}
+{title:"茶人の来訪", desc:"名のある茶人が領地を訪れた。茶の湯の心得が、領地の評判を左右するという", choices:[
+  {label:function(){ return "大茶器を買い取る（金" + fmt(evGold(0.08)) + "）"; }, run:function(){ var c = evGold(0.08); if (S.gold >= c) { S.gold -= c; S.fame += 3; S.items.chaki = (S.items.chaki || 0) + 1; addLog("茶人から大茶器を買い取った（名声+3／大茶器×1）。"); } else { S.fame += 1; } }},
+  {label:function(){ return "茶会を開く（米" + fmt(evRice(0.05)) + "）"; }, run:function(){ var c = evRice(0.05); if (S.rice >= c) { S.rice -= c; var seen = {}; S.units.forEach(function (u) { unitMemberIds(u).forEach(function (pid) { if (!seen[pid]) { seen[pid] = 1; var p = personById(pid); if (p) gainXp(p, 30); } }); }); addLog("茶会を開き、編成中の家臣たちが経験を得た（各+30）。"); } else { S.fame += 1; } }}]},
+{title:"南蛮商人の密売", desc:"南蛮商人が、目利きの利く品を内密に持ち込んできた", choices:[
+  {label:function(){ return "鉄砲を買い込む（金" + fmt(evGold(0.10)) + "）"; }, run:function(){ var c = evGold(0.10); if (S.gold >= c) { S.gold -= c; if (!S.fx) S.fx = {}; S.fx.gachaBias = true; addLog("南蛮商人から鉄砲を買い込んだ（保持効果：ガチャ補正）。"); } else { S.fame += 1; } }},
+  {label:"密告する", run:function(){ S.fame += 2; S.gold = Math.min(goldCap(), S.gold + evGold(0.03)); addLog("密売を密告した（名声+2／報奨金）。"); }}]},
+{title:"一揆の兆し", desc:"年貢への不満が領内にくすぶっている。兆しはまだ小さい", choices:[
+  {label:"年貢を軽くする", run:function(){ if (!S.fx) S.fx = {}; S.fx.ikkiUntil = Date.now() + 10 * 60 * 1000; S.fame += 2; addLog("年貢を軽くし、一揆の兆しを収めた（名声+2／しばらく米の生産×0.8）。"); }},
+  {label:"断行する", run:function(){ S.rice = Math.min(riceCap(), S.rice + evRice(0.08)); S.fame = Math.max(0, S.fame - 1); addLog("年貢を断行した（米を徴収／名声-1）。"); }}]},
+{title:"刀工の弟子入り", desc:"若い刀工が、工房への弟子入りを願い出てきた", choices:[
+  {label:function(){ return "工房に迎える（金" + fmt(evGold(0.05)) + "）"; }, run:function(){ var c = evGold(0.05); if (S.gold >= c) { S.gold -= c; if (!S.fx) S.fx = {}; S.fx.qualityPlus = true; addLog("刀工を工房に迎えた（保持効果：次のガチャの品質+1保証）。"); } else { S.fame += 1; } }},
+  {label:function(){ return "米を恵んで帰す（米" + fmt(evRice(0.03)) + "）"; }, run:function(){ var c = evRice(0.03); if (S.rice >= c) { S.rice -= c; S.fame += 1; } }}]},
+{title:"剣客の売り込み", desc:"腕に覚えのある剣客が、仕官を求めて現れた。ただ者ではない気配がある", choices:[
+  {label:function(){ return "高額で雇う（金" + fmt(evGold(0.12)) + "）"; }, run:function(){ var c = evGold(0.12); if (hireLeft() <= 0) { var p0 = makeTapSwordsman(1); S.candidate = p0; dexPerson(p0); addLog("剣客「" + p0.name + "」は本日の雇用枠がないため、候補として残した。"); return; } if (S.gold < c) { S.fame += 1; return; } S.gold -= c; hireEventPerson(makeTapSwordsman(1)); }},
+  {label:"勝負で決める", run:function(){ var p = makeTapSwordsman(0.8); if (Math.random() < 0.55) { if (hireLeft() > 0) { hireEventPerson(p); addLog("勝負に勝ち、剣客「" + p.name + "」が無料で仕官した。"); } else { S.candidate = p; dexPerson(p); addLog("勝負には勝ったが雇用枠がなく、剣客「" + p.name + "」は候補として残した。"); } } else { var fee = evGold(0.02); S.gold = Math.max(0, S.gold - fee); addLog("勝負に敗れ、剣客は去った（手当てとして金-" + fmt(fee) + "）。"); } }}]},
+{title:"神社への寄進", desc:"領内の神社から、修繕への寄進の相談が来た", choices:[
+  {label:function(){ return "寄進する（米" + fmt(evRice(0.06)) + "）"; }, run:function(){ var c = evRice(0.06); if (S.rice >= c) { S.rice -= c; S.fame += 2; if (!S.fx) S.fx = {}; S.fx.prodBuffUntil = Date.now() + 30 * 60 * 1000; addLog("神社へ寄進した（名声+2／生産バフ30分）。"); } else { S.fame += 1; } }},
+  {label:"見送る", run:function(){ addLog("寄進は見送った。何も起きなかった。"); }}]},
+{title:"密偵の報告", desc:"放っていた密偵が、敵国の内情を抱えて戻ってきた", choices:[
+  {label:"弱みを握る", run:function(){ if (!S.fx) S.fx = {}; S.fx.enemyWeak = true; addLog("敵の弱みを握った（保持効果：次の合戦で敵弱体化）。"); }},
+  {label:"情報を売る", run:function(){ S.gold = Math.min(goldCap(), S.gold + evGold(0.05)); }},
+  {label:"素材の在処を聞く", run:function(){ addBreak("breakMat", 8, 1); addLog("密偵の報告で、" + matName("breakMat", 8) + "の在処が分かった（×1）。"); }}]}
 ];
 var activeTapEvent = null;
 function countTap() {
@@ -4741,20 +5210,26 @@ function tryFireTapEvent() {
   activeTapEvent = pick(TAP_EVENTS);
   $("#tapEvTitle").textContent = activeTapEvent.title;
   $("#tapEvBody").textContent = activeTapEvent.desc;
-  $("#tapEvBtn0").textContent = activeTapEvent.choices[0].label;
-  $("#tapEvBtn1").textContent = activeTapEvent.choices[1].label;
+  /* v5.0：選択肢ラベルは関数でも指定できる（コスト額をその時点の上限で計算して表示する） */
+  var lab = function (c) { return typeof c.label === "function" ? c.label() : c.label; };
+  $("#tapEvBtn0").textContent = lab(activeTapEvent.choices[0]);
+  $("#tapEvBtn1").textContent = lab(activeTapEvent.choices[1]);
+  var b2 = $("#tapEvBtn2");
+  if (activeTapEvent.choices[2]) { b2.hidden = false; b2.textContent = lab(activeTapEvent.choices[2]); }
+  else b2.hidden = true;
   $("#tapEvBack").hidden = false;
 }
 function chooseTapEvent(i) {
   if (!activeTapEvent) return;
   var ev = activeTapEvent, c = ev.choices[i];
   if (!c) return;
+  var labelText = typeof c.label === "function" ? c.label() : c.label;
   c.run();
   S.tapCount = Math.max(0, (S.tapCount || 0) - TAP_EV_NEED);
   activeTapEvent = null;
   $("#tapEvBack").hidden = true;
-  toast(ev.title + " " + c.label);
-  addLog("タップイベント：" + ev.title + " ― " + c.label);
+  toast(ev.title + " " + labelText);
+  addLog("タップイベント：" + ev.title + " ― " + labelText);
   renderAll(); save();
 }
 /* ================= メインループ ================= */
@@ -4850,6 +5325,15 @@ $("#btnDraft").addEventListener("click", clickDraft);
 $("#btnTrade").addEventListener("click", clickTrade);
 $("#tapEvBtn0").addEventListener("click", function () { chooseTapEvent(0); });
 $("#tapEvBtn1").addEventListener("click", function () { chooseTapEvent(1); });
+$("#tapEvBtn2").addEventListener("click", function () { chooseTapEvent(2); });
+/* v5.0：希少アイテムの使用ボタンとコレクションモーダルの結線 */
+var bOnsen = $("#btnUseOnsen"); if (bOnsen) bOnsen.addEventListener("click", useOnsen);
+var bKinin = $("#btnUseKinin"); if (bKinin) bKinin.addEventListener("click", useKinin);
+var bChaki = $("#btnSellChaki"); if (bChaki) bChaki.addEventListener("click", sellChaki);
+var bHiden = $("#btnUseHiden"); if (bHiden) bHiden.addEventListener("click", useHiden);
+var bDex = $("#btnOpenDex"); if (bDex) bDex.addEventListener("click", openCollection);
+var bDexClose = $("#btnDexClose"); if (bDexClose) bDexClose.addEventListener("click", function () { $("#dexBack").hidden = true; });
+$("#dexBack").addEventListener("click", function (ev) { if (ev.target === this) this.hidden = true; });
 $("#btnTribute").addEventListener("click", doTribute);
 $("#btnAdGacha").addEventListener("click", useGachaBonus);
 $("#btnAdHire").addEventListener("click", useHireBonus);
@@ -5465,12 +5949,15 @@ function abAllyCombatant(unitIdx, back) {
   var cap = u.captainId ? personById(u.captainId) : null;
   var capOk = !!(cap && !isInjured(cap));
   var vices = (u.viceIds || []).map(function (id) { return id ? personById(id) : null; });
+  var bm = unitPowerMul(u); /* v5.0：絆と称号の倍率を合戦側の部隊戦力にも同じ値で適用する */
+  var agiV = abAgility(b, capOk ? cap : null, vices);
+  if (S.matsukaze && S.matsukaze.owned && S.matsukaze.holderId && u.captainId === S.matsukaze.holderId) agiV = Math.round(agiV * 1.25); /* v5.0：松風（大将の部隊は俊敏×1.25） */
   return {
     side: "ally", unitIdx: unitIdx, person: capOk ? cap : null,
     captainId: u.captainId, viceIds: (u.viceIds || []).slice(),
     name: capOk ? cap.name : "第" + (unitIdx + 1) + "部隊",
-    troops: u.troops, max: u.troops, atk: b.atk, def: b.def, wAtk: b.wAtk, wtype: b.wtype,
-    agi: abAgility(b, capOk ? cap : null, vices), back: !!back, alive: true,
+    troops: u.troops, max: u.troops, atk: Math.round(b.atk * bm), def: b.def, wAtk: Math.round(b.wAtk * bm), wtype: b.wtype,
+    agi: agiV, back: !!back, alive: true,
     skill: abPickSkill(capOk ? cap : null),
     healAura: b.healAura || 0, selfRegen: b.selfRegen || 0, counterPct: b.counterPct || 0, killHealPct: b.killHealPct || 0,
     auraAtk: b.auraAtk || 0, auraDef: b.auraDef || 0, auraSpd: b.auraSpd || 0,
@@ -6180,6 +6667,7 @@ function abSettleRaid(kind, headline, dusk) {
   }
   if (kind === "win") {
     S.wins++;
+    if (S.stats) S.stats.raidWins++;
     S.weakStreak = 0;
     var lootRice = Math.round(AB.enMax * 1.2), lootGold = Math.round(AB.enMax * 0.8);
     var fameGain = 3;
@@ -6204,6 +6692,8 @@ function abSettleRaid(kind, headline, dusk) {
     S.items[orbKey] = (S.items[orbKey] || 0) + 1;
     html += "<p>戦利品：経験値玉（" + orbLabel + "）×1 を得た（人材カードから使用できる）。</p>";
     if (Math.random() < 0.35) { var sd = grantScrollRandom(clan + "の撃退報酬"); html += "<p>戦利品：スキルの巻物「" + esc(sd.name) + "」×1 も得た（人材カードから覚えさせられる）。</p>"; }
+    /* v5.0：襲撃の勝利で古地図（所持3まで） */
+    if (Math.random() < 0.20 && (S.items.map || 0) < 3) { S.items.map = (S.items.map || 0) + 1; html += "<p>希少アイテム：「古地図」×1 を得た（所持中は偵察予告に襲撃の編成内訳が追加される）。</p>"; addLog("希少アイテム「古地図」を入手した。"); toast("希少アイテム「古地図」を入手！"); }
     html += "<p>鹵獲：米 +" + fmt(lootRice) + "／金 +" + fmt(lootGold) + "／名声 +" + fameGain + (dusk ? "（日暮れ防衛のため控えめ）" : "") + "</p>";
     addLog(clan + "を撃退！ 鹵獲 米" + fmt(lootRice) + "・金" + fmt(lootGold) + "、名声+" + fameGain + "（敵損害率" + Math.round(dmgRate * 100) + "%）。");
     xpAll(10, 7, true);
@@ -6255,9 +6745,11 @@ function abSettleQuest(win, headline) {
   var firstCap = null;
   AB.units.forEach(function (u) { if (u.side === "ally" && u.person && !firstCap) firstCap = u.person; });
   if (win) {
+    if (S.stats) S.stats.questWins++;
     var loot = Math.round(AB.enMax * 0.25);
     S.gold = Math.min(goldCap(), S.gold + loot);
-    if (q.fame) S.fame += q.fame;
+    var qFameGain = q.fame ? q.fame + ((equippedTitle() && equippedTitle().id === "fame100") ? 1 : 0) : 0; /* v5.0：称号「名声赫々」 */
+    if (qFameGain) S.fame += qFameGain;
     if (q.mat && q.lineage === "monP") addBreak("breakMat", questMatGrade(q), q.mat);
     if (q.mat && q.lineage === "monW") addBreak("breakMatW", questMatGrade(q), q.mat);
     var xpTxt = [];
@@ -6268,18 +6760,20 @@ function abSettleQuest(win, headline) {
       if (cap) { gainXp(cap, qxp); xpTxt.push(cap.name + " +" + qxp); }
       (u.viceIds || []).forEach(function (vid) { if (vid) gainXp(personById(vid), Math.round(qxp * 0.7)); });
     });
-    html += "<p>鹵獲：金 +" + fmt(loot) + (q.fame ? "／名声 +" + q.fame : "") + (q.mat && q.lineage === "monP" ? "／限界突破素材（キャラ用・" + questMatGrade(q) + "等級）×" + q.mat : "") + (q.mat && q.lineage === "monW" ? "／武器限界突破素材（武器用・" + questMatGrade(q) + "等級）×" + q.mat : "") + "</p>";
+    html += "<p>鹵獲：金 +" + fmt(loot) + (qFameGain ? "／名声 +" + qFameGain : "") + (q.mat && q.lineage === "monP" ? "／" + matName("breakMat", questMatGrade(q)) + "×" + q.mat : "") + (q.mat && q.lineage === "monW" ? "／" + matName("breakMatW", questMatGrade(q)) + "×" + q.mat : "") + "</p>";
     html += "<p>経験値：" + xpTxt.join("、") + "</p>";
-    addLog("クエスト「" + q.name + "」に勝利。鹵獲 金" + fmt(loot) + (q.fame ? "・名声+" + q.fame : "") + (q.mat && q.lineage === "monP" ? "・限界突破素材（キャラ用・" + questMatGrade(q) + "等級）×" + q.mat : "") + (q.mat && q.lineage === "monW" ? "・武器限界突破素材（武器用・" + questMatGrade(q) + "等級）×" + q.mat : "") + "、兵の損害 −" + fmt(myLoss) + "。");
+    addLog("クエスト「" + q.name + "」に勝利。鹵獲 金" + fmt(loot) + (qFameGain ? "・名声+" + qFameGain : "") + (q.mat && q.lineage === "monP" ? "・" + matName("breakMat", questMatGrade(q)) + "×" + q.mat : "") + (q.mat && q.lineage === "monW" ? "・" + matName("breakMatW", questMatGrade(q)) + "×" + q.mat : "") + "、兵の損害 −" + fmt(myLoss) + "。");
     if (Math.random() < 0.25) { var sd2 = grantScrollRandom("討伐クエストの戦利品"); html += "<p>戦利品：スキルの巻物「" + esc(sd2.name) + "」×1 も得た。</p>"; }
     /* v3.8：ティア追加戦利品。t4＝3種から等確率で1つ追加抽選、t5＝3種から等確率で1つ確定付与 */
     if (q.bonus === "t4" || q.bonus === "t5") {
       var bRoll = Math.random();
       var gotTxt = "", gotHtml = "";
       if (q.bonus === "t4") {
-        if (bRoll < 1 / 3) { var sdT4 = grantScrollRandom("Tier4の追加戦利品"); gotTxt = "スキルの巻物「" + sdT4.name + "」×1"; gotHtml = "スキルの巻物「" + esc(sdT4.name) + "」×1"; }
-        else if (bRoll < 2 / 3) { S.items.xpM = (S.items.xpM || 0) + 1; gotTxt = gotHtml = "経験値オーブ中×1"; }
-        else { S.items.rare = (S.items.rare || 0) + 1; gotTxt = gotHtml = "希少物資×1"; }
+        /* v5.0：T4の抽選ボーナスの候補に温泉の素を加えた（4種から1つ） */
+        if (bRoll < 0.25) { var sdT4 = grantScrollRandom("Tier4の追加戦利品"); gotTxt = "スキルの巻物「" + sdT4.name + "」×1"; gotHtml = "スキルの巻物「" + esc(sdT4.name) + "」×1"; }
+        else if (bRoll < 0.5) { S.items.xpM = (S.items.xpM || 0) + 1; gotTxt = gotHtml = "経験値オーブ中×1"; }
+        else if (bRoll < 0.75) { S.items.rare = (S.items.rare || 0) + 1; gotTxt = gotHtml = "希少物資×1"; }
+        else { S.items.onsen = (S.items.onsen || 0) + 1; gotTxt = gotHtml = "温泉の素×1"; addLog("希少アイテム「温泉の素」を入手した。"); }
       } else {
         if (bRoll < 1 / 3) { S.items.rare = (S.items.rare || 0) + 1; gotTxt = gotHtml = "希少物資×1"; }
         else if (bRoll < 2 / 3) { S.items.xpL = (S.items.xpL || 0) + 1; gotTxt = gotHtml = "経験値オーブ大×1"; }
@@ -6288,6 +6782,44 @@ function abSettleQuest(win, headline) {
       html += "<p>" + (q.bonus === "t4" ? "追加戦利品" : "戦利品") + "：" + gotHtml + " を得た。</p>";
       addLog("クエスト「" + q.name + "」の" + (q.bonus === "t4" ? "追加戦利品" : "戦利品") + "：" + gotTxt + "。");
     }
+    /* v5.0：希少アイテムの入手（系統・ティア連動） */
+    if (q.lineage === "exp" && (q.tier || 1) >= 5) {
+      var rotItems = [["onsen", "温泉の素"], ["hiden", "秘伝書"], ["chaki", "大茶器"]];
+      var ri = rotItems[(S.battles || 0) % 3];
+      S.items[ri[0]] = (S.items[ri[0]] || 0) + 1;
+      html += "<p>希少アイテム：「" + ri[1] + "」×1 を得た。</p>";
+      addLog("クエスト「" + q.name + "」の勝利で希少アイテム「" + ri[1] + "」を入手した。");
+      toast("希少アイテム「" + ri[1] + "」を入手！");
+      if (Math.random() < 0.25) {
+        S.items.kinin = (S.items.kinin || 0) + 1;
+        html += "<p>希少アイテム：「金印」×1 も得た。</p>";
+        addLog("希少アイテム「金印」を入手した。");
+      }
+    }
+    if ((q.lineage === "monP" || q.lineage === "monW") && (q.tier || 1) >= 6) {
+      if (Math.random() < 0.20) { S.items.hiden = (S.items.hiden || 0) + 1; html += "<p>希少アイテム：「秘伝書」×1 を得た。</p>"; addLog("希少アイテム「秘伝書」を入手した。"); toast("希少アイテム「秘伝書」を入手！"); }
+      if (Math.random() < 0.20) { S.items.onsen = (S.items.onsen || 0) + 1; html += "<p>希少アイテム：「温泉の素」×1 を得た。</p>"; addLog("希少アイテム「温泉の素」を入手した。"); }
+    }
+    /* v5.0：名馬「松風」（魔物T7以上の初勝利で確定入手） */
+    if ((q.lineage === "monP" || q.lineage === "monW") && (q.tier || 1) >= 7 && S.matsukaze && !S.matsukaze.owned) {
+      S.matsukaze.owned = true;
+      html += "<p><b>名馬「松風」を手に入れた！</b> 駆らせる家臣は1人だけ（人物カードや武将詳細から付け替え）。駆っている家臣が大将の部隊は俊敏+25%になる。</p>";
+      addLog("名馬「松風」を手に入れた！ 人物カードや武将詳細から、駆らせる家臣（1人だけ）を決められる。");
+      toast("名馬「松風」を入手！！！");
+    }
+    /* v5.0：クエスト限定武器（初勝利で各1本だけ） */
+    QUEST_WEAPONS.forEach(function (qw) {
+      if (qw.questId !== q.id) return;
+      if (!S.qLimitedGot) S.qLimitedGot = {};
+      if (S.qLimitedGot[qw.key]) return;
+      S.qLimitedGot[qw.key] = true;
+      var nqw = makeQuestWeapon(qw);
+      S.weapons.push(nqw);
+      dexRegister(nqw.name, nqw.type, nqw.tier);
+      html += "<p><b>クエスト限定武器「" + esc(nqw.name) + "」（" + nqw.type + "／" + nqw.tier + "等級相当・品質5）を手に入れた！</b></p>";
+      addLog("クエスト限定武器「" + nqw.name + "」を入手した（" + qw.questLabel + "）。");
+      toast("クエスト限定武器「" + nqw.name + "」を入手！");
+    });
     toast(q.name + " 勝利！ 金+" + fmt(loot));
     if (firstCap) playVoice(firstCap, 5);
   } else {
@@ -6356,7 +6888,13 @@ function abStartRaid() {
   }
   var allies = abBuildAllies();
   if (!allies.length) { toast("出撃できる部隊がない（「編成」タブで部隊に大将を置き、兵を配分しよう）"); return; }
+  countSortieBonds(allies); /* v5.0：絆（同部隊出撃回数） */
   var comp = abComposeEnemies(S.enemy.troops, S.enemy.clan);
+  if (S.fx && S.fx.enemyWeak) { /* v5.0：保持効果「敵弱体化」を消費（演習では消費しない） */
+    S.fx.enemyWeak = false;
+    comp.units.forEach(function (u) { u.troops = Math.max(1, Math.round(u.troops * 0.8)); u.max = u.troops; });
+    addLog("保持効果「敵弱体化」を使った（敵部隊の兵力×0.8）。");
+  }
   abShowRaidBrief({
     mode: "raid", title: "出陣・防衛戦",
     sub: "本編の合戦 ― 出撃編成の実部隊で迎え撃つ。結果（兵力の損耗・撃退ボーナス・潰走）はセーブに反映される",
@@ -6367,14 +6905,22 @@ function abStartRaid() {
 }
 var QUEST_FOE = { nobushi: "野武士", sanzoku: "山賊", moujuu: "大虎", ikki: "一揆勢", sekko: "斥候隊", kokujin: "国人衆", shinryaku: "侵攻軍", kessen: "決戦軍", ensei1: "野武士", ensei2: "山賊", ensei3: "刺客団", ensei4: "私兵団", ensei5: "精鋭斥候", ensei6: "忍び衆", ensei7: "侵攻軍", ensei8: "決戦軍" };
 function abStartQuest(q, allies) {
+  countSortieBonds(allies); /* v5.0：絆（同部隊出撃回数） */
   var isMon = q.lineage === "monP" || q.lineage === "monW";
   var comp = isMon ? abComposeMonsterEnemies(q) : abComposeQuestEnemies(q, QUEST_FOE[q.id] || "敵勢");
+  var weakNote = "";
+  if (S.fx && S.fx.enemyWeak) { /* v5.0：保持効果「敵弱体化」を消費（演習では消費しない） */
+    S.fx.enemyWeak = false;
+    comp.units.forEach(function (u) { u.troops = Math.max(1, Math.round(u.troops * 0.8)); u.max = u.troops; });
+    weakNote = "密偵の握った弱みで、敵部隊の兵力は2割減っている。";
+    addLog("保持効果「敵弱体化」を使った（敵部隊の兵力×0.8）。");
+  }
   abLaunch({
     mode: "quest", title: q.name, quest: q,
     sub: "クエスト ― 出撃編成で戦うオートバトル。結果（兵の損耗・経験値・鹵獲）はセーブに反映される",
     abortLabel: "撤退する",
     allies: allies, enemies: comp.units, clan: isMon ? "魔物の群れ" : (QUEST_FOE[q.id] || "敵勢"),
-    openLog: q.name + " ― " + q.desc + "。敵総戦力 約" + fmt(questExpectedBattlePower(q)) + "（敵兵力 約" + fmt(questEnemy(q)) + "／敵Lv " + q.lvMin + "〜" + q.lvMax + "）。"
+    openLog: q.name + " ― " + q.desc + "。敵総戦力 約" + fmt(questExpectedBattlePower(q)) + "（敵兵力 約" + fmt(questEnemy(q)) + "／敵Lv " + q.lvMin + "〜" + q.lvMax + "）。" + weakNote
   });
 }
 /* ---- 演習（新システム版：報酬なし・セーブ不変更） ---- */
@@ -6514,6 +7060,8 @@ document.addEventListener("click", function (e) {
 
 /* ================= 初期化 ================= */
 var hadSave = load();
+/* 新規ゲーム（セーブなし→defaultState）は migrate() を通らないため、ここでも初期家臣・初期候補を家臣図鑑へ登録する（未登録の場合のみ） */
+registerDexCurrent();
 if (hadSave) {
   ensureUnits();
   trimAlloc();
