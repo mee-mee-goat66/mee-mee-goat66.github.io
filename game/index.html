@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>領国経営クリッカー v3.8</title>
+    <title>領国経営クリッカー v3.9</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -128,7 +128,7 @@
       }
 
       /* ---------- クリック ---------- */
-      .click-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; position: relative; }
+      .click-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; position: relative; }
       .click-btn {
         border-radius: 8px; padding: 14px 8px 12px; text-align: center;
         border: 2px solid var(--ink); background: var(--panel);
@@ -640,7 +640,7 @@
     <div class="resbar">
       <div class="resbar-inner">
         <div class="masthead">
-          <span><span class="game-name">領国経営クリッカー</span> <span class="ver">v3.8</span></span>
+          <span><span class="game-name">領国経営クリッカー</span> <span class="ver">v3.9</span></span>
           <span class="month" id="raidClock">次の襲撃まで ―</span>
         </div>
         <div class="res-grid">
@@ -704,6 +704,11 @@
           <span class="cb-lab">徴兵</span>
           <span class="cb-sub" id="draftClickSub">米3 → 兵+3</span>
         </button>
+        <button class="click-btn trade" id="btnTrade">
+          <span class="cb-kanji">金</span>
+          <span class="cb-lab">商い</span>
+          <span class="cb-sub" id="tradeClickSub">1回 +4</span>
+        </button>
       </div>
 
       <div id="eventBox"></div>
@@ -727,6 +732,7 @@
         <div id="riceActions"></div>
 <div id="clickUpBox"></div>
 <div id="facList"></div>
+<div id="drillBox"></div>
         <h2 class="sec-title" style="margin-top:18px;">討伐クエスト <span class="note">いつでも出撃可／米を消費し、参加した大将・副将に経験値（レベリングの本線）</span></h2>
         <div id="questList"></div>
         <h2 class="sec-title" style="margin-top:18px;">戦況の記録</h2>
@@ -1002,6 +1008,16 @@
         <h2>おかえりなさいませ</h2>
         <div class="m-body" id="awayBody"></div>
         <button class="btn btn-accent btn-block" id="btnAwayClose" style="margin-top:10px;">領地に戻る</button>
+      </div>
+    </div>
+
+    <!-- v3.9：タップイベントモーダル（40タップごとの小イベント。2択を選ぶまで閉じられない） -->
+    <div class="modal-back" id="tapEvBack" hidden>
+      <div class="modal">
+        <h2 id="tapEvTitle"></h2>
+        <div class="m-body" id="tapEvBody"></div>
+        <button class="btn btn-gold btn-block" id="tapEvBtn0" style="margin-top:10px;"></button>
+        <button class="btn btn-block" id="tapEvBtn1" style="margin-top:8px;"></button>
       </div>
     </div>
 
@@ -2194,14 +2210,16 @@ function genEnemy(month, clv, capOverride) {
 }
 function defaultState() {
   var st = {
-    version: 26, icGuideSeen: false, howtoSeen: false,
+    version: 32, icGuideSeen: false, howtoSeen: false,
     weaponDex: {}, /* v2.4：武器図鑑の入手済みキー集合 {"名前|種別|等級": true} */
     settings: { muteAll: false, voice: true, bgm: true, se: true, devMode: false, viewMode: "auto", volMaster: 1, volBgm: 1, volVoice: 1, volSe: 1, peopleSort: "hire" }, /* v2.5：viewMode は auto/sp/pc。v3.7：vol* は個別音量（1＝従来どおり）、peopleSort は家臣団の並び替え */
     formation: defaultFormation(),
- clickUp: { rice: 0, draft: 0},
+ clickUp: { rice: 0, draft: 0, trade: 0 },
  facUp: { field: 0, shop: 0, barracks: 0, wall: 0, mine: 0},
     rice: 120, gold: 60, troops: 12, fame: 0,
     castleLv: 1,
+    drillLv: 0, /* v3.9：練兵場レベル（兵力上限に +20×Lv） */
+    tapCount: 0, /* v3.9：タップイベント用カウンタ */
     facilities: { field: 1, shop: 0, barracks: 0, wall: 0, mine: 0 },
     facilityAssign: { field: null, shop: null, barracks: null, wall: null, mine: null },
     units: [],
@@ -2319,6 +2337,12 @@ function migrate() {
   var wasV28 = (S.version || 28) < 29;
   var wasV29 = (S.version || 29) < 30;
   var wasV30 = (S.version || 30) < 31;
+  var wasV31 = (S.version || 31) < 32;
+  /* v3.9：新フィールドの補完（練兵場レベル／タップカウンタ／商い強化） */
+  if (typeof S.drillLv !== "number") S.drillLv = 0;
+  if (typeof S.tapCount !== "number") S.tapCount = 0;
+  if (!S.clickUp) S.clickUp = { rice: 0, draft: 0, trade: 0 };
+  if (typeof S.clickUp.trade !== "number") S.clickUp.trade = 0;
   /* v2.4：武器図鑑の入手記録を補完する。既存セーブは現在の所持武器からキーを復元し、
      所持武器そのもののデータ（品質・鍛錬・装備者）は一切書き換えない */
   if (!S.weaponDex || typeof S.weaponDex !== "object" || Array.isArray(S.weaponDex)) S.weaponDex = {};
@@ -2390,7 +2414,16 @@ function migrate() {
   if (wasV28) addLog("v3.6へ更新：全96種の武器（汎用64＋限定32）に来歴のフレーバーテキストを追加した。武器図鑑の入手済み武器と、武器庫のカードで読める。武器の数値・ガチャ・経済、図鑑の入手記録（名前・種別・等級の対応）は変更なし。");
   if (wasV29) addLog("v3.7へ更新：QoL 4点。(1) 30分以上あけて再開した時、不在中の生産（米・金・兵力の実増分）を「おかえりなさいませ」の画面で一度だけ見せるようにした（短時間の再開では従来どおりの小さな通知のみ。不在中の積算ルール自体は変更なし）。(2) 偵察報告に次の襲撃の「推定戦力」（敵の練度の推定レベル帯・部隊数の目安・自軍との兵力比べ）を追加した（出陣判断の目安用で、敵の詳細な能力値は出していない）。(3) 家臣団に並び替え（雇用順／レベル／武勇／知略／統率／内政）を追加した（表示順のみで、家臣のデータ順は変更なし）。(4) 設定に全体／BGM／ボイス／効果音の個別音量スライダーを追加した（実効音量＝従来の基準×全体×個別。既存セーブは全て最大＝従来の音量で引き継ぎ、ミュート／オンオフの設定もそのまま）。部隊・人材・武器・スキル・資源と経済数値は変更なし。");
   if (wasV30) addLog("v3.8へ更新：戦力の可視化とクエストのティア制度。(1) 兵力を除いた強さ「戦力」（＝武勇＋知略×0.5＋統率×0.5＋武器の攻撃力、副将は4割加算）を新設し、編成タブの部隊カードと出撃編成、襲撃の軍議（味方・敵の総戦力）、偵察推定に表示するようにした。(2) 討伐クエストを Tier1 初級〜Tier5 裏討伐の5段階に再編し、各クエストに推奨戦力（敵規模に連動）と自軍総戦力との比較（余裕／互角／危険）を表示。Tier3以上は勝利で名声が入り（猛獣退治に名声+1を追加、斥候は名声+3に増量）、Tier4は追加戦利品の抽選、Tier5は戦利品（希少物資／経験値オーブ大／巻物のいずれか）が確定で付く。合戦の数式・敵生成・経済バランス（上記の名声／ボーナス追加を除く）と記録は変更なし。");
-  S.version = 31;
+  if (wasV31) {
+    /* v3.9 移行補償：生産強化の倍率式変更（×1.8乗算→+0.2加算）の代わりに、
+       全施設の強化レベル合計×1個の希少物資を付与する（上限30個） */
+    var facUpTotal = 0;
+    if (S.facUp) for (var fk in S.facUp) facUpTotal += S.facUp[fk] || 0;
+    var compRare = Math.min(30, facUpTotal);
+    if (compRare > 0) { if (!S.items) S.items = { medicine: 0, rare: 0, xpS: 0, xpM: 0, xpL: 0 }; S.items.rare = (S.items.rare || 0) + compRare; }
+    addLog("v3.9へ更新：生産強化の倍率を「1レベルごとに×1.8の乗算」から「1レベルごとに生産+0.2の加算」に変更した（強化レベルそのものはそのまま引き継ぎ）。" + (compRare > 0 ? "補償として、全施設の強化レベル合計×1個の希少物資を" + compRare + "個付与した。" : "") + "あわせて新施設「練兵場」、金タップボタン「商い」、40タップごとの小イベントを追加した。");
+  }
+  S.version = 32;
  clampAlloc();
 }
 function addLog(msg) {
@@ -2400,7 +2433,8 @@ function addLog(msg) {
 }
 
 /* ================= 城レベル・上限 ================= */
-function troopCap() { return Math.round(200 * Math.pow(1.45, S.castleLv - 1)); }
+function troopCap() { return Math.round(200 * Math.pow(1.45, S.castleLv - 1)) + 20 * (S.drillLv || 0); }
+function drillUpCost() { return Math.round(150 * Math.pow(2.2, S.drillLv || 0)); }
 function riceCap() { return Math.round(3000 * Math.pow(1.45, S.castleLv - 1)); }
 function goldCap() { return Math.round(1500 * Math.pow(1.45, S.castleLv - 1)); }
 function unitsMax() { return Math.min(12, 2 + Math.floor((S.castleLv - 1) / 2)); }
@@ -2421,7 +2455,7 @@ function ensureUnits() {
 
 /* ================= 日次制限 ================= */
 function checkDaily() { if (S.daily.date !== todayStr()) { S.daily = freshDaily(); } }
-function totalUpgrades() { var n = 0; if (S.clickUp) n += (S.clickUp.rice || 0) + (S.clickUp.draft || 0); if (S.facUp) for (var k in S.facUp) n += S.facUp[k] || 0; return n; }
+function totalUpgrades() { var n = 0; if (S.clickUp) n += (S.clickUp.rice || 0) + (S.clickUp.draft || 0) + (S.clickUp.trade || 0); if (S.facUp) for (var k in S.facUp) n += S.facUp[k] || 0; return n; }
 function unlockedTierCount() { var t = totalUpgrades(), n = 0; TIERS.forEach(function (x) { if (t >= x.need) n++; }); return n; }
 function gachaLimit() { return 10 * unlockedTierCount(); }
 function gachaLeft() { return Math.max(0, gachaLimit() + S.daily.gachaBonus - S.daily.gacha); }
@@ -2515,7 +2549,7 @@ function clearPosts(pid) {
 function facDef(id) { for (var i = 0; i < FACILITIES.length; i++) if (FACILITIES[i].id === id) return FACILITIES[i]; return null; }
 function facCost(id) { var d = facDef(id); return Math.round(d.baseCost * Math.pow(d.growth, S.facilities[id])); }
 function fameMul() { return 1 + Math.min(1, S.fame * 0.01); }
-function facUpMul(fid) { var lv = (S.facUp && S.facUp[fid]) || 0; return Math.pow(1.8, lv); }
+function facUpMul(fid) { var lv = (S.facUp && S.facUp[fid]) || 0; return 1 + 0.2 * lv; }
 function facUpCost(fid) { var lv = (S.facUp && S.facUp[fid]) || 0; return Math.round(120 * Math.pow(2.2, lv) * (1 + S.facilities[fid] * 0.2)); }
 function facMul(fid) {
   var base = facUpMul(fid);
@@ -2607,6 +2641,7 @@ function renderRes() {
   setTxt($("#btnTribute"), "籠城（献上 米" + fmt(tc.rice) + "／金" + fmt(tc.gold) + "）");
   setTxt($("#riceClickSub"), "1回 +" + clickRiceGain() + "（強化Lv."+((S.clickUp?S.clickUp.rice:0))+"／10%で会心×5）");
   var dsub = document.querySelector("#draftClickSub"); if (dsub) setTxt(dsub, "米3 → 兵+"+clickDraftGain()+"（強化Lv."+((S.clickUp?S.clickUp.draft:0))+"／会心あり）");
+  var tsub = document.querySelector("#tradeClickSub"); if (tsub) setTxt(tsub, "1回 +" + clickTradeGain() + "（強化Lv."+((S.clickUp?S.clickUp.trade:0))+"／10%で会心×5）");
   setTxt($("#itemMedicine"), "×" + S.items.medicine);
   setTxt($("#itemRare"), "×" + S.items.rare);
   var xs = $("#itemXpS"); if (xs) setTxt(xs, "×" + (S.items.xpS || 0));
@@ -2617,6 +2652,7 @@ function renderRes() {
 }
 function clickRiceGain() { var lv = (S.clickUp ? S.clickUp.rice : 0); return Math.round(5 * fameMul() * (1 + lv) * (1 + lv * 0.5) * (1 + (domainSkillSum().clickPct || 0))); }
 function clickDraftGain() { var lv = (S.clickUp ? S.clickUp.draft : 0); return Math.round((3 + lv * 2) * (1 + (domainSkillSum().clickPct || 0))); }
+function clickTradeGain() { var lv = (S.clickUp ? S.clickUp.trade : 0); return Math.round(4 * fameMul() * (1 + lv) * (1 + lv * 0.5) * (1 + (domainSkillSum().clickPct || 0))); }
 function clickUpCost(kind) { var lv = (S.clickUp ? S.clickUp[kind] : 0); return Math.round(80 * Math.pow(1.9, lv)); }
 function renderCastle() {
   var up = castleUpCost();
@@ -2666,7 +2702,7 @@ function renderFacilities() {
     var ap = S.facilityAssign[f.id] ? personById(S.facilityAssign[f.id]) : null;
     html += '<div class="fac"><div class="f-top"><div class="f-icon">' + f.icon + '</div>' +
       '<div class="f-main"><div class="f-name">' + f.name + ' <span class="own">×' + own + '</span></div>' +
-      '<div class="f-desc">' + f.desc + '／強化Lv.' + ((S.facUp ? S.facUp[f.id] : 0)) + '（生産×' + facUpMul(f.id).toFixed(1) + '）' + (ap ? '／担当込 ×' + facMul(f.id).toFixed(2) : '') + '<br><button class="btn btn-small btn-gold" data-fup="' + f.id + '">生産強化（金' + fmt(facUpCost(f.id)) + 'で×1.8）</button></div></div>' +
+      '<div class="f-desc">' + f.desc + '／強化Lv.' + ((S.facUp ? S.facUp[f.id] : 0)) + '（生産×' + facUpMul(f.id).toFixed(1) + '）' + (ap ? '／担当込 ×' + facMul(f.id).toFixed(2) : '') + '<br><button class="btn btn-small btn-gold" data-fup="' + f.id + '">生産強化（金' + fmt(facUpCost(f.id)) + '／生産+0.2）</button></div></div>' +
       '<div class="f-buy"><button class="btn btn-small" data-buy="' + f.id + '"' + (S.gold < cost ? " disabled" : "") + '>建設</button>' +
       '<span class="f-cost">金 ' + fmt(cost) + '</span></div></div>' +
       '<div class="f-assign"><span>担当（' + f.statName + '）</span><select class="sel" data-fassign="' + f.id + '">' + assignOptions(S.facilityAssign[f.id]) + '</select></div></div>';
@@ -2677,6 +2713,23 @@ function renderFacilities() {
   var fups = document.querySelectorAll("[data-fup]"); for(var fi=0; fi<fups.length; fi++) fups[fi].addEventListener("click", function(){ buyFacUp(this.getAttribute("data-fup"));});
 var as = document.querySelectorAll("[data-fassign]");
   for (var j = 0; j < as.length; j++) as[j].addEventListener("change", function () { setFacilityAssign(this.getAttribute("data-fassign"), this.value); });
+}
+/* v3.9：練兵場（生産施設とは別枠の建築。生産・担当者ボーナスの対象にせず、兵力上限だけを広げる） */
+function renderDrill() {
+  var el = $("#drillBox"); if (!el) return;
+  var lv = S.drillLv || 0;
+  el.innerHTML = '<div class="fac"><div class="f-top"><div class="f-icon">練</div>' +
+    '<div class="f-main"><div class="f-name">練兵場 <span class="own">Lv.' + lv + '</span></div>' +
+    '<div class="f-desc">生産はしない別枠の建築。兵力の上限だけを広げる（現在 +' + (20 * lv) + ' ＝ 20×Lv）<br><button class="btn btn-small btn-gold" id="btnDrillUp">練兵場を強化（金' + fmt(drillUpCost()) + '）→ 上限+20</button></div></div></div></div>';
+  var b = $("#btnDrillUp"); if (b) b.addEventListener("click", buyDrillUp);
+}
+function buyDrillUp() {
+  var c = drillUpCost();
+  if (S.gold < c) { toast("金が足りない"); return; }
+  S.gold -= c;
+  S.drillLv = (S.drillLv || 0) + 1;
+  toast("練兵場 Lv." + S.drillLv + "（兵力上限 +" + (20 * S.drillLv) + "）");
+  renderAll(); save();
 }
 function setFacilityAssign(fid, pid) {
   if (pid) {
@@ -3107,7 +3160,7 @@ function renderGacha() {
   var gb = document.querySelectorAll("[data-gacha]");
   for (var i = 0; i < gb.length; i++) gb[i].addEventListener("click", function () { doGacha(Number(this.getAttribute("data-gacha"))); });
 }
-function renderAll() { renderRes(); renderCastle(); renderRiceActions(); renderFacilities(); renderQuests(); renderLog(); renderPeople(); renderForm(); renderPolicyTab(); renderWeapons(); renderDevVisibility(); renderBonusStates(); }
+function renderAll() { renderRes(); renderCastle(); renderRiceActions(); renderFacilities(); renderDrill(); renderQuests(); renderLog(); renderPeople(); renderForm(); renderPolicyTab(); renderWeapons(); renderDevVisibility(); renderBonusStates(); }
 
 /* ================= 描画：部隊編成・領内諸策 ================= */
 function memberOptions(currentPid, kind) {
@@ -3440,6 +3493,15 @@ function clickRice() {
   S.rice = Math.min(riceCap(), S.rice + g);
   floatNum($("#btnRice"), (crit ? "大漁！会心 +" : "+") + g + " 米");
   if (crit) toast("大漁！ 年貢が会心で×5");
+  countTap();
+  renderRes();
+}
+function clickTrade() {
+  var g = clickTradeGain(); var crit = Math.random() < 0.10; if (crit) g *= 5;
+  S.gold = Math.min(goldCap(), S.gold + g);
+  floatNum($("#btnTrade"), (crit ? "大繁盛！会心 +" : "+") + g + " 金");
+  if (crit) toast("大繁盛！ 商いが会心で×5");
+  countTap();
   renderRes();
 }
 /* v0.5：恩賞は補助に格下げ。1人あたり同日2回目以降は効果が逓減する（8→4→2→1） */
@@ -3538,15 +3600,16 @@ function renderRiceActions() {
   var b = $("#btnSellRice"); if (b) b.addEventListener("click", function () { if (S.rice < 100) { toast("米が足りない（100必要）"); return; } S.rice -= 100; S.gold = Math.min(goldCap(), S.gold + 35); toast("米100を金35に両替した"); renderAll(); save(); });
   var cb = $("#btnCharity"); if (cb) cb.addEventListener("click", doCharity);
   var ab2 = $("#btnCharityAd"); if (ab2) ab2.addEventListener("click", useCharityBonus);
-  var cu = $("#clickUpBox"); if (cu) { cu.innerHTML = '<div class="rice-actions"><b>クリック強化</b><div class="empty-note">年貢・徴兵とも10%で会心（大漁・大当たり）。</div><div class="upgrade-row"><button class="btn btn-small" id="btnUpRice">年貢強化 Lv.' + S.clickUp.rice + ' → 次 金' + fmt(clickUpCost("rice")) + '</button><button class="btn btn-small" id="btnUpDraft">徴兵強化 Lv.' + S.clickUp.draft + ' → 次 金' + fmt(clickUpCost("draft")) + '</button></div></div>'; $("#btnUpRice").addEventListener("click", function () { var c = clickUpCost("rice"); if (S.gold < c) { toast("金が足りない"); return; } S.gold -= c; S.clickUp.rice++; toast("年貢強化 Lv." + S.clickUp.rice); renderAll(); save(); }); $("#btnUpDraft").addEventListener("click", function () { var c = clickUpCost("draft"); if (S.gold < c) { toast("金が足りない"); return; } S.gold -= c; S.clickUp.draft++; toast("徴兵強化 Lv." + S.clickUp.draft); renderAll(); save(); }); }
+  var cu = $("#clickUpBox"); if (cu) { cu.innerHTML = '<div class="rice-actions"><b>クリック強化</b><div class="empty-note">タップは10%で会心（年貢・商いは×5／徴兵は×3）。</div><div class="upgrade-row"><button class="btn btn-small" id="btnUpRice">年貢強化 Lv.' + S.clickUp.rice + ' → 次 金' + fmt(clickUpCost("rice")) + '</button><button class="btn btn-small" id="btnUpDraft">徴兵強化 Lv.' + S.clickUp.draft + ' → 次 金' + fmt(clickUpCost("draft")) + '</button><button class="btn btn-small" id="btnUpTrade">商い強化 Lv.' + (S.clickUp.trade || 0) + ' → 次 金' + fmt(clickUpCost("trade")) + '</button></div></div>'; $("#btnUpRice").addEventListener("click", function () { var c = clickUpCost("rice"); if (S.gold < c) { toast("金が足りない"); return; } S.gold -= c; S.clickUp.rice++; toast("年貢強化 Lv." + S.clickUp.rice); renderAll(); save(); }); $("#btnUpDraft").addEventListener("click", function () { var c = clickUpCost("draft"); if (S.gold < c) { toast("金が足りない"); return; } S.gold -= c; S.clickUp.draft++; toast("徴兵強化 Lv." + S.clickUp.draft); renderAll(); save(); }); $("#btnUpTrade").addEventListener("click", function () { var c = clickUpCost("trade"); if (S.gold < c) { toast("金が足りない"); return; } S.gold -= c; S.clickUp.trade = (S.clickUp.trade || 0) + 1; toast("商い強化 Lv." + S.clickUp.trade); renderAll(); save(); }); }
 }
 function clickDraft() {
-  if (S.troops >= troopCap()) { toast("兵力上限（" + fmt(troopCap()) + "）に達している。城レベルで増える"); return; }
+  if (S.troops >= troopCap()) { toast("兵力上限（" + fmt(troopCap()) + "）に達している。城レベル・練兵場で増える"); return; }
   if (S.rice < 3) { toast("米が足りない（徴兵には米3）"); return; }
   var g = clickDraftGain(); var crit = Math.random() < 0.10; if (crit) g *= 3;
   S.rice -= 3; S.troops = Math.min(troopCap(), S.troops + g); clampAlloc();
   floatNum($("#btnDraft"), (crit ? "大当たり！ +" : "+") + g + " 兵");
   if (crit) toast("大当たり！ 志願兵が集まった");
+  countTap();
   renderRes();
 }
 function buyFacility(id) {
@@ -3764,6 +3827,57 @@ box.innerHTML=html;
 box.querySelectorAll("[data-ev]").forEach(function(b){ b.addEventListener("click", function(){ var c=activeEvent.choices[Number(this.getAttribute("data-ev"))]; c.run(); toast(activeEvent.title+" "+c.label); addLog("幸運イベント："+activeEvent.title+" ― "+c.label); activeEvent=null; $("#eventBox").innerHTML=""; nextEventAt=Date.now()+irand(50000,100000); renderAll(); save();});});
 setTimeout(function(){ if(activeEvent){ activeEvent=null; var b2=$("#eventBox"); if(b2) b2.innerHTML=""; nextEventAt=Date.now()+60000;}}, 25000);
 }
+/* ================= v3.9：タップイベント（40タップごとの小イベント） ================= */
+var TAP_EV_NEED = 40;
+var TAP_EVENTS = [
+{title:"旅の茶人", desc:"旅の茶人が立ち寄り、茶の湯の話に花が咲いた", choices:[
+  {label:"歓談に応じる", run:function(){ S.fame += 1; }},
+  {label:"茶器を買い取る（金60）", run:function(){ if (S.gold >= 60) { S.gold -= 60; S.items.rare++; } else { S.fame += 1; } }}]},
+{title:"行商人", desc:"行商人が珍しい品と噂話を持ってきた", choices:[
+  {label:"米100で金60と取引", run:function(){ if (S.rice >= 100) { S.rice -= 100; S.gold = Math.min(goldCap(), S.gold + 60); } else { S.gold = Math.min(goldCap(), S.gold + 20); } }},
+  {label:"珍品を買う（金80）", run:function(){ if (S.gold >= 80) { S.gold -= 80; S.items.xpM = (S.items.xpM || 0) + 1; } else { S.fame += 1; } }}]},
+{title:"行き倒れの浪人", desc:"領地の外れで浪人が倒れている", choices:[
+  {label:"米50で介抱する", run:function(){ if (S.rice >= 50) { S.rice -= 50; S.fame += 1; if (S.personnel[0]) gainXp(S.personnel[0], 5); } else { S.fame += 1; } }},
+  {label:"兵として迎える", run:function(){ S.troops = Math.min(troopCap(), S.troops + 15); clampAlloc(); }}]},
+{title:"村祭りの相談", desc:"村々から祭りの相談が持ち込まれた", choices:[
+  {label:"米80で祭りを開く", run:function(){ if (S.rice >= 80) { S.rice -= 80; S.fame += 2; } else { S.fame += 1; } }},
+  {label:"寄進を受ける", run:function(){ S.gold = Math.min(goldCap(), S.gold + 50); }}]},
+{title:"流れの剣客", desc:"流れの剣客が道場破りのような顔で現れた", choices:[
+  {label:"演習に付き合う", run:function(){ if (S.personnel[0]) gainXp(S.personnel[0], 15); else S.gold = Math.min(goldCap(), S.gold + 30); }},
+  {label:"酒を振る舞う（米30）", run:function(){ if (S.rice >= 30) S.rice -= 30; S.fame += 1; }}]},
+{title:"野武士の残党", desc:"野武士の残党が領地の境に潜んでいる", choices:[
+  {label:"小競り合いで追い払う", run:function(){ S.troops = Math.max(0, S.troops - 10); clampAlloc(); S.gold = Math.min(goldCap(), S.gold + 50); }},
+  {label:"米60で懐柔する", run:function(){ if (S.rice >= 60) { S.rice -= 60; S.fame += 1; } else { S.gold = Math.min(goldCap(), S.gold + 30); } }}]}
+];
+var activeTapEvent = null;
+function countTap() {
+  S.tapCount = (S.tapCount || 0) + 1;
+  if (S.tapCount >= TAP_EV_NEED) tryFireTapEvent();
+}
+function modalOpen(id) { var el = $(id); return !!el && !el.hidden; }
+function tryFireTapEvent() {
+  if ((S.tapCount || 0) < TAP_EV_NEED) return;
+  if (typeof AB !== "undefined" && AB) return; /* 合戦中は発火しない */
+  if (modalOpen("#resultBack") || modalOpen("#infoBack") || modalOpen("#awayBack") || modalOpen("#tapEvBack")) return;
+  activeTapEvent = pick(TAP_EVENTS);
+  $("#tapEvTitle").textContent = activeTapEvent.title;
+  $("#tapEvBody").textContent = activeTapEvent.desc;
+  $("#tapEvBtn0").textContent = activeTapEvent.choices[0].label;
+  $("#tapEvBtn1").textContent = activeTapEvent.choices[1].label;
+  $("#tapEvBack").hidden = false;
+}
+function chooseTapEvent(i) {
+  if (!activeTapEvent) return;
+  var ev = activeTapEvent, c = ev.choices[i];
+  if (!c) return;
+  c.run();
+  S.tapCount = Math.max(0, (S.tapCount || 0) - TAP_EV_NEED);
+  activeTapEvent = null;
+  $("#tapEvBack").hidden = true;
+  toast(ev.title + " " + c.label);
+  addLog("タップイベント：" + ev.title + " ― " + c.label);
+  renderAll(); save();
+}
 /* ================= メインループ ================= */
 var lastTick = Date.now();
 var _polTick = 0;
@@ -3773,6 +3887,7 @@ function tick() {
   lastTick = now;
   checkDaily();
   maybeEvent();
+  tryFireTapEvent();
   if (AB) return; /* 合戦中は内政・諸策停止 */
   var pr = production();
   S.gold = Math.min(goldCap(), S.gold + pr.gold * dt);
@@ -3853,6 +3968,9 @@ var policyStripBtn = $("#policyStrip");
 if (policyStripBtn) policyStripBtn.addEventListener("click", function () { switchTab("policy"); });
 $("#btnRice").addEventListener("click", clickRice);
 $("#btnDraft").addEventListener("click", clickDraft);
+$("#btnTrade").addEventListener("click", clickTrade);
+$("#tapEvBtn0").addEventListener("click", function () { chooseTapEvent(0); });
+$("#tapEvBtn1").addEventListener("click", function () { chooseTapEvent(1); });
 $("#btnTribute").addEventListener("click", doTribute);
 $("#btnAdGacha").addEventListener("click", useGachaBonus);
 $("#btnAdHire").addEventListener("click", useHireBonus);
