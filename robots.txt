@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mee-mee-goat66.github.io/sitemap.xml
