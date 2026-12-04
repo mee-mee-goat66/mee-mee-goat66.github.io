@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>領国経営クリッカー v4.0</title>
+    <title>領国経営クリッカー v4.1</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -502,6 +502,26 @@
       .skill-row .sk-own { flex: none; font-family: "Shippori Mincho B1", serif; font-weight: 800; }
       .skill-row .sk-desc { color: var(--ink-dim); }
 
+      /* ---------- v4.1：スキル詳細（構造化表示） ---------- */
+      .sk-ico { flex: none; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid var(--gold); background: var(--gold-bg); border-radius: 5px; font-family: "Shippori Mincho B1", serif; font-weight: 900; font-size: 15px; color: var(--ink); align-self: center; }
+      .sk-tog { cursor: pointer; align-items: center; }
+      .sk-tog .sk-desc { flex: 1; min-width: 0; }
+      .sk-caret { flex: none; color: var(--ink-dim); font-size: 11px; transition: transform .15s ease; }
+      .sk-tog.open .sk-caret, .sk-line.open .sk-caret { transform: rotate(180deg); }
+      .sk-line { display: flex; align-items: center; gap: 8px; padding: 5px 2px; border-bottom: 1px dotted var(--line); cursor: pointer; }
+      .sk-line-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+      .sk-line-name { font-weight: 900; font-size: 13px; }
+      .sk-line-sum { color: var(--ink-dim); font-size: 12px; }
+      .sk-detail { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin: 4px 0 8px; font-size: 12.5px; }
+      .skd-row { display: flex; gap: 8px; padding: 2px 0; line-height: 1.65; }
+      .skd-lab { flex: none; min-width: 62px; font-weight: 900; }
+      .skd-head { font-weight: 900; margin: 7px 0 2px; padding-top: 6px; border-top: 1px dotted var(--line); }
+      .skd-head:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+      .skd-list { margin: 2px 0 2px; padding-left: 18px; line-height: 1.65; }
+      .sk-cat-head { font-family: "Shippori Mincho B1", serif; font-weight: 900; font-size: 14.5px; margin: 12px 0 2px; padding-bottom: 3px; border-bottom: 1.5px solid var(--gold); }
+      .sk-cat-head:first-child { margin-top: 0; }
+      .dom-skill-sum { margin-bottom: 10px; }
+
       /* ---------- v2.4：レスポンシブ2カラム＋バナー枠 ---------- */
       .main-col { min-width: 0; }
       .side-rail { display: none; }
@@ -641,7 +661,7 @@
     <div class="resbar">
       <div class="resbar-inner">
         <div class="masthead">
-          <span><span class="game-name">領国経営クリッカー</span> <span class="ver">v4.0</span></span>
+          <span><span class="game-name">領国経営クリッカー</span> <span class="ver">v4.1</span></span>
           <span class="month" id="raidClock">次の襲撃まで ―</span>
         </div>
         <div class="res-grid">
@@ -672,11 +692,12 @@
           <li>各部隊には、兵力を除いた強さ「戦力」がある。戦力＝武勇＋知略×0.5＋統率×0.5＋武器の攻撃力で、副将の分は4割を加算する。編成タブで部隊ごとの戦力を、軍議では自軍と敵の総戦力を見比べられる。</li>
           <li>討伐クエストは Tier1 初級から Tier5 裏討伐までの5段階。推奨戦力と自軍総戦力の比較が目安になる。Tier3以上は勝利で名声が入り、Tier4以上は追加の戦利品がある。</li>
           <li>人材探索では、顔とは別に「全体絵」も指定できる（全体絵だけの指定も可）。全体絵を登録した者は、合戦のスキル発動カットインで全体絵が表示され、人材カードからも全体絵を見られる。画像は取り込み時に自動で縮小・圧縮される。</li>
+          <li>スキルの詳細は、人材カードと軍備タブの『スキルの巻物 一覧』で確認できる。アクティブは大将の時だけ自動発動し（回復系が優先）、パッシブは常時効く。副将の効果は×0.4。内政スキルは領内全員の合計（上限あり）で効く。</li>
         </ol>
         <div class="howto-sub">合戦（オートバトル）の見方</div>
         <ol>
           <li>部隊は俊敏（大将の知略＋武器種別＋スキル）の高い順に行動する。画面上部の行動順バーと「いま誰の行動か」の表示で流れが分かる。合戦はゆっくり進むので、止めて読みたい時は一時停止ボタンを使おう。</li>
-          <li>各部隊のスキルはクールターンが明けると自動で発動する（大将のカットインが出る）。操作は一時停止・速度切替（×1／×2／×3）・スキップだけだ。戦闘ログはラウンドごとに見出しが入り、スキルと撃破だけを拾う。</li>
+          <li>各部隊のスキルは、大将のものだけがクールダウン（3ターン）明けに自動で発動する（回復系が優先され、大将のカットインが出る。初回は通常4回目の行動で発動）。副将のアクティブは発動しない。操作は一時停止・速度切替（×1／×2／×3）・スキップだけだ。戦闘ログはラウンドごとに見出しが入り、スキルと撃破だけを拾う。</li>
         </ol>
       </details>
       <!-- 偵察予告 -->
@@ -2047,31 +2068,31 @@ function faceHTML(p) {
 }
 
 /* ================= v1.0：スキル30種と巻物 =================
-   効果フィールド：atkPct/defPct/spdPct（合戦・割合）／rangeAdd（スキル威力）／healAura（周囲の味方を毎ラウンド回復）／
+   効果フィールド：atkPct/defPct/spdPct（合戦・割合）／rangeAdd（スキル威力）／healAura（他の味方部隊を毎ラウンド回復する割合・最大兵力比）／
    selfRegen（自身を毎秒回復）／counterPct（接敵時に受けたダメージの一部を返す）／killHealPct（撃破時に自部隊回復）／
    gaugeStart（初回スキル発動の短縮）／auraAtk/auraDef/auraSpd（周囲の味方への陣効果）／
    prodPct/ricePct/goldPct/troopPct（内政の生産）／searchPct（探索時間短縮）／charityPct（施しの効果）／
    questXpPct（討伐クエスト経験値）／clickPct（年貢・徴兵クリック） */
 var SKILLS = [
-  { id: "heal-aura",   name: "癒しの陣",   desc: "合戦：毎ラウンド、周囲の味方を回復（最大兵力の1%）", healAura: 0.005 },
+  { id: "heal-aura",   name: "癒しの陣",   desc: "合戦：毎ラウンド、他の味方部隊を回復（最大兵力の1%）", healAura: 0.01 },
   { id: "atk12",       name: "猛攻の書",   desc: "合戦：攻撃力 +12%", atkPct: 0.12 },
   { id: "def15",       name: "鉄壁の書",   desc: "合戦：防御力 +15%", defPct: 0.15 },
   { id: "spd15",       name: "疾風の書",   desc: "合戦：俊敏 +15%", spdPct: 0.15 },
-  { id: "range35",     name: "遠眼の書",   desc: "合戦：スキル発動時の威力が上がる", rangeAdd: 35 },
+  { id: "range35",     name: "遠眼の書",   desc: "合戦：スキル発動時の威力倍率 +0.14", rangeAdd: 35 },
   { id: "counter25",   name: "反撃の心得", desc: "合戦：接敵時、受けたダメージの25%を相手に返す", counterPct: 0.25 },
   { id: "killheal20",  name: "吸命の書",   desc: "合戦：敵部隊を撃破すると自部隊が20%回復", killHealPct: 0.20 },
   { id: "gauge25",     name: "先手の書",   desc: "合戦：初回のスキル発動が大きく早まる", gaugeStart: 25 },
   { id: "both8",       name: "金剛力",     desc: "合戦：攻撃力 +8%／防御力 +8%", atkPct: 0.08, defPct: 0.08 },
   { id: "atk20",       name: "鬼神の書",   desc: "合戦：攻撃力 +20%（俊敏 −5%）", atkPct: 0.20, spdPct: -0.05 },
   { id: "spd20",       name: "韋駄天",     desc: "合戦：俊敏 +20%", spdPct: 0.20 },
-  { id: "range55",     name: "狙撃の書",   desc: "合戦：スキル発動時の威力が大きく上がる／攻撃力 +5%", rangeAdd: 55, atkPct: 0.05 },
+  { id: "range55",     name: "狙撃の書",   desc: "合戦：スキル発動時の威力倍率 +0.22／攻撃力 +5%", rangeAdd: 55, atkPct: 0.05 },
   { id: "regen",       name: "再生の書",   desc: "合戦：毎ラウンド、自身が回復（最大兵力の0.4%）", selfRegen: 0.004 },
   { id: "aura-def",    name: "守護の陣",   desc: "合戦：味方全体の防御力 +10%", auraDef: 0.10 },
   { id: "killheal10",  name: "連戦の書",   desc: "合戦：撃破時に自部隊が10%回復／攻撃力 +5%", killHealPct: 0.10, atkPct: 0.05 },
   { id: "aura-spd",    name: "疾駆の陣",   desc: "合戦：味方全体の俊敏 +10%", auraSpd: 0.10 },
   { id: "aura-atk",    name: "猛虎の陣",   desc: "合戦：味方全体の攻撃力 +8%", auraAtk: 0.08 },
   { id: "def20",       name: "不動の心",   desc: "合戦：防御力 +20%", defPct: 0.20 },
-  { id: "heal-aura2",  name: "慈雨の陣",   desc: "合戦：毎ラウンド、周囲の味方を回復（最大兵力の0.7%）／防御力 +8%", healAura: 0.0035, defPct: 0.08 },
+  { id: "heal-aura2",  name: "慈雨の陣",   desc: "合戦：毎ラウンド、他の味方部隊を回復（最大兵力の0.7%）／防御力 +8%", healAura: 0.007, defPct: 0.08 },
   { id: "gauge15",     name: "軍配の書",   desc: "合戦：初回のスキル発動が早まる／味方全体の攻撃力 +4%", gaugeStart: 15, auraAtk: 0.04 },
   { id: "prod8",       name: "豊作の心得", desc: "内政：全生産 +8%", prodPct: 0.08 },
   { id: "rice12",      name: "田守の書",   desc: "内政：米の生産 +12%", ricePct: 0.12 },
@@ -2079,8 +2100,8 @@ var SKILLS = [
   { id: "troop12",     name: "兵法演習",   desc: "内政：兵の補充 +12%", troopPct: 0.12 },
   { id: "search20",    name: "聞き込み術", desc: "内政：人材探索の期間 −20%", searchPct: 0.20 },
   { id: "charity30",   name: "仁政の書",   desc: "内政：施しの名声 +30%", charityPct: 0.30 },
-  { id: "questxp25",   name: "歴戦の書",   desc: "内政：討伐クエストの経験値 +25%", questXpPct: 0.25 },
-  { id: "click15",     name: "采配上手",   desc: "内政：年貢・徴兵クリックの効果 +15%", clickPct: 0.15 },
+  { id: "questxp25",   name: "歴戦の書",   desc: "内政：討伐クエストで、その大将が得る経験値 +25%", questXpPct: 0.25 },
+  { id: "click15",     name: "采配上手",   desc: "内政：年貢・徴兵・商いのクリック効果 +15%", clickPct: 0.15 },
   { id: "prod5all",    name: "領地経営",   desc: "内政：全生産 +5%／探索期間 −10%", prodPct: 0.05, searchPct: 0.10 },
   { id: "mixed",       name: "文武両道",   desc: "合戦：攻撃力 +6%／内政：全生産 +6%", atkPct: 0.06, prodPct: 0.06 }
 ];
@@ -2108,7 +2129,7 @@ function domainSkillSum() {
     var ps = personSkillSum(p);
     for (var k in ps) sum[k] = (sum[k] || 0) + ps[k];
   });
-  ["prodPct", "ricePct", "goldPct", "troopPct", "charityPct", "questXpPct", "clickPct"].forEach(function (k) { sum[k] = Math.min(0.5, sum[k] || 0); });
+  ["prodPct", "ricePct", "goldPct", "troopPct", "charityPct", "clickPct"].forEach(function (k) { sum[k] = Math.min(0.5, sum[k] || 0); });
   sum.searchPct = Math.min(0.4, sum.searchPct || 0);
   return sum;
 }
@@ -2143,6 +2164,84 @@ function forgetSkill(pid, sid) {
   S.items.scrolls[sid] = (S.items.scrolls[sid] || 0) + 1;
   toast("スキルを忘れ、巻物に戻した");
   renderAll(); save();
+}
+
+/* ================= v4.1：スキル可視化（構造化詳細の共通部品） =================
+   種別判定は abPickSkill と同じ基準：healAura/selfRegen → アクティブ（回復）、
+   atkPct/rangeAdd/counterPct/killHealPct/defPct → アクティブ（攻撃）、
+   aura系・spdPct・gaugeStart のみ → パッシブ（合戦）、内政フィールドのみ → パッシブ（内政）。
+   合戦＋内政の複合（文武両道など）は両方を併記する */
+function skillPctStr(v) { var x = Math.round(v * 1000) / 10; return (x % 1 === 0) ? String(Math.round(x)) : String(x); }
+function skillKinds(d) {
+  var kinds = [];
+  var isHeal = (d.healAura || 0) > 0 || (d.selfRegen || 0) > 0;
+  var isStrike = (d.atkPct || 0) > 0 || (d.rangeAdd || 0) > 0 || (d.counterPct || 0) > 0 || (d.killHealPct || 0) > 0 || (d.defPct || 0) > 0;
+  if (isHeal) kinds.push("アクティブ（回復）");
+  if (isStrike) kinds.push("アクティブ（攻撃）");
+  if (!isHeal && !isStrike && ((d.auraAtk || 0) !== 0 || (d.auraDef || 0) !== 0 || (d.auraSpd || 0) !== 0 || (d.spdPct || 0) !== 0 || (d.gaugeStart || 0) !== 0)) kinds.push("パッシブ（合戦）");
+  var dom = ["prodPct", "ricePct", "goldPct", "troopPct", "searchPct", "charityPct", "questXpPct", "clickPct"].some(function (k) { return (d[k] || 0) !== 0; });
+  if (dom) kinds.push("パッシブ（内政）");
+  return kinds;
+}
+/* 「現在の効果」：効果フィールドから機械的に生成する実数値の行（説明文と矛盾させない） */
+function skillEffectLines(d) {
+  var L = [];
+  function pct(k, label) { var v = d[k] || 0; if (v !== 0) L.push(label + " " + (v > 0 ? "+" : "−") + skillPctStr(Math.abs(v)) + "%"); }
+  pct("atkPct", "攻撃力");
+  pct("defPct", "防御力");
+  pct("spdPct", "俊敏");
+  if ((d.rangeAdd || 0) !== 0) L.push("スキル発動時の威力倍率 +" + (d.rangeAdd * 0.004).toFixed(2));
+  if ((d.healAura || 0) > 0) L.push("毎ラウンド 他の味方部隊を最大兵力の" + skillPctStr(d.healAura) + "%回復");
+  if ((d.selfRegen || 0) > 0) L.push("毎ラウンド 自部隊が最大兵力の" + skillPctStr(d.selfRegen) + "%回復");
+  if ((d.counterPct || 0) > 0) L.push("受けたダメージの" + skillPctStr(d.counterPct) + "%を反撃");
+  if ((d.killHealPct || 0) > 0) L.push("撃破時 自部隊が最大兵力の" + skillPctStr(d.killHealPct) + "%回復");
+  if ((d.gaugeStart || 0) !== 0) L.push("初回の発動短縮 +" + d.gaugeStart);
+  pct("auraAtk", "味方全体の攻撃力");
+  pct("auraDef", "味方全体の防御力");
+  pct("auraSpd", "味方全体の俊敏");
+  pct("prodPct", "全生産");
+  pct("ricePct", "米の生産");
+  pct("goldPct", "金の生産");
+  pct("troopPct", "兵の補充");
+  if ((d.searchPct || 0) !== 0) L.push("人材探索の期間 −" + skillPctStr(Math.abs(d.searchPct)) + "%");
+  pct("charityPct", "施しの名声");
+  if ((d.questXpPct || 0) !== 0) L.push("討伐クエストで、その大将が得る経験値 +" + skillPctStr(d.questXpPct) + "%");
+  pct("clickPct", "年貢・徴兵・商いのクリック効果");
+  return L;
+}
+/* スキル1件の構造化詳細（「現在の効果」と「強化・解放条件」は見出しを分けた別ブロック） */
+function skillDetailHTML(d) {
+  var kinds = skillKinds(d);
+  var hasActive = kinds.some(function (k) { return k.indexOf("アクティブ") === 0; });
+  var conds = [];
+  if (hasActive) conds.push("大将の時のみ、クールダウン明けに自動発動（回復系が優先して選ばれる）");
+  if (kinds.indexOf("パッシブ（合戦）") >= 0) conds.push("部隊にいる間つねに有効");
+  if (kinds.indexOf("パッシブ（内政）") >= 0) conds.push("領内にいる間つねに有効（領内全員の合計に上限あり：生産系+50%まで、探索短縮は40%まで。歴戦の書だけは大将自身にのみ効く）");
+  var lines = skillEffectLines(d);
+  return '<div class="skd-row"><span class="skd-lab">種別</span><span>' + esc(kinds.join("／")) + '</span></div>' +
+    '<div class="skd-row"><span class="skd-lab">説明</span><span>' + esc(d.desc) + '</span></div>' +
+    '<div class="skd-head">現在の効果</div>' +
+    '<ul class="skd-list">' + lines.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ul>' +
+    '<div class="skd-row"><span class="skd-lab">発動条件</span><span>' + conds.join("<br>") + '</span></div>' +
+    '<div class="skd-row"><span class="skd-lab">クールダウン</span><span>' + (hasActive ? "3ターン（発動後は3ターン経過で再発動。初回は通常、4回目の行動で発動し、先手の書・軍配の書で早まる）" : "なし（常時）") + '</span></div>' +
+    '<div class="skd-head">強化・解放条件</div>' +
+    '<div class="skd-row"><span class="skd-lab">強化</span><span>強化要素なし（巻物スキルにレベルはない）</span></div>' +
+    '<div class="skd-row"><span class="skd-lab">解放条件</span><span>巻物を入手して人材に覚えさせる（スキル枠は大将職2つ・その他1つ）</span></div>';
+}
+/* 行タップで直後の .sk-detail を開閉する（行内のボタン・セレクトは対象外） */
+function bindSkillToggles(root) {
+  if (!root) return;
+  var rows = root.querySelectorAll("[data-skt]");
+  for (var i = 0; i < rows.length; i++) {
+    rows[i].addEventListener("click", function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest("button, select, a, input")) return;
+      var det = this.nextElementSibling;
+      if (det && det.classList && det.classList.contains("sk-detail")) {
+        det.hidden = !det.hidden;
+        this.classList.toggle("open", !det.hidden);
+      }
+    });
+  }
 }
 
 /* ================= 状態 ================= */
@@ -2223,7 +2322,7 @@ function genEnemy(month, clv, capOverride) {
 }
 function defaultState() {
   var st = {
-    version: 33, icGuideSeen: false, howtoSeen: false,
+    version: 34, icGuideSeen: false, howtoSeen: false,
     weaponDex: {}, /* v2.4：武器図鑑の入手済みキー集合 {"名前|種別|等級": true} */
     settings: { muteAll: false, voice: true, bgm: true, se: true, devMode: false, viewMode: "auto", volMaster: 1, volBgm: 1, volVoice: 1, volSe: 1, peopleSort: "hire" }, /* v2.5：viewMode は auto/sp/pc。v3.7：vol* は個別音量（1＝従来どおり）、peopleSort は家臣団の並び替え */
     formation: defaultFormation(),
@@ -2353,6 +2452,7 @@ function migrate() {
   var wasV30 = (S.version || 30) < 31;
   var wasV31 = (S.version || 31) < 32;
   var wasV32 = (S.version || 32) < 33;
+  var wasV33 = (S.version || 33) < 34;
   /* v3.9：新フィールドの補完（練兵場レベル／タップカウンタ／商い強化） */
   if (typeof S.drillLv !== "number") S.drillLv = 0;
   if (typeof S.tapCount !== "number") S.tapCount = 0;
@@ -2439,7 +2539,8 @@ function migrate() {
     addLog("v3.9へ更新：生産強化の倍率を「1レベルごとに×1.8の乗算」から「1レベルごとに生産+0.2の加算」に変更した（強化レベルそのものはそのまま引き継ぎ）。" + (compRare > 0 ? "補償として、全施設の強化レベル合計×1個の希少物資を" + compRare + "個付与した。" : "") + "あわせて新施設「練兵場」、金タップボタン「商い」、40タップごとの小イベントを追加した。");
   }
   if (wasV32) addLog("v4.0へ更新：人材探索で、顔とは別に「全体絵」も登録できるようにした。全体絵を登録した者は合戦のスキルカットインで全体絵が表示され、人材カードからも見られる。画像は取り込み時に自動で縮小・圧縮される。");
-  S.version = 33;
+  if (wasV33) addLog("v4.1へ更新：スキルの可視化と監査による不整合の修正。(1) 人材カードと軍備タブの巻物一覧で、各スキルの種別・効果の実数値・発動条件・クールダウンを詳しく見られるようにした（大将時の発動スキルと倍率も表示）。(2) 監査で見つけた表示と実効の食い違いを修正：反撃の心得は説明どおり25%を返すようになり、鉄壁の書・不動の心・反撃の心得の数値が攻撃スキルの威力に上乗せされていた分は解消した。癒しの陣・慈雨の陣の回復率は表記どおりで変更なし。(3) 歴戦の書は『その大将が得る経験値+25%』、采配上手は商いのクリックにも効くことを説明に明記した。部隊・人材・武器・資源とセーブデータはそのまま引き継ぎ。");
+  S.version = 34;
  clampAlloc();
 }
 function addLog(msg) {
@@ -2712,6 +2813,17 @@ function assignOptions(currentPid) {
 }
 function renderFacilities() {
   var html = "";
+  /* v4.1：領内スキルの合計効果を施設リストの先頭に集約表示（0%の項目は出さず、全て0なら行自体を出さない） */
+  var ds = domainSkillSum();
+  var dparts = [];
+  if ((ds.prodPct || 0) > 0) dparts.push("全生産 +" + skillPctStr(ds.prodPct) + "%");
+  if ((ds.ricePct || 0) > 0) dparts.push("米 +" + skillPctStr(ds.ricePct) + "%");
+  if ((ds.goldPct || 0) > 0) dparts.push("金 +" + skillPctStr(ds.goldPct) + "%");
+  if ((ds.troopPct || 0) > 0) dparts.push("兵の補充 +" + skillPctStr(ds.troopPct) + "%");
+  if ((ds.searchPct || 0) > 0) dparts.push("探索期間 −" + skillPctStr(ds.searchPct) + "%");
+  if ((ds.charityPct || 0) > 0) dparts.push("施しの名声 +" + skillPctStr(ds.charityPct) + "%");
+  if ((ds.clickPct || 0) > 0) dparts.push("クリック効果 +" + skillPctStr(ds.clickPct) + "%");
+  if (dparts.length) html += '<div class="fac dom-skill-sum"><div class="f-main"><div class="f-name">領内スキルの合計効果</div><div class="f-desc">' + dparts.join("／") + '<br>領内全員の内政スキルの合計（生産系は+50%まで、探索短縮は40%までの上限あり）</div></div></div>';
   FACILITIES.forEach(function (f) {
     var own = S.facilities[f.id];
     var cost = facCost(f.id);
@@ -2792,9 +2904,19 @@ function personCard(p, isCand) {
     html += '<div class="p-meta" style="margin-top:6px;">スキル（枠 ' + skList.length + '／' + skillSlots(p) + (skillSlots(p) >= 2 ? '・大将職' : '') + '）：' +
       (skList.length ? skList.map(function (sid) { var d = skillDef(sid); return '<span class="skill-chip">' + esc(d ? d.name : sid) + '</span>'; }).join("") : 'なし') + '</div>';
     skList.forEach(function (sid) {
-      var d = skillDef(sid);
-      html += '<div class="p-meta">' + esc(d ? d.name : sid) + ' ― ' + esc(d ? d.desc : '') + ' <button class="btn btn-small" data-forget="' + p.id + ':' + sid + '">忘れる（巻物に戻る）</button></div>';
+      var d = skillDef(sid); if (!d) return;
+      html += '<div class="sk-line" data-skt="1"><span class="sk-ico">' + esc(d.name.charAt(0)) + '</span>' +
+        '<span class="sk-line-main"><span class="sk-line-name">' + esc(d.name) + '</span><span class="sk-line-sum">' + esc(skillEffectLines(d).join("／")) + '</span></span>' +
+        '<button class="btn btn-small" data-forget="' + p.id + ':' + sid + '">忘れる（巻物に戻る）</button><span class="sk-caret">▾</span></div>' +
+        '<div class="sk-detail" hidden>' + skillDetailHTML(d) + '</div>';
     });
+    /* v4.1：大将時の発動スキル（abPickSkill の実結果。合戦巻物が無ければ性格戦法） */
+    var capSk = abPickSkill(p);
+    var capTxt = capSk.kind === "heal"
+      ? esc(capSk.name) + '（アクティブ（回復）／回復量＝対象の最大兵力の約' + skillPctStr(capSk.power) + '%／クールダウン' + capSk.cdMax + 'ターン／初回は' + (capSk.cd + 1) + '回目の行動で発動）'
+      : esc(capSk.name) + '（アクティブ（攻撃）／威力倍率 ×' + capSk.mult.toFixed(2) + '／クールダウン' + capSk.cdMax + 'ターン／初回は' + (capSk.cd + 1) + '回目の行動で発動）' + (capSk.tactic ? ' ※性格戦法' : '');
+    html += '<div class="p-meta" style="margin-top:4px;">大将時の発動スキル：' + capTxt + '</div>';
+    html += '<div class="p-meta">※副将のときはアクティブは発動せず、パッシブ効果が×0.4で部隊に加わる（先手・軍配の初回短縮は副将分も効く）。</div>';
     var learnable = SKILLS.filter(function (d) { return scrollCount(d.id) > 0 && skList.indexOf(d.id) < 0; });
     if (learnable.length && skList.length < skillSlots(p)) {
       html += '<div class="p-foot"><span>巻物で覚える：</span><select data-scroll-sel="' + p.id + '">' +
@@ -2863,6 +2985,7 @@ function renderPeople() {
   var html = "";
   sortedPersonnel().forEach(function (p) { html += personCard(p, false); });
   $("#peopleList").innerHTML = html || '<p class="empty-note">家臣がいない。</p>';
+  bindSkillToggles($("#peopleList"));
   var es = document.querySelectorAll("[data-equip]");
   for (var j = 0; j < es.length; j++) es[j].addEventListener("change", function () { equipWeapon(this.getAttribute("data-equip"), this.value); });
   var ub = document.querySelectorAll("[data-unequip]");
@@ -2914,12 +3037,19 @@ function renderScrolls() {
   var tc = $("#itemScrollTotal"); if (tc) tc.textContent = "×" + scrollTotal();
   var sl = $("#scrollList"); if (!sl) return;
   var owned = SKILLS.filter(function (d) { return scrollCount(d.id) > 0; });
-  sl.innerHTML = owned.length ? owned.map(function (d) { return '<div class="skill-row"><span class="sk-name">' + esc(d.name) + '</span><span class="sk-own">巻物 ×' + scrollCount(d.id) + '</span><span class="sk-desc">' + esc(d.desc) + '（人材カードから覚えさせられる）</span></div>'; }).join("") : '<p class="empty-note">巻物はまだない。討伐クエスト・襲撃の撃退・武器ガチャのおまけで手に入る。</p>';
+  sl.innerHTML = owned.length ? owned.map(function (d) { return '<div class="skill-row sk-tog" data-skt="1"><span class="sk-ico">' + esc(d.name.charAt(0)) + '</span><span class="sk-name">' + esc(d.name) + '</span><span class="sk-own">巻物 ×' + scrollCount(d.id) + '</span><span class="sk-desc">' + esc(d.desc) + '（人材カードから覚えさせられる）</span><span class="sk-caret">▾</span></div><div class="sk-detail" hidden>' + skillDetailHTML(d) + '</div>'; }).join("") : '<p class="empty-note">巻物はまだない。討伐クエスト・襲撃の撃退・武器ガチャのおまけで手に入る。</p>';
+  bindSkillToggles(sl);
   var cat = $("#skillCatalog"); if (!cat) return;
-  cat.innerHTML = SKILLS.map(function (d) {
+  function catRow(d) {
     var learners = S.personnel.filter(function (pp) { return Array.isArray(pp.skills) && pp.skills.indexOf(d.id) >= 0; }).map(function (pp) { return pp.name; });
-    return '<div class="skill-row"><span class="sk-name">' + esc(d.name) + '</span><span class="sk-desc">' + esc(d.desc) + (learners.length ? '／修得：' + esc(learners.join("、")) : '') + '</span></div>';
-  }).join("");
+    return '<div class="skill-row sk-tog" data-skt="1"><span class="sk-ico">' + esc(d.name.charAt(0)) + '</span><span class="sk-name">' + esc(d.name) + '</span><span class="sk-desc">' + esc(d.desc) + (learners.length ? '／修得：' + esc(learners.join("、")) : '') + '</span><span class="sk-caret">▾</span></div><div class="sk-detail" hidden>' + skillDetailHTML(d) + '</div>';
+  }
+  /* SKILLS の並び順どおり、前半20種が合戦の巻物・後半10種が内政の巻物（文武両道は複合だが内政側に数える） */
+  var battleSkills = SKILLS.filter(function (d, i) { return i < 20; });
+  var domSkills = SKILLS.filter(function (d, i) { return i >= 20; });
+  cat.innerHTML = '<h3 class="sk-cat-head">合戦の巻物（' + battleSkills.length + '種）</h3>' + battleSkills.map(catRow).join("") +
+    '<h3 class="sk-cat-head">内政の巻物（' + domSkills.length + '種）</h3>' + domSkills.map(catRow).join("");
+  bindSkillToggles(cat);
 }
 /* ================= バナー広告枠（表示のみ） =================
    バナー枠の差し込み口はここ1か所に集約する。枠ごとに BANNER_AD_TAGS の対応する
@@ -4380,8 +4510,8 @@ function abPickSkill(cap) {
     if ((d.gaugeStart || 0) > gauge) gauge = d.gaugeStart;
   });
   var initCd = Math.max(1, 3 - Math.floor(gauge / 12)); /* 先手の書・軍配の書：初回の発動が早まる */
-  if (heal) return { name: heal.name, kind: "heal", power: 0.14 + (heal.healAura || 0) * 8 + (heal.selfRegen || 0) * 8, cdMax: 3, cd: initCd };
-  if (strike) return { name: strike.name, kind: "strike", mult: 1.7 + (strike.atkPct || 0) * 4 + (strike.defPct || 0) * 1.5 + (strike.rangeAdd || 0) * 0.004 + (strike.counterPct || 0) * 1.2, cdMax: 3, cd: initCd };
+  if (heal) return { name: heal.name, kind: "heal", power: 0.14 + (heal.healAura || 0) * 4 + (heal.selfRegen || 0) * 8, cdMax: 3, cd: initCd };
+  if (strike) return { name: strike.name, kind: "strike", mult: 1.7 + (strike.atkPct || 0) * 4 + (strike.rangeAdd || 0) * 0.004, cdMax: 3, cd: initCd };
   var tname = (cap && AB_TACTICS[cap.personality]) || "疾風怒濤";
   return { name: tname, kind: "strike", mult: 1.6, cdMax: 4, cd: 3, tactic: true };
 }
@@ -4654,7 +4784,7 @@ function abBeginRound() {
     if (!u.alive || u.side !== "ally") return;
     var auraHeal = 0;
     AB.units.forEach(function (o) { if (o !== u && o.alive && o.side === "ally") auraHeal += o.healAura || 0; });
-    var rate = (u.selfRegen || 0) + auraHeal * 2;
+    var rate = (u.selfRegen || 0) + auraHeal;
     if (rate > 0) {
       var amt = Math.min(u.max - u.troops, Math.round(u.max * rate));
       if (amt > 0) { u.troops += amt; if (!AB.silent) abFloat(u, "+" + fmt(amt), true); }
@@ -4786,7 +4916,7 @@ function abDealDamage(att, def, dmg) {
   if (def.troops <= 0) { abKill(def, att); return; }
   /* 反撃スキル：受けたダメージの一部を返す */
   if ((def.counterPct || 0) > 0 && att.alive) {
-    var ref = Math.max(1, Math.round(dmg * def.counterPct * 0.5));
+    var ref = Math.max(1, Math.round(dmg * def.counterPct));
     att.troops -= ref;
     abFloat(att, "−" + fmt(ref), false);
     if (att.troops <= 0) abKill(att, def);
@@ -4872,7 +5002,7 @@ function abBeginRoundSilent() {
     if (!u.alive || u.side !== "ally") return;
     var auraHeal = 0;
     AB.units.forEach(function (o) { if (o !== u && o.alive && o.side === "ally") auraHeal += o.healAura || 0; });
-    var rate = (u.selfRegen || 0) + auraHeal * 2;
+    var rate = (u.selfRegen || 0) + auraHeal;
     if (rate > 0) u.troops = Math.min(u.max, u.troops + Math.round(u.max * rate));
   });
   AB.order = AB.units.filter(function (u) { return u.alive; }).sort(function (a, b) { return b.agi - a.agi; });
