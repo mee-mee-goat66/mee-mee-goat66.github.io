@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>領国経営クリッカー v3.9</title>
+    <title>領国経営クリッカー v4.0</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -451,6 +451,7 @@
       }
       @keyframes abCutinIn { from { transform: translateX(-26px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
       #abCutin .ab-cutin-face { width: 84px; height: 84px; flex: none; border-radius: 8px; overflow: hidden; border: 2px solid #ffd94d; }
+      #abCutin .ab-cutin-face.has-body { width: 150px; height: 106px; max-width: 38vw; }
       #abCutin .ab-cutin-face svg, #abCutin .ab-cutin-face img { width: 100%; height: 100%; display: block; object-fit: cover; }
       .ab-cutin-name { font-size: 14px; opacity: .9; }
       .ab-cutin-skill { font-family: "Shippori Mincho B1", serif; font-weight: 800; font-size: 29px; letter-spacing: .06em; line-height: 1.15; }
@@ -640,7 +641,7 @@
     <div class="resbar">
       <div class="resbar-inner">
         <div class="masthead">
-          <span><span class="game-name">領国経営クリッカー</span> <span class="ver">v3.9</span></span>
+          <span><span class="game-name">領国経営クリッカー</span> <span class="ver">v4.0</span></span>
           <span class="month" id="raidClock">次の襲撃まで ―</span>
         </div>
         <div class="res-grid">
@@ -670,6 +671,7 @@
           <li>セーブはこのアドレス（ドメイン）のブラウザ内に保存されるため、公開アドレスが変わると自動では引き継がれない。画面最下部の「セーブの引き継ぎ」で引き継ぎコードを書き出しておき、移行先で読み込めば続きから遊べる（機種変更の際も同じ手順）。</li>
           <li>各部隊には、兵力を除いた強さ「戦力」がある。戦力＝武勇＋知略×0.5＋統率×0.5＋武器の攻撃力で、副将の分は4割を加算する。編成タブで部隊ごとの戦力を、軍議では自軍と敵の総戦力を見比べられる。</li>
           <li>討伐クエストは Tier1 初級から Tier5 裏討伐までの5段階。推奨戦力と自軍総戦力の比較が目安になる。Tier3以上は勝利で名声が入り、Tier4以上は追加の戦利品がある。</li>
+          <li>人材探索では、顔とは別に「全体絵」も指定できる（全体絵だけの指定も可）。全体絵を登録した者は、合戦のスキル発動カットインで全体絵が表示され、人材カードからも全体絵を見られる。画像は取り込み時に自動で縮小・圧縮される。</li>
         </ol>
         <div class="howto-sub">合戦（オートバトル）の見方</div>
         <ol>
@@ -1018,6 +1020,15 @@
         <div class="m-body" id="tapEvBody"></div>
         <button class="btn btn-gold btn-block" id="tapEvBtn0" style="margin-top:10px;"></button>
         <button class="btn btn-block" id="tapEvBtn1" style="margin-top:8px;"></button>
+      </div>
+    </div>
+
+    <!-- v4.0：全体絵ビューア -->
+    <div class="modal-back" id="bodyBack" hidden>
+      <div class="modal">
+        <h2 id="bodyTitle"></h2>
+        <div class="m-body" style="text-align:center;"><img id="bodyImgView" alt="全体絵" style="max-width:100%;max-height:70vh;object-fit:contain;" /></div>
+        <button class="btn btn-block" id="btnBodyClose" style="margin-top:10px;">閉じる</button>
       </div>
     </div>
 
@@ -2159,6 +2170,7 @@ function genPerson(isStarter) {
     weaponId: null,
     injuredUntil: 0,
     faceImg: null,
+    bodyImg: null,
     voice: null,
     skills: [],
     origin: pick(ORIGINS),
@@ -2170,7 +2182,7 @@ function genCandidate() {
   if (Math.random() < 0.08) {
     var sp = pick(SPECIAL_SWORDSMEN);
     var owned = S.personnel.some(function (x) { return x.name === sp.name; });
-    if (!owned) return { id: uid(), name: sp.name, seed: irand(1000, 99999999), stats: { bu: sp.stats.bu, tou: sp.stats.tou, chi: sp.stats.chi, nai: sp.stats.nai }, personality: "剣豪", lv: sp.lv, xp: 0, weaponId: null, injuredUntil: 0, faceImg: null, skills: [], voice: SWORDSMAN_VOICE[sp.name] || null, origin: sp.origin, special: true, quote: sp.quote };
+    if (!owned) return { id: uid(), name: sp.name, seed: irand(1000, 99999999), stats: { bu: sp.stats.bu, tou: sp.stats.tou, chi: sp.stats.chi, nai: sp.stats.nai }, personality: "剣豪", lv: sp.lv, xp: 0, weaponId: null, injuredUntil: 0, faceImg: null, bodyImg: null, skills: [], voice: SWORDSMAN_VOICE[sp.name] || null, origin: sp.origin, special: true, quote: sp.quote };
   }
   return genPerson(false);
 }
@@ -2192,6 +2204,7 @@ function genPersonFromFace(hash, faceImg, voice, baseLv) {
     weaponId: null,
     injuredUntil: 0,
     faceImg: faceImg,
+    bodyImg: null,
     voice: voice || null,
     skills: [],
     origin: ORIGINS[Math.floor(rng() * ORIGINS.length)],
@@ -2210,7 +2223,7 @@ function genEnemy(month, clv, capOverride) {
 }
 function defaultState() {
   var st = {
-    version: 32, icGuideSeen: false, howtoSeen: false,
+    version: 33, icGuideSeen: false, howtoSeen: false,
     weaponDex: {}, /* v2.4：武器図鑑の入手済みキー集合 {"名前|種別|等級": true} */
     settings: { muteAll: false, voice: true, bgm: true, se: true, devMode: false, viewMode: "auto", volMaster: 1, volBgm: 1, volVoice: 1, volSe: 1, peopleSort: "hire" }, /* v2.5：viewMode は auto/sp/pc。v3.7：vol* は個別音量（1＝従来どおり）、peopleSort は家臣団の並び替え */
     formation: defaultFormation(),
@@ -2291,10 +2304,11 @@ function migrate() {
   if (!S.daily || typeof S.daily.gacha !== "number") S.daily = freshDaily();
   S.personnel.forEach(function (p) {
     if (p.faceImg === undefined) p.faceImg = null;
+    if (p.bodyImg === undefined) p.bodyImg = null;
     p.voice = normVoice(p.voice);
     delete p.role; /* v0.1の単一ポスト役職は廃止 */
   });
-  if (S.candidate) { if (S.candidate.faceImg === undefined) S.candidate.faceImg = null; S.candidate.voice = normVoice(S.candidate.voice); }
+  if (S.candidate) { if (S.candidate.faceImg === undefined) S.candidate.faceImg = null; if (S.candidate.bodyImg === undefined) S.candidate.bodyImg = null; S.candidate.voice = normVoice(S.candidate.voice); }
   if (!Array.isArray(S.units) || !S.units.length) {
     /* 配置が一切ない場合のみ作り直す。この場合も大将へは自動任命しない（既存の配置は変更しない） */
     S.units = [{ id: uid(), captainId: null, viceIds: [null, null], troops: 0 },
@@ -2338,6 +2352,7 @@ function migrate() {
   var wasV29 = (S.version || 29) < 30;
   var wasV30 = (S.version || 30) < 31;
   var wasV31 = (S.version || 31) < 32;
+  var wasV32 = (S.version || 32) < 33;
   /* v3.9：新フィールドの補完（練兵場レベル／タップカウンタ／商い強化） */
   if (typeof S.drillLv !== "number") S.drillLv = 0;
   if (typeof S.tapCount !== "number") S.tapCount = 0;
@@ -2423,7 +2438,8 @@ function migrate() {
     if (compRare > 0) { if (!S.items) S.items = { medicine: 0, rare: 0, xpS: 0, xpM: 0, xpL: 0 }; S.items.rare = (S.items.rare || 0) + compRare; }
     addLog("v3.9へ更新：生産強化の倍率を「1レベルごとに×1.8の乗算」から「1レベルごとに生産+0.2の加算」に変更した（強化レベルそのものはそのまま引き継ぎ）。" + (compRare > 0 ? "補償として、全施設の強化レベル合計×1個の希少物資を" + compRare + "個付与した。" : "") + "あわせて新施設「練兵場」、金タップボタン「商い」、40タップごとの小イベントを追加した。");
   }
-  S.version = 32;
+  if (wasV32) addLog("v4.0へ更新：人材探索で、顔とは別に「全体絵」も登録できるようにした。全体絵を登録した者は合戦のスキルカットインで全体絵が表示され、人材カードからも見られる。画像は取り込み時に自動で縮小・圧縮される。");
+  S.version = 33;
  clampAlloc();
 }
 function addLog(msg) {
@@ -2761,7 +2777,11 @@ function personCard(p, isCand) {
     (injured ? ' <span class="badge-injured">温泉宿で療養中（残り' + fmtDur((p.injuredUntil - Date.now()) / 1000) + '）</span>' : '') +
     (!isCand && !injured ? ' <span class="badge-role">' + post + '</span>' : '') +
     (p.voice ? '<br />声：' + esc(voiceLabel(p.voice)) : '') +
-    '</div></div></div>' +
+    '</div></div></div>';
+  if (p.bodyImg) {
+    html += '<div style="margin:6px 0 2px;display:flex;align-items:center;gap:8px;"><img src="' + p.bodyImg + '" alt="全体絵" style="height:56px;border-radius:6px;border:1px solid var(--line);" /><button class="btn btn-small" data-body="' + p.id + '">全体絵を見る</button></div>';
+  }
+  html +=
     '<div class="stat-grid">' +
     '<div class="stat"><div class="s-lab">武勇</div><div class="s-val">' + p.stats.bu + '</div></div>' +
     '<div class="stat"><div class="s-lab">統率</div><div class="s-val">' + p.stats.tou + '</div></div>' +
@@ -2850,6 +2870,7 @@ function renderPeople() {
   var hb = document.querySelectorAll("[data-heal]");
   for (var m = 0; m < hb.length; m++) hb[m].addEventListener("click", function () { healPerson(this.getAttribute("data-heal")); });
   var gb = document.querySelectorAll("[data-gift]"); for(var gi=0; gi<gb.length; gi++) gb[gi].addEventListener("click", function(){ giftRice(this.getAttribute("data-gift"));});
+  var bb = document.querySelectorAll("[data-body]"); for(var bi=0; bi<bb.length; bi++) bb[bi].addEventListener("click", function(){ openBodyViewer(this.getAttribute("data-body")); });
   var ob = document.querySelectorAll("[data-orb]"); for(var oi=0; oi<ob.length; oi++) ob[oi].addEventListener("click", function(){ var pr=this.getAttribute("data-orb").split(":"); useOrb(pr[1], pr[0]);});
 var lb = document.querySelectorAll("[data-learn]"); for(var li2=0; li2<lb.length; li2++) lb[li2].addEventListener("click", function(){ var pid=this.getAttribute("data-learn"); var sel=document.querySelector('[data-scroll-sel="' + pid + '"]'); if(sel) learnSkill(pid, sel.value); });
   var fg = document.querySelectorAll("[data-forget]"); for(var fi2=0; fi2<fg.length; fi2++) fg[fi2].addEventListener("click", function(){ var pr=this.getAttribute("data-forget").split(":"); forgetSkill(pr[0], pr[1]); });
@@ -2874,6 +2895,16 @@ var vb = document.querySelectorAll("[data-voice]");
       playVoice(p, 1);
     }
   });
+}
+
+/* v4.0：全体絵ビューアを開く */
+function openBodyViewer(pid) {
+  var p = personById(pid);
+  if (!p && S.candidate && S.candidate.id === pid) p = S.candidate;
+  if (!p || !p.bodyImg) return;
+  $("#bodyTitle").textContent = displayName(p) + "の全体絵";
+  $("#bodyImgView").src = p.bodyImg;
+  $("#bodyBack").hidden = false;
 }
 
 /* ================= 描画：武器 ================= */
@@ -3282,6 +3313,7 @@ function stepUnitTroops(idx, d) {
 
 /* ---- 人材探索フォームの作業状態（保存しない） ---- */
 var pendingFace = null; /* { img: dataURL, hash: number } */
+var pendingBody = null; /* { img: dataURL } */
 var cropImg = null, cropRect = { x: 30, y: 20, size: 90 };
 function policySummaryText() {
   var free = policySlots() - S.policies.length;
@@ -3305,7 +3337,7 @@ function renderPolicies() {
     html += '<div class="pol-card"><div class="pol-head"><span>人材探索</span><span>残り ' + fmtDur(pol.remain) + '</span></div>' +
       '<div class="pol-bar"><div style="width:' + pct + '%"></div></div>' +
       '<div class="pol-sub">担当：' + (a ? esc(a.name) : "（不明）") + '（内政・知略で期間短縮）' +
-      (pol.face ? '／似顔絵の指定あり' : '／顔の指定なし') + '／声：' + esc(voiceLabel(pol.voice)) + '</div></div>';
+      (pol.face ? '／似顔絵の指定あり' : '／顔の指定なし') + (pol.body ? '／全体絵の指定あり' : '') + '／声：' + esc(voiceLabel(pol.voice)) + '</div></div>';
   });
   $("#policyList").innerHTML = html;
 }
@@ -3334,6 +3366,10 @@ function renderSearchForm() {
     '<div id="cropCtl" hidden><span class="sf-note">枠の大きさ</span> <input type="range" id="cropSize" min="40" max="180" value="90" /> ' +
     '<button class="btn btn-small btn-gold" id="btnCropOk">この顔で確定</button></div>' +
     '<div class="crop-done" id="cropDone" hidden><div class="face"><img id="cropDoneImg" alt="切り取った顔" /></div><span class="sf-note">この顔で探す（能力・性格はピクセルから決定）</span> <button class="btn btn-small" id="btnCropClear">顔指定をやめる</button></div></div>' +
+    '<div class="sf-row"><span class="sf-lab">探す人の全体絵（任意）</span>' +
+    '<span class="sf-note">全体絵は合戦のスキル発動カットインと人材カードで使われる。顔とは別々に指定でき、全体絵だけの指定もできる。画像は自動で縮小・圧縮される（長辺512px・JPEG・約100KB以下）。</span><br />' +
+    '<input type="file" id="sfBodyFile" accept="image/*" />' +
+    '<div class="crop-done" id="bodyDone" hidden><img id="bodyDoneImg" alt="登録する全体絵" style="height:72px;border-radius:6px;" /><span class="sf-note">この全体絵で探す</span> <button class="btn btn-small" id="btnBodyClear">全体絵の指定をやめる</button></div></div>' +
     '<div class="sf-row"><span class="sf-lab">探す人の声</span>' +
     '<span class="sf-note">' + (pendingFace ? '顔を指定しているため、全ての声から選べる。' : '顔の指定がない探索では、見つかるのは男性の浪人のみ（声も男性の声から選ぶ）。女性の声で探したい場合は顔を指定すること。') + '</span><br />' +
     '<select class="sel" id="sfVoice">' + vopts + '</select></div>' +
@@ -3341,15 +3377,63 @@ function renderSearchForm() {
     (!slotsFree ? '<p class="empty-note">諸策の枠が埋まっている。城レベルを上げると枠が増える。</p>' : '') +
     (slotsFree && !freePeople.length ? '<p class="empty-note">空いている担当者がいない。ポストを外すか、人材を増やそう。</p>' : '');
   $("#sfFile").addEventListener("change", onFaceFile);
+  $("#sfBodyFile").addEventListener("change", onBodyFile);
   $("#cropSize").addEventListener("input", function () { cropRect.size = Number(this.value); layoutCropFrame(); });
   $("#btnCropOk").addEventListener("click", confirmCrop);
   $("#btnCropClear").addEventListener("click", function () { pendingFace = null; toast("顔の指定を取り消した"); renderSearchForm(); });
+  $("#btnBodyClear").addEventListener("click", function () { pendingBody = null; toast("全体絵の指定を取り消した"); renderSearchForm(); });
   $("#btnStartSearch").addEventListener("click", startSearch);
   initCropDrag();
   if (pendingFace) { $("#cropDone").hidden = false; $("#cropDoneImg").src = pendingFace.img; }
+  if (pendingBody) { $("#bodyDone").hidden = false; $("#bodyDoneImg").src = pendingBody.img; }
 }
 function renderForm() { renderUnits(); }
 function renderPolicyTab() { renderPolicies(); renderSearchForm(); }
+
+/* ---- v4.0：全体絵の取り込み（自動で縮小・JPEG圧縮して data URL 化） ---- */
+function onBodyFile(ev) {
+  var file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      var scale = Math.min(1, 512 / Math.max(img.width, img.height));
+      var cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round(img.width * scale));
+      cv.height = Math.max(1, Math.round(img.height * scale));
+      var ctx = cv.getContext("2d");
+      function encode() {
+        /* 透過部分が黒つぶれしないよう、濃色で塗りつぶしてから描く */
+        ctx.fillStyle = "#241c0e";
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.drawImage(img, 0, 0, cv.width, cv.height);
+        var q = 0.85;
+        var url = cv.toDataURL("image/jpeg", q);
+        while (url.length > 140000 && q > 0.5) {
+          q = Math.max(0.5, q - 0.1);
+          url = cv.toDataURL("image/jpeg", q);
+        }
+        return url;
+      }
+      var url = encode();
+      var shrinks = 0;
+      while (url.length > 140000 && shrinks < 3) {
+        cv.width = Math.max(1, Math.round(cv.width * 0.75));
+        cv.height = Math.max(1, Math.round(cv.height * 0.75));
+        url = encode();
+        shrinks++;
+      }
+      pendingBody = { img: url };
+      toast("全体絵を読み込んだ（約" + Math.max(1, Math.round(url.length * 3 / 4 / 1024)) + " KB）");
+      renderSearchForm();
+    };
+    img.onerror = function () { toast("画像として読み込めなかった"); };
+    img.src = reader.result;
+  };
+  reader.onerror = function () { toast("ファイルを読み込めなかった"); };
+  reader.readAsDataURL(file);
+}
 
 /* ---- 顔クロップ ---- */
 function onFaceFile(ev) {
@@ -3453,12 +3537,14 @@ function startSearch() {
     id: uid(), type: "search", assigneeId: a.id,
     total: dur, remain: dur,
     face: pendingFace ? { img: pendingFace.img, hash: pendingFace.hash } : null,
+    body: pendingBody ? pendingBody.img : null,
     voice: (function () { var v = vSel ? vSel.value : VOICES[0].id; if (!pendingFace && !isMaleVoice(v)) v = MALE_VOICES[Math.floor(Math.random() * MALE_VOICES.length)]; return v; })(),
     baseLv: searchBaseLv()
   });
   addLog(a.name + "が人材探索に出た（期間 " + fmtDur(dur) + "／費用 金" + fmt(cost) + "）。");
   toast(a.name + "が人材探索を開始した");
   pendingFace = null;
+  pendingBody = null;
   renderAll(); save();
 }
 function completePolicy(pol) {
@@ -3466,6 +3552,7 @@ function completePolicy(pol) {
   var np;
   if (pol.face) np = genPersonFromFace(pol.face.hash, pol.face.img, pol.voice, pol.baseLv);
   else { np = genPerson(false); np.lv = Math.max(np.lv, pol.baseLv); np.voice = pol.voice; }
+  np.bodyImg = pol.body || null;
   S.personnel.push(np);
   addLog("人材探索が完了！" + (a ? a.name : "担当者") + "が " + np.name + "（Lv." + np.lv + "／" + np.personality + "）を見つけてきた。");
   toast(np.name + "が家臣に加わった！");
@@ -3977,6 +4064,8 @@ $("#btnAdHire").addEventListener("click", useHireBonus);
 $("#btnSortie").addEventListener("click", function () { if (!AB) abStartRaid(); });
 $("#btnResultClose").addEventListener("click", function () { $("#resultBack").hidden = true; });
 $("#btnInfoClose").addEventListener("click", function () { $("#infoBack").hidden = true; });
+$("#btnBodyClose").addEventListener("click", function () { $("#bodyBack").hidden = true; });
+$("#bodyBack").addEventListener("click", function (ev) { if (ev.target === this) this.hidden = true; });
 $("#btnAwayClose").addEventListener("click", function () { $("#awayBack").hidden = true; });
 var resetArmed = false;
 $("#btnReset").addEventListener("click", function () {
@@ -4664,7 +4753,14 @@ function abHitAnim(u) {
 }
 function abCutin(u, skillName) {
   if (AB.silent) return;
-  $("#abCutinFace").innerHTML = abFaceHTML(u);
+  var faceEl = $("#abCutinFace");
+  if (u.person && u.person.bodyImg) {
+    faceEl.innerHTML = '<img src="' + u.person.bodyImg + '" alt="" />';
+    faceEl.classList.add("has-body");
+  } else {
+    faceEl.innerHTML = abFaceHTML(u);
+    faceEl.classList.remove("has-body");
+  }
   $("#abCutinName").textContent = u.name;
   $("#abCutinSkill").textContent = skillName;
   var c = $("#abCutin");
