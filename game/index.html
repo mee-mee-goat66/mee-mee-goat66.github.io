@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>領国経営クリッカー v4.5</title>
+    <title>領国経営クリッカー v4.8</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -533,6 +533,10 @@
       .empty-note { color: var(--ink-dim); font-size: 13px; padding: 8px 2px; }
       .event-box { background: #fff3c4; border: 2px solid #c07f13; border-radius: 8px; padding: 11px; margin-top: 10px; box-shadow: var(--shadow); }
       .badge-special { background: #b3371f; color: #fff; border-radius: 4px; padding: 1px 7px; font-size: 11.5px; font-weight: 700; }
+      .uq-lv { background: #7a5b12; color: #ffe9a8; border-radius: 4px; padding: 1px 6px; font-size: 11px; font-weight: 700; }
+      .uq-lock { background: #4a4a4a; color: #ddd; border-radius: 4px; padding: 1px 6px; font-size: 11px; font-weight: 700; }
+      .ab-status-chip { display: inline-block; background: #5b2333; color: #ffd7de; border-radius: 4px; padding: 0 5px; margin-left: 4px; font-size: 11px; font-weight: 700; }
+      .ab-status-chip.buff { background: #1f4d2e; color: #c9f2d4; }
       .upgrade-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; align-items: center; }
       .rice-actions { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px; margin-bottom: 10px; }
 
@@ -706,7 +710,7 @@
     <div class="resbar">
       <div class="resbar-inner">
         <div class="masthead">
-          <span><span class="game-name">領国経営クリッカー</span> <span class="ver">v4.5</span></span>
+          <span><span class="game-name">領国経営クリッカー</span> <span class="ver">v4.8</span></span>
           <span class="month" id="raidClock">次の襲撃まで ―</span>
         </div>
         <div class="res-grid">
@@ -714,6 +718,7 @@
           <div class="res gold"><div class="lab"><span class="kanji">金</span>金</div><div class="val" id="resGold">0</div><div class="rate" id="rateGold">+0/秒</div></div>
           <div class="res"><div class="lab"><span class="kanji">兵</span>兵力</div><div class="val" id="resTroops">0</div><div class="rate" id="rateTroops">+0/秒</div></div>
           <div class="res fame"><div class="lab"><span class="kanji">名</span>名声</div><div class="val" id="resFame">0</div><div class="rate" id="rateFame">生産 +0%</div></div>
+          <div class="res stam"><div class="lab"><span class="kanji">力</span>スタミナ</div><div class="val" id="resStamina">100</div><div class="rate" id="rateStamina">上限100</div></div>
         </div>
         <!-- v2.6：主バナー枠は資源バーの内側に置き、資源バーと一体で sticky 固定する（スクロールしても画面上部に残る／表示のみ・細身・全幅）。中身は mountBannerAds が差し込む -->
         <div class="top-banner-wrap"><div class="banner-slot top has-ad" data-banner="top"><script src="https://adm.shinobi.jp/s/0a4b1aea0da775666d0b71bfcd4f1d8e"></script></div></div>
@@ -734,8 +739,9 @@
           <li>不要な武器は武器庫で「溶かす」と、確率で強化素材の希少物資が戻ってくる（等級が高いほど高確率で、限定・高品質はさらに上乗せ。装備中の武器は溶かせない）。等級を指定して未装備をまとめて溶かすこともできる。溶かしても図鑑の入手記録は残る。</li>
           <li>表示は画面幅で自動的に切り替わる。画面最下部の設定「表示：自動／スマホ／PC」で手動で固定もできる。</li>
           <li>セーブはこのアドレス（ドメイン）のブラウザ内に保存されるため、公開アドレスが変わると自動では引き継がれない。画面最下部の「セーブの引き継ぎ」で引き継ぎコードを書き出しておき、移行先で読み込めば続きから遊べる（機種変更の際も同じ手順）。</li>
-          <li>各部隊には、兵力を除いた強さ「戦力」がある。戦力＝武勇＋知略×0.5＋統率×0.5＋武器の攻撃力で、副将の分は4割を加算する。編成タブで部隊ごとの戦力を、軍議では自軍と敵の総戦力を見比べられる。</li>
-          <li>討伐クエストは Tier1 初級（敵Lv1〜15）から Tier5 裏討伐（敵Lv85〜140）までの5段階で、ティアごとに敵のレベル帯が分かれている。城レベルが上がると上位ティアが解放される（中級＝城レベル2／上級＝城レベル3／特級＝城レベル5／裏討伐＝城レベル7）。推奨戦力は各レベル帯の中央レベルを基準に算出され、自軍総戦力との比較が目安になる。Tier3以上は勝利で名声が入り、Tier4以上は追加の戦利品がある。</li>
+          <li>各部隊には、兵力込みの実戦力「戦力」がある。戦力＝兵力×（1＋武勇×0.01＋統率×0.004）＋武器の攻撃力で、副将の能力は4割を加算する。クエスト・軍議・偵察の総戦力と勝算は全てこの同じ物差しで出る。個人の能力値だけの強さは、武将詳細の「個人戦力」（武勇＋知略×0.5＋統率×0.5＋武器攻撃力）で見られる。兵力（＝合戦でのHP）は城レベルで大きく伸びていく。</li>
+          <li>クエストは4系統×8ティア。討伐（主報酬：経験値）／遠征（主報酬：名声）／魔物・人員（主報酬：限界突破素材）／魔物・武器（主報酬：武器限界突破素材）で、ティアごとに敵のレベル帯が分かれ、城レベルが上がると上位ティアが解放される（Tier2＝城2／Tier3＝城3／Tier4＝城5／Tier5＝城7／Tier6＝城9／Tier7＝城11／Tier8＝城13）。出撃にはスタミナ（上限100・1分に1回復・オフラインでも回復／消費はティアごとに10〜24）と米を消費する。推奨戦力は敵総戦力の9割で、勝算は自軍総戦力と敵総戦力の比から判定される。限界突破素材は固有スキルの強化に使う。</li>
+          <li>家臣はそれぞれ4つの「固有スキル」を持つ（剣豪6人は専用セット、他は決まったパターンから抽選され、生成時に固定される）。人物レベル（Lv1／20／50／100）で順に解放され、限界突破素材でLv4まで強化できる。武将詳細のスキルタブで、現在の効果・次のレベルの効果・解放と強化の条件が全部見られる。合戦では攻撃低下・防御低下・火傷・毒といった状態異常が付くことがあり、部隊の横にアイコンと残りターンで表示される。</li>
           <li>人材探索では、顔とは別に「全体絵」も指定できる（全体絵だけの指定も可）。全体絵を登録した者は、合戦のスキル発動カットインで全体絵が表示され、人材カードからも全体絵を見られる。画像は取り込み時に自動で縮小・圧縮される。</li>
           <li>人材には性別があり、顔・全体絵・名前・声は性別で一貫する。女性の家臣には女武者／内政の女性の肖像と全体絵が付き、声も女性の声だけになる。人材探索では「探す人の性別」を選べ、声の選択肢もその性別に合うものだけが並ぶ。家臣の顔をタップすると武将詳細が開き、全体絵とスキル効果をまとめて見られる。</li>
           <li>スキルの詳細は、人材カードと軍備タブの『スキルの巻物 一覧』で確認できる。アクティブは大将の時だけ自動発動し（回復系が優先）、パッシブは常時効く。副将の効果は×0.4。内政スキルは領内全員の合計（上限あり）で効く。</li>
@@ -866,7 +872,11 @@
             <div class="item-chip"><span>経験値玉・中（経験値+80）</span><b id="itemXpM">×0</b></div>
             <div class="item-chip"><span>経験値玉・大（経験値+250）</span><b id="itemXpL">×0</b></div>
           </div>
-          <p class="empty-note" style="padding-top:0;">経験値玉は襲撃の撃退報酬（規模が大きいほど大きな玉）。人材カードから使って経験値を付けられる。</p>
+          <div class="item-row">
+            <div class="item-chip"><span>限界突破素材（将来の限界突破用）</span><b id="itemBreakP">×0</b></div>
+            <div class="item-chip"><span>武器限界突破素材（将来の限界突破用）</span><b id="itemBreakW">×0</b></div>
+          </div>
+          <p class="empty-note" style="padding-top:0;">経験値玉は襲撃の撃退報酬（規模が大きいほど大きな玉）。人材カードから使って経験値を付けられる。限界突破素材は魔物クエストの主報酬で、限界突破システム（今後の更新）で使う。</p>
           <div class="ad-slot">おまけ枠<br />おまけを使うと本日のガチャ枠が +1 される（1日3回まで）<br />広告連携はアップデートで追加予定。今は広告なしで、1時間に1回だけ使える
             <br /><button class="btn btn-small btn-gold" id="btnAdGacha">おまけでガチャ枠 +1</button></div>
         </div>
@@ -2466,7 +2476,7 @@ function genEnemy(month, clv, capOverride) {
 }
 function defaultState() {
   var st = {
-    version: 36, icGuideSeen: false, howtoSeen: false,
+    version: 39, icGuideSeen: false, howtoSeen: false,
     weaponDex: {}, /* v2.4：武器図鑑の入手済みキー集合 {"名前|種別|等級": true} */
     settings: { muteAll: false, voice: true, bgm: true, se: true, devMode: false, viewMode: "auto", volMaster: 1, volBgm: 1, volVoice: 1, volSe: 1, peopleSort: "hire" }, /* v2.5：viewMode は auto/sp/pc。v3.7：vol* は個別音量（1＝従来どおり）、peopleSort は家臣団の並び替え */
     formation: defaultFormation(),
@@ -2474,7 +2484,7 @@ function defaultState() {
  facUp: { field: 0, shop: 0, barracks: 0, wall: 0, mine: 0},
     rice: 120, gold: 60, troops: 12, fame: 0,
     castleLv: 1,
-    drillLv: 0, /* v3.9：練兵場レベル（兵力上限に +20×Lv） */
+    drillLv: 0, /* v3.9：練兵場レベル（v4.7：兵力上限の基礎に +5%×Lv） */
     tapCount: 0, /* v3.9：タップイベント用カウンタ */
     facilities: { field: 1, shop: 0, barracks: 0, wall: 0, mine: 0 },
     facilityAssign: { field: null, shop: null, barracks: null, wall: null, mine: null },
@@ -2483,6 +2493,7 @@ function defaultState() {
     searchRuns: 0,
     daily: freshDaily(),
     raid: freshRaid(5),
+    stamina: { v: 100, t: Date.now() }, /* v4.7：スタミナ（上限100・1分に1回復・オフラインでも回復） */
     weakStreak: 0,
     personnel: [genPerson(true)],
     weapons: [],
@@ -2601,6 +2612,7 @@ function migrate() {
   var wasV33 = (S.version || 33) < 34;
   var wasV34 = (S.version || 34) < 35;
   var wasV35 = (S.version || 35) < 36;
+  var wasV36 = (S.version || 36) < 39;
   /* v3.9：新フィールドの補完（練兵場レベル／タップカウンタ／商い強化） */
   if (typeof S.drillLv !== "number") S.drillLv = 0;
   if (typeof S.tapCount !== "number") S.tapCount = 0;
@@ -2690,7 +2702,15 @@ function migrate() {
   if (wasV33) addLog("v4.1へ更新：スキルの可視化と監査による不整合の修正。(1) 人材カードと軍備タブの巻物一覧で、各スキルの種別・効果の実数値・発動条件・クールダウンを詳しく見られるようにした（大将時の発動スキルと倍率も表示）。(2) 監査で見つけた表示と実効の食い違いを修正：反撃の心得は説明どおり25%を返すようになり、鉄壁の書・不動の心・反撃の心得の数値が攻撃スキルの威力に上乗せされていた分は解消した。癒しの陣・慈雨の陣の回復率は表記どおりで変更なし。(3) 歴戦の書は『その大将が得る経験値+25%』、采配上手は商いのクリックにも効くことを説明に明記した。部隊・人材・武器・資源とセーブデータはそのまま引き継ぎ。");
   if (wasV34) addLog("v4.2へ更新：人材に性別を導入し、顔・全体絵・名前・声が性別で一貫するようになった。女性の家臣には女武者／内政の女性の肖像と全体絵が付き、声も女性の声だけになる。既存の家臣の性別は現在の声から付けた。部隊・人材・武器・資源とセーブデータはそのまま引き継ぎ。");
   if (wasV35) addLog("v4.4へ更新：討伐クエストのティアを再編した。各ティアに敵レベル帯（初級 Lv1〜15／中級 Lv12〜30／上級 Lv28〜55／特級 Lv50〜90／裏討伐 Lv85〜140）と、城レベルによる解放条件（中級=城2／上級=城3／特級=城5／裏討伐=城7）を付け、敵の強さはレベル帯から決まるようになった。あわせて将来の魔物クエストに向け、魔物専用スキル（天狗・河童・大蜘蛛・鬼）を先行実装した。部隊・人材・武器・資源とセーブデータはそのまま引き継ぎ。");
-  S.version = 36;
+  if (wasV36) {
+    if (!S.stamina || typeof S.stamina.v !== "number") S.stamina = { v: 100, t: Date.now() };
+    if (S.items) { if (typeof S.items.breakMat !== "number") S.items.breakMat = 0; if (typeof S.items.breakMatW !== "number") S.items.breakMatW = 0; }
+    S.personnel.forEach(function (p) { ensureUnique(p); });
+    if (S.candidate) ensureUnique(S.candidate);
+    S.enemy = genEnemy(S.month, S.castleLv); /* 次の襲撃を新しい兵力スケールで組み直す */
+    addLog("v4.8へ更新：(1) 兵力と戦力のスケールを本来の設計に戻した。兵力上限は城レベルごとに大きく伸び（城4で約2,400／城10で約36万／城13で約440万）、生産・維持費・徴兵も規模に連動し、襲撃の敵も兵力規模に応じた本当の強さで来るようになった。(2) 戦力表示を統一：クエスト・軍議・偵察の総戦力は全て「兵力×攻撃係数＋武器攻撃力」の同じ物差しになり、推奨戦力は敵総戦力の9割、勝算はその比からの単一判定になった。(3) スタミナ（上限100・1分に1回復・オフラインでも回復）を実装し、クエスト出撃で消費する。(4) クエストを4系統×8ティアに再編：討伐（経験値）／遠征（名声）／魔物・人員（限界突破素材）／魔物・武器（武器限界突破素材）。従来の討伐クエストは経験値系統としてそのまま残り、報酬は減っていない。兵力・部隊・人材・武器はそのまま引き継ぎ（上限が広がるだけ）。(5) 固有スキルを実装：全ての家臣が4つの固有スキルを持ち（剣豪6人は専用セット、他はパターン抽選で固定）、人物レベルで解放（Lv1／20／50／100）、限界突破素材でLv4まで強化できる。状態異常（攻撃低下・防御低下・火傷・毒）と支援スキル（鼓舞・韋駄天・再起）も合戦に加わった。");
+  }
+  S.version = 39;
  clampAlloc();
 }
 function addLog(msg) {
@@ -2700,7 +2720,11 @@ function addLog(msg) {
 }
 
 /* ================= 城レベル・上限 ================= */
-function troopCap() { return Math.round(200 * Math.pow(1.45, S.castleLv - 1)) + 20 * (S.drillLv || 0); }
+/* v4.7：兵力スケールを本来の設計（HP＝兵力のインフレ曲線）に戻す。基礎上限は城レベルごとに×2.3、
+   練兵場は基礎の+5%/Lv。米・金の上限曲線（×1.45 capScale）と別に、生産・維持費もこの曲線へ連動させる */
+function troopScale() { return Math.pow(2.3, S.castleLv - 1); }
+function capScale() { return Math.pow(1.45, S.castleLv - 1); }
+function troopCap() { var base = 200 * troopScale(); return Math.round(base * (1 + 0.05 * (S.drillLv || 0))); }
 function drillUpCost() { return Math.round(150 * Math.pow(2.2, S.drillLv || 0)); }
 function riceCap() { return Math.round(3000 * Math.pow(1.45, S.castleLv - 1)); }
 function goldCap() { return Math.round(1500 * Math.pow(1.45, S.castleLv - 1)); }
@@ -2764,7 +2788,7 @@ function raidEstimateText() {
   else if (mine >= total * 0.8) verdict = "兵力はほぼ互角と推定";
   else verdict = "兵力では敵が勝ると推定（育成・編成・武器で覆したい）";
   return "偵察推定：敵の練度は Lv" + lvBand + " 前後、約 " + count + " 部隊の編成と見られる。" + verdict + "。" +
-    "敵総戦力の目安は約 " + fmt(enemyExpectedPower(total)) + "、自軍総戦力は " + fmt(sortieSenryoku()) + "。";
+    "敵総戦力の目安は約 " + fmt(enemyExpectedBattlePower(total)) + "、自軍総戦力は " + fmt(sortiePower()) + "。";
 }
 function tributeCost() { return { rice: Math.round(S.enemy.troops * 1.5), gold: Math.round(S.enemy.troops * 0.8) }; }
 function doTribute() {
@@ -2829,10 +2853,11 @@ function facMul(fid) {
 function production() {
   var fm = fameMul();
   var sk = domainSkillSum(); /* v1.0：内政スキル（全員の合算・上限つき） */
-  var rice = S.facilities.field * 1.0 * facMul("field") * fm * (1 + (sk.prodPct || 0) + (sk.ricePct || 0));
-  var gold = (S.facilities.shop * 0.7 * facMul("shop") + S.facilities.mine * 3.5 * facMul("mine")) * fm * (1 + (sk.prodPct || 0) + (sk.goldPct || 0));
-  var troops = S.rice > 0 ? S.facilities.barracks * 0.45 * facMul("barracks") * fm * (1 + (sk.prodPct || 0) + (sk.troopPct || 0)) : 0;
-  var upkeep = S.troops * 0.008 + S.personnel.length * 0.012;
+  var cs = capScale(), ts = troopScale(); /* v4.7：米・金は上限曲線（×1.45）、兵は兵力曲線（×2.3）に連動。維持費は両曲線の比で割り、規模が育っても米が破綻しないようにする */
+  var rice = S.facilities.field * 1.0 * facMul("field") * fm * cs * (1 + (sk.prodPct || 0) + (sk.ricePct || 0));
+  var gold = (S.facilities.shop * 0.7 * facMul("shop") + S.facilities.mine * 3.5 * facMul("mine")) * fm * cs * (1 + (sk.prodPct || 0) + (sk.goldPct || 0));
+  var troops = S.rice > 0 ? S.facilities.barracks * 0.45 * facMul("barracks") * fm * ts * (1 + (sk.prodPct || 0) + (sk.troopPct || 0)) : 0;
+  var upkeep = S.troops * 0.008 * cs / ts + S.personnel.length * 0.012;
   return { rice: rice, gold: gold, troops: troops, upkeep: upkeep, riceNet: rice - upkeep };
 }
 function wallAssignee() {
@@ -2914,11 +2939,15 @@ function renderRes() {
   var xs = $("#itemXpS"); if (xs) setTxt(xs, "×" + (S.items.xpS || 0));
   var xm = $("#itemXpM"); if (xm) setTxt(xm, "×" + (S.items.xpM || 0));
   var xl = $("#itemXpL"); if (xl) setTxt(xl, "×" + (S.items.xpL || 0));
+  var bp = $("#itemBreakP"); if (bp) setTxt(bp, "×" + (S.items.breakMat || 0));
+  var bw = $("#itemBreakW"); if (bw) setTxt(bw, "×" + (S.items.breakMatW || 0));
+  var stV = $("#resStamina"); if (stV) setTxt(stV, String(staminaNow()));
+  var stR = $("#rateStamina"); if (stR) setTxt(stR, staminaNow() >= STAMINA_MAX ? "満タン（上限" + STAMINA_MAX + "）" : "あと約" + staminaNextSec() + "秒で+1");
   var gl = $("#gachaLeftTxt"); if (gl) setTxt(gl, String(gachaLeft()));
   setTxt($("#hireLeftTxt"), String(hireLeft()));
 }
 function clickRiceGain() { var lv = (S.clickUp ? S.clickUp.rice : 0); return Math.round(5 * fameMul() * (1 + lv) * (1 + lv * 0.5) * (1 + (domainSkillSum().clickPct || 0))); }
-function clickDraftGain() { var lv = (S.clickUp ? S.clickUp.draft : 0); return Math.round((3 + lv * 2) * (1 + (domainSkillSum().clickPct || 0))); }
+function clickDraftGain() { var lv = (S.clickUp ? S.clickUp.draft : 0); return Math.round((3 + lv * 2) * (1 + (domainSkillSum().clickPct || 0)) * troopScale()); }
 function clickTradeGain() { var lv = (S.clickUp ? S.clickUp.trade : 0); return Math.round(4 * fameMul() * (1 + lv) * (1 + lv * 0.5) * (1 + (domainSkillSum().clickPct || 0))); }
 function clickUpCost(kind) { var lv = (S.clickUp ? S.clickUp[kind] : 0); return Math.round(80 * Math.pow(1.9, lv)); }
 function renderCastle() {
@@ -2998,7 +3027,7 @@ function renderDrill() {
   var lv = S.drillLv || 0;
   el.innerHTML = '<div class="fac"><div class="f-top"><div class="f-icon">練</div>' +
     '<div class="f-main"><div class="f-name">練兵場 <span class="own">Lv.' + lv + '</span></div>' +
-    '<div class="f-desc">生産はしない別枠の建築。兵力の上限だけを広げる（現在 +' + (20 * lv) + ' ＝ 20×Lv）<br><button class="btn btn-small btn-gold" id="btnDrillUp">練兵場を強化（金' + fmt(drillUpCost()) + '）→ 上限+20</button></div></div></div></div>';
+    '<div class="f-desc">生産はしない別枠の建築。兵力の上限だけを広げる（現在 基礎の+' + (5 * lv) + '% ＝ 5%×Lv）<br><button class="btn btn-small btn-gold" id="btnDrillUp">練兵場を強化（金' + fmt(drillUpCost()) + '）→ 上限+5%</button></div></div></div></div>';
   var b = $("#btnDrillUp"); if (b) b.addEventListener("click", buyDrillUp);
 }
 function buyDrillUp() {
@@ -3006,7 +3035,7 @@ function buyDrillUp() {
   if (S.gold < c) { toast("金が足りない"); return; }
   S.gold -= c;
   S.drillLv = (S.drillLv || 0) + 1;
-  toast("練兵場 Lv." + S.drillLv + "（兵力上限 +" + (20 * S.drillLv) + "）");
+  toast("練兵場 Lv." + S.drillLv + "（兵力上限 基礎の+" + (5 * S.drillLv) + "%）");
   renderAll(); save();
 }
 function setFacilityAssign(fid, pid) {
@@ -3215,7 +3244,7 @@ function openPersonDetail(pid) {
     statRow("武勇", p.stats.bu) + statRow("統率", p.stats.tou) +
     statRow("知略", p.stats.chi) + statRow("内政", p.stats.nai) +
     '</div>' +
-    '<div class="pd-power"><span class="pd-power-lab">戦力</span><span class="pd-power-val">' + Math.round(personPower(p)) + '</span><span class="pd-power-note">武勇＋知略×0.5＋統率×0.5＋武器攻撃力</span></div>' +
+    '<div class="pd-power"><span class="pd-power-lab">個人戦力</span><span class="pd-power-val">' + Math.round(personPower(p)) + '</span><span class="pd-power-note">武勇＋知略×0.5＋統率×0.5＋武器攻撃力（個人の能力値のみ。部隊の戦力は兵力込みで別計算）</span></div>' +
     '<h3 class="pd-sec-head">装備・状態</h3>' +
     kvRow("装備武器", w ? '<b>' + esc(w.name) + '</b>（' + (w.tier || 8) + '等級／品質<span class="num">' + w.quality + '</span>／攻撃力 <b class="num">' + weaponAtk(w) + '</b>）' : 'なし') +
     (injured ? kvRow("負傷", '温泉宿で療養中（残り<span class="num">' + fmtDur((p.injuredUntil - Date.now()) / 1000) + '</span>）') : '');
@@ -3255,11 +3284,25 @@ function openPersonDetail(pid) {
   var capTxt = capSk.kind === "heal"
     ? esc(capSk.name) + '（アクティブ（回復）／回復量＝対象の最大兵力の約' + skillPctStr(capSk.power) + '%／クールダウン' + capSk.cdMax + 'ターン／初回は' + (capSk.cd + 1) + '回目の行動で発動）'
     : esc(capSk.name) + '（アクティブ（攻撃）／威力倍率 ×' + capSk.mult.toFixed(2) + '／クールダウン' + capSk.cdMax + 'ターン／初回は' + (capSk.cd + 1) + '回目の行動で発動）' + (capSk.tactic ? ' ※性格戦法' : '');
+  /* ===== v4.8：固有スキル ===== */
+  ensureUnique(p);
+  skHtml += '<h3 class="pd-sec-head">固有スキル <span class="note">限界突破素材 ' + (S.items.breakMat || 0) + ' 個所持／強化に使う</span></h3><div class="pd-chips">';
+  (p.unique || []).forEach(function (e, slot) {
+    var d = uniqueSkillDef(e.id); if (!d) return;
+    var unl = p.lv >= UNIQUE_UNLOCK[slot];
+    var badge = unl ? '<span class="uq-lv">Lv' + e.lv + '</span>' : '<span class="uq-lock">🔒 解放Lv' + UNIQUE_UNLOCK[slot] + '</span>';
+    skHtml += '<div class="pd-skill-chip" data-skt="1"><span class="sk-ico">' + esc(d.name.charAt(0)) + '</span>' +
+      '<span class="pd-chip-main"><span class="pd-chip-name">' + esc(d.name) + ' ' + badge + '</span><span class="pd-chip-sum">' + esc(unl ? uniqueEffectText(d, e.lv).join("／") : '未解放（人物Lv' + UNIQUE_UNLOCK[slot] + 'で解放）') + '</span></span><span class="sk-caret">▾</span></div>' +
+      '<div class="sk-detail" hidden>' + uniqueDetailHTML(p, slot) + '</div>';
+  });
+  skHtml += '</div>';
   skHtml += '<h3 class="pd-sec-head">合戦での発動</h3>' +
     kvRow("大将時", capTxt) +
-    kvRow("副将時", 'アクティブは発動せず、パッシブ効果が×0.4で部隊に加わる（先手・軍配の初回短縮は副将分も効く）');
+    kvRow("副将時", 'アクティブは発動せず、パッシブ効果が×0.4で部隊に加わる（先手・軍配の初回短縮は副将分も効く）') +
+    kvRow("固有スキル", '解放済みの固有アクティブは、大将の時に巻物スキルと並んで自動発動する（それぞれ個別のクールダウン）。固有パッシブは大将・副将とも部隊に効く（副将は×0.4）');
   $("#pdPanelSkill").innerHTML = skHtml;
   bindSkillToggles($("#pdPanelSkill"));
+  $("#pdPanelSkill").querySelectorAll("[data-uq-up]").forEach(function (b) { b.addEventListener("click", function () { var parts = this.getAttribute("data-uq-up").split(":"); upgradeUniqueSkill(parts[0], Number(parts[1])); }); });
   /* ===== プロフィールタブ ===== */
   var pd = persDef(p.personality);
   var prHtml =
@@ -3593,7 +3636,7 @@ function renderUnits() {
     html += '<div class="unit-card"><div class="u-head"><span class="u-name">第' + (i + 1) + '部隊</span>' +
       '<span class="u-troops">兵 ' + fmt(u.troops) + '</span></div>' +
       '<div class="u-row"><span class="u-lab">俊敏</span><span>' + unitAgility(u) + '（行動順は大将の知略＋武器種別＋スキルで決まる）</span></div>' +
-      '<div class="u-row"><span class="u-lab">戦力</span><span>' + fmt(unitSenryoku(u)) + '（兵力を除いた強さ：武勇＋知略×0.5＋統率×0.5＋武器攻撃力、副将は4割）</span></div>' +
+      '<div class="u-row"><span class="u-lab">戦力</span><span>' + fmt(unitEffPower(u)) + '（兵力込み：兵力×（1＋武勇×0.01＋統率×0.004）＋武器攻撃力、副将は4割）</span></div>' +
       '<div class="u-row"><span class="u-lab">大将</span><select class="sel" data-unit-cap="' + i + '">' + memberOptions(u.captainId, "captain") + '</select></div>' +
       '<div class="u-row"><span class="u-lab">副将</span><select class="sel" data-unit-vice="' + i + ':0">' + memberOptions(u.viceIds[0], "vice") + '</select></div>' +
       '<div class="u-row"><span class="u-lab">副将</span><select class="sel" data-unit-vice="' + i + ':1">' + memberOptions(u.viceIds[1], "vice") + '</select></div>' +
@@ -4066,7 +4109,7 @@ function renderBonusStates() {
 function renderRiceActions() {
   var el = $("#riceActions"); if (!el) return;
   var cc = charityCost(), cd = charityLeftMs();
-  el.innerHTML = '<div class="rice-actions"><b>米の使い道</b><div class="empty-note">維持費は緩和済み（兵1人あたり米0.008/秒）。米が0でも兵は死なず、兵舎の補充が止まるだけ。</div><div class="upgrade-row"><button class="btn btn-small btn-gold" id="btnSellRice">米相場：米100 → 金35で両替</button><span class="empty-note">余った米をガチャ・雇用資金に</span></div>' +
+  el.innerHTML = '<div class="rice-actions"><b>米の使い道</b><div class="empty-note">維持費は緩和済み（兵が増えても、米の消費は領地の規模に応じて抑えられる）。米が0でも兵は死なず、兵舎の補充が止まるだけ。</div><div class="upgrade-row"><button class="btn btn-small btn-gold" id="btnSellRice">米相場：米100 → 金35で両替</button><span class="empty-note">余った米をガチャ・雇用資金に</span></div>' +
     '<div class="upgrade-row"><button class="btn btn-small btn-gold" id="btnCharity"' + (cd > 0 || S.rice < cc ? " disabled" : "") + '>施し（米' + fmt(cc) + '＝備蓄上限の25% → 名声+' + charityFame() + '）</button><span class="empty-note">' + (cd > 0 ? "次はあと " + fmtDur(cd / 1000) : "余った米を民に配って名声に変える（1時間に1回）") + '</span>' + (cd > 0 ? '<button class="btn btn-small" id="btnCharityAd">おまけでクールダウン−15分</button><span class="empty-note">広告連携はアップデートで追加予定。今は1時間に1回</span>' : "") + '</div></div>';
   var b = $("#btnSellRice"); if (b) b.addEventListener("click", function () { if (S.rice < 100) { toast("米が足りない（100必要）"); return; } S.rice -= 100; S.gold = Math.min(goldCap(), S.gold + 35); toast("米100を金35に両替した"); renderAll(); save(); });
   var cb = $("#btnCharity"); if (cb) cb.addEventListener("click", doCharity);
@@ -4189,11 +4232,47 @@ function doGacha(tier) {
 
 /* ================= 討伐クエスト（v2.0：オートバトルで戦う。レベリングの本線） ================= */
 var QUESTS = [
-  { id: "nobushi", name: "野武士退治",     desc: "領境に巣食う野武士の一団を討つ",           pow: 0.06, xp: 18,  rice: 0.03, tier: 1, tierName: "初級",   recK: 0.25, bonus: null, lvMin: 1,  lvMax: 15,  unlock: 1 },
-  { id: "sanzoku", name: "山賊討伐",       desc: "街道を荒らす山賊の砦へ攻め入る",           pow: 0.18, xp: 40,  rice: 0.06, tier: 2, tierName: "中級",   recK: 0.30, bonus: null, lvMin: 12, lvMax: 30,  unlock: 2 },
-  { id: "moujuu",  name: "猛獣退治（虎）", desc: "村を襲う大虎を仕留める",                   pow: 0.35, xp: 75,  rice: 0.09, tier: 3, tierName: "上級",   recK: 0.35, bonus: null, fame: 1, lvMin: 28, lvMax: 55,  unlock: 3 },
-  { id: "ikki",    name: "一揆鎮圧",       desc: "蜂起した一揆勢を鎮める（名声も得られる）", pow: 0.65, xp: 130, rice: 0.13, tier: 4, tierName: "特級",   recK: 0.50, bonus: "t4", fame: 1, lvMin: 50, lvMax: 90,  unlock: 5 },
-  { id: "sekko",   name: "隣国の精鋭斥候", desc: "国境をうかがう精鋭斥候隊を撃破する",       pow: 1.10, xp: 210, rice: 0.18, tier: 5, tierName: "裏討伐", recK: 3.0,  bonus: "t5", fame: 3, lvMin: 85, lvMax: 140, unlock: 7 }
+  /* v4.7：4系統×8ティア。系統（lineage）＝ exp 討伐（経験値）／fame 遠征（名声）／monP 魔物・人員（限界突破素材）／monW 魔物・武器（武器限界突破素材）。
+     ティア共通：敵レベル帯・解放城レベル・敵兵力比（pow）・米コスト（rice）は系統をまたいで同じ物差し。
+     従来の討伐5クエストは exp 系統の T1〜T5 として id・報酬そのままに残した（プレイヤーが損をしない移行） */
+  { id: "nobushi", lineage: "exp", name: "野武士退治",     desc: "領境に巣食う野武士の一団を討つ",           pow: 0.06, xp: 18,  rice: 0.03, tier: 1, tierName: "初級",   bonus: null, lvMin: 1,   lvMax: 15,  unlock: 1 },
+  { id: "sanzoku", lineage: "exp", name: "山賊討伐",       desc: "街道を荒らす山賊の砦へ攻め入る",           pow: 0.18, xp: 40,  rice: 0.06, tier: 2, tierName: "中級",   bonus: null, lvMin: 12,  lvMax: 30,  unlock: 2 },
+  { id: "moujuu",  lineage: "exp", name: "猛獣退治（虎）", desc: "村を襲う大虎を仕留める",                   pow: 0.35, xp: 75,  rice: 0.09, tier: 3, tierName: "上級",   bonus: null, fame: 1, lvMin: 28,  lvMax: 55,  unlock: 3 },
+  { id: "ikki",    lineage: "exp", name: "一揆鎮圧",       desc: "蜂起した一揆勢を鎮める（名声も得られる）", pow: 0.55, xp: 130, rice: 0.13, tier: 4, tierName: "特級",   bonus: "t4", fame: 1, lvMin: 50,  lvMax: 90,  unlock: 5 },
+  { id: "sekko",   lineage: "exp", name: "隣国の精鋭斥候", desc: "国境をうかがう精鋭斥候隊を撃破する",       pow: 0.75, xp: 210, rice: 0.18, tier: 5, tierName: "裏討伐", bonus: "t5", fame: 3, lvMin: 85,  lvMax: 140, unlock: 7 },
+  { id: "kokujin", lineage: "exp", name: "国人衆の反乱鎮圧", desc: "蜂起した国人衆の連合軍を鎮める",         pow: 0.80, xp: 300, rice: 0.22, tier: 6, tierName: "極級",   bonus: "t5", fame: 3, lvMin: 110, lvMax: 160, unlock: 9 },
+  { id: "shinryaku", lineage: "exp", name: "侵攻軍の迎撃", desc: "国境を越えて迫る大名家の侵攻軍を迎え撃つ", pow: 0.85, xp: 420, rice: 0.27, tier: 7, tierName: "覇級",   bonus: "t5", fame: 4, lvMin: 140, lvMax: 190, unlock: 11 },
+  { id: "kessen",  lineage: "exp", name: "天下分け目の決戦", desc: "天下の趨勢を決する大軍勢との決戦に臨む", pow: 0.90, xp: 580, rice: 0.33, tier: 8, tierName: "天覇級", bonus: "t5", fame: 5, lvMin: 170, lvMax: 220, unlock: 13 },
+  { id: "ensei1", lineage: "fame", name: "近郷への巡察",     desc: "近郷の村々を巡り、領地の安寧を示す",       pow: 0.06, xp: 6,   rice: 0.03, tier: 1, tierName: "初級",   bonus: null, fame: 2,  lvMin: 1,   lvMax: 15,  unlock: 1 },
+  { id: "ensei2", lineage: "fame", name: "街道警護の遠征",   desc: "街道を行く商隊を襲う賊から街道を守り抜く", pow: 0.18, xp: 14,  rice: 0.06, tier: 2, tierName: "中級",   bonus: null, fame: 4,  lvMin: 12,  lvMax: 30,  unlock: 2 },
+  { id: "ensei3", lineage: "fame", name: "使節護衛の遠征",   desc: "隣国へ向かう使節を刺客団から護衛する",     pow: 0.35, xp: 26,  rice: 0.09, tier: 3, tierName: "上級",   bonus: null, fame: 7,  lvMin: 28,  lvMax: 55,  unlock: 3 },
+  { id: "ensei4", lineage: "fame", name: "参礼の遠征",       desc: "朝廷への参礼の旅路を私兵団の妨害から守る", pow: 0.55, xp: 45,  rice: 0.13, tier: 4, tierName: "特級",   bonus: null, fame: 11, lvMin: 50,  lvMax: 90,  unlock: 5 },
+  { id: "ensei5", lineage: "fame", name: "同盟交渉の遠征",   desc: "大名家との同盟交渉に赴き、帰路の斥候隊を退ける", pow: 0.75, xp: 75, rice: 0.18, tier: 5, tierName: "裏討伐", bonus: null, fame: 16, lvMin: 85, lvMax: 140, unlock: 7 },
+  { id: "ensei6", lineage: "fame", name: "上洛護衛の遠征",   desc: "上洛の行列を忍び衆の襲撃から守り抜く",     pow: 0.80, xp: 105, rice: 0.22, tier: 6, tierName: "極級",   bonus: null, fame: 22, lvMin: 110, lvMax: 160, unlock: 9 },
+  { id: "ensei7", lineage: "fame", name: "諸国巡見の遠征",   desc: "諸国を巡見し、各地の侵攻軍を退けて名を轟かせる", pow: 0.85, xp: 145, rice: 0.27, tier: 7, tierName: "覇級", bonus: null, fame: 30, lvMin: 140, lvMax: 190, unlock: 11 },
+  { id: "ensei8", lineage: "fame", name: "天下への威信遠征", desc: "天下に威信を示す大遠征。決戦軍を退け、その名を轟かせる", pow: 0.90, xp: 200, rice: 0.33, tier: 8, tierName: "天覇級", bonus: null, fame: 40, lvMin: 170, lvMax: 220, unlock: 13 },
+  { id: "monp1", lineage: "monP", name: "河童の悪戯退治",   desc: "川辺で悪戯を続ける河童の群れを退治する",   pow: 0.06, xp: 11,  rice: 0.03, tier: 1, tierName: "初級",   bonus: null, mat: 1, lvMin: 1,   lvMax: 15,  unlock: 1 },
+  { id: "monp2", lineage: "monP", name: "天狗の峰荒らし",   desc: "峰を荒らす天狗の群れを鎮める",             pow: 0.18, xp: 24,  rice: 0.06, tier: 2, tierName: "中級",   bonus: null, mat: 1, lvMin: 12,  lvMax: 30,  unlock: 2 },
+  { id: "monp3", lineage: "monP", name: "大蜘蛛の巣窟",     desc: "街道近くに巣食う大蜘蛛の巣窟を焼き払う",   pow: 0.35, xp: 45,  rice: 0.09, tier: 3, tierName: "上級",   bonus: null, mat: 2, fame: 1, lvMin: 28,  lvMax: 55,  unlock: 3 },
+  { id: "monp4", lineage: "monP", name: "鬼の里攻め",       desc: "山里を脅かす鬼の里へ攻め入る",             pow: 0.55, xp: 78,  rice: 0.13, tier: 4, tierName: "特級",   bonus: null, mat: 2, fame: 1, lvMin: 50,  lvMax: 90,  unlock: 5 },
+  { id: "monp5", lineage: "monP", name: "魔物の大群討伐",   desc: "領境に押し寄せる魔物の大群を討ち果たす",   pow: 0.75, xp: 126, rice: 0.18, tier: 5, tierName: "裏討伐", bonus: null, mat: 3, fame: 2, lvMin: 85,  lvMax: 140, unlock: 7 },
+  { id: "monp6", lineage: "monP", name: "古天狗の大峰",     desc: "大峰に君臨する古天狗とその眷属を討つ",     pow: 0.80, xp: 180, rice: 0.22, tier: 6, tierName: "極級",   bonus: null, mat: 4, fame: 2, lvMin: 110, lvMax: 160, unlock: 9 },
+  { id: "monp7", lineage: "monP", name: "鬼神の眷属討伐",   desc: "鬼神の眷属と呼ばれる魔物どもを討ち果たす", pow: 0.85, xp: 252, rice: 0.27, tier: 7, tierName: "覇級",   bonus: null, mat: 5, fame: 3, lvMin: 140, lvMax: 190, unlock: 11 },
+  { id: "monp8", lineage: "monP", name: "大魔縁の討伐",     desc: "古の戦場に顕れた大魔縁を討ち、素材を手に入れる", pow: 0.90, xp: 348, rice: 0.33, tier: 8, tierName: "天覇級", bonus: null, mat: 7, fame: 3, lvMin: 170, lvMax: 220, unlock: 13 },
+  { id: "monw1", lineage: "monW", name: "河童の棲む淵",     desc: "河童の棲む淵で、武器に使える硬い甲羅を狙う", pow: 0.06, xp: 11,  rice: 0.03, tier: 1, tierName: "初級",   bonus: null, mat: 1, lvMin: 1,   lvMax: 15,  unlock: 1 },
+  { id: "monw2", lineage: "monW", name: "天狗の落ち羽根",   desc: "天狗の落ち羽根と爪を求めて峰へ入る",       pow: 0.18, xp: 24,  rice: 0.06, tier: 2, tierName: "中級",   bonus: null, mat: 1, lvMin: 12,  lvMax: 30,  unlock: 2 },
+  { id: "monw3", lineage: "monW", name: "大蜘蛛の毒糸",     desc: "大蜘蛛の毒糸と甲殻を武器素材に集める",     pow: 0.35, xp: 45,  rice: 0.09, tier: 3, tierName: "上級",   bonus: null, mat: 2, fame: 1, lvMin: 28,  lvMax: 55,  unlock: 3 },
+  { id: "monw4", lineage: "monW", name: "鬼の金棒",         desc: "鬼の持つ金棒を奪い、武器素材に打ち直す",   pow: 0.55, xp: 78,  rice: 0.13, tier: 4, tierName: "特級",   bonus: null, mat: 2, fame: 1, lvMin: 50,  lvMax: 90,  unlock: 5 },
+  { id: "monw5", lineage: "monW", name: "魔物の牙集め",     desc: "魔物の大群から硬い牙と骨を集める",         pow: 0.75, xp: 126, rice: 0.18, tier: 5, tierName: "裏討伐", bonus: null, mat: 3, fame: 2, lvMin: 85,  lvMax: 140, unlock: 7 },
+  { id: "monw6", lineage: "monW", name: "古天狗の羽根団扇", desc: "古天狗の羽根団扇を巡る争奪戦に勝ち抜く",   pow: 0.80, xp: 180, rice: 0.22, tier: 6, tierName: "極級",   bonus: null, mat: 4, fame: 2, lvMin: 110, lvMax: 160, unlock: 9 },
+  { id: "monw7", lineage: "monW", name: "鬼神の角",         desc: "鬼神の眷属の角を折り、武器素材に持ち帰る", pow: 0.85, xp: 252, rice: 0.27, tier: 7, tierName: "覇級",   bonus: null, mat: 5, fame: 3, lvMin: 140, lvMax: 190, unlock: 11 },
+  { id: "monw8", lineage: "monW", name: "大魔縁の心核",     desc: "大魔縁の心核を砕き、最上の武器素材を手に入れる", pow: 0.90, xp: 348, rice: 0.33, tier: 8, tierName: "天覇級", bonus: null, mat: 7, fame: 3, lvMin: 170, lvMax: 220, unlock: 13 }
+];
+var QUEST_LINEAGES = [
+  { id: "exp",  name: "討伐クエスト",       reward: "経験値" },
+  { id: "fame", name: "遠征クエスト",       reward: "名声" },
+  { id: "monP", name: "魔物クエスト（人員）", reward: "限界突破素材" },
+  { id: "monW", name: "魔物クエスト（武器）", reward: "武器限界突破素材" }
 ];
 function questEnemy(q) { return Math.max(30, Math.round(troopCap() * q.pow)); }
 /* v4.4：ティアの解放判定（城レベルで上位ティアが開く） */
@@ -4221,6 +4300,51 @@ function abComposeQuestEnemies(q, clan) {
   return { units: units, effLv: midLv };
 }
 function questRiceCost(q) { return Math.max(20, Math.round(riceCap() * q.rice)); }
+/* v4.7：魔物クエストの敵編成。部隊数・兵力配分・レベル帯は通常クエストと同じ規則で、
+   各部隊を魔物（天狗・河童・大蜘蛛・鬼の巡回）に置き換える */
+function abComposeMonsterEnemies(q) {
+  var total = Math.max(2, Math.round(questEnemy(q)));
+  var midLv = Math.round(((q.lvMin || 1) + (q.lvMax || q.lvMin || 1)) / 2);
+  var count = Math.min(12, Math.max(2, 2 + Math.floor(midLv / 6)));
+  var share = count <= 5 ? 0.34 : 0.24;
+  var leaderTr = Math.min(total - 1, Math.max(1, Math.round(total * share)));
+  var frontN = Math.max(2, Math.round(count * 0.4));
+  var units = [];
+  for (var e = 0; e < count; e++) {
+    var tr = e === 0 ? leaderTr : Math.round((total - leaderTr) / (count - 1));
+    var ulv = irand(q.lvMin, q.lvMax);
+    var u = abMonsterUnit(MONSTERS[e % MONSTERS.length].id, ulv, tr, e, frontN);
+    if (u) { if (e === 0) u.leader = true; units.push(u); }
+  }
+  return { units: units, effLv: midLv };
+}
+/* v4.7：スタミナ。S.stamina = { v: 現在値, t: 最終回復時刻(ms) }。回復は実時間ベースで、
+   参照時に経過分を繰り入れる（オフライン分も次回起動時にまとめて回復する） */
+var STAMINA_MAX = 100;
+function staminaNow() {
+  if (!S.stamina || typeof S.stamina.v !== "number") return STAMINA_MAX;
+  var now = Date.now();
+  var gain = Math.floor((now - (S.stamina.t || now)) / 60000);
+  if (gain > 0) {
+    S.stamina.v = Math.min(STAMINA_MAX, S.stamina.v + gain);
+    S.stamina.t = S.stamina.v >= STAMINA_MAX ? now : (S.stamina.t || now) + gain * 60000;
+  }
+  if (S.stamina.v >= STAMINA_MAX) S.stamina.t = now;
+  return S.stamina.v;
+}
+function staminaNextSec() {
+  if (!S.stamina || staminaNow() >= STAMINA_MAX) return 0;
+  return Math.max(1, Math.ceil((60000 - ((Date.now() - (S.stamina.t || Date.now())) % 60000)) / 1000));
+}
+function spendStamina(n) {
+  var v = staminaNow();
+  if (v < n) return false;
+  if (S.stamina.v >= STAMINA_MAX) S.stamina.t = Date.now();
+  S.stamina.v = v - n;
+  return true;
+}
+/* クエストのスタミナ消費：ティアごとに+2（T1=10 … T8=24） */
+function questStamina(q) { return 10 + ((q.tier || 1) - 1) * 2; }
 function unitPower(u) {
   /* 部隊の攻撃力係数：大将＋副将（4割）の武勇・統率から */
   var cap = u.captainId ? personById(u.captainId) : null;
@@ -4240,7 +4364,10 @@ function unitPower(u) {
   return { atkMul: 1 + bu * 0.01 + tou * 0.004, wAtk: wAtk, chi: chi, capName: cap ? cap.name : "（大将なし）" };
 }
 function unitEffPower(u) { var pw = unitPower(u); return Math.round(u.troops * pw.atkMul + pw.wAtk); }
-function questOddsText(ratio) { return ratio >= 1.3 ? "圧勝見込み" : ratio >= 0.9 ? "互角" : ratio >= 0.55 ? "苦戦" : "絶望的"; }
+/* v4.7：戦力の統一指標。部隊戦力＝兵力×攻撃係数（1＋武勇×0.01＋統率×0.004、副将は4割）＋武器攻撃力（unitEffPower）。
+   敵も同じ式（攻＝武勇・守＝統率として）で数え、クエスト・軍議・偵察の総戦力と勝算は全てこの単一の物差しで出す */
+function enemyUnitBattlePower(u) { return Math.round((u.troops || 0) * (1 + (u.atk || 0) * 0.01 + (u.def || 0) * 0.004) + (u.wAtk || 0)); }
+function powerOddsText(ratio) { return ratio >= 1.3 ? "圧勝見込み" : ratio >= 1.0 ? "優勢" : ratio >= 0.8 ? "互角" : ratio >= 0.55 ? "苦戦" : "絶望的"; }
 /* 出撃編成の実効戦力（クエストの勝算表示用） */
 function sortiePower() {
   var t = 0;
@@ -4296,26 +4423,82 @@ function questExpectedPower(q) {
   return Math.round(sum);
 }
 /* クエストの推奨戦力：レベル帯の中央レベル基準の期待戦力×ティア係数 */
-function questRecPower(q) { return Math.max(10, Math.round(questExpectedPower(q) * (q.recK || 0.3))); }
+/* v4.7：クエスト敵の期待総戦力。生成規則（abComposeQuestEnemies と同じ部隊数・配分・中央レベル基準の能力値）で、
+   兵力込みの統一式（enemyUnitBattlePower）を合算した決定論の期待値。魔物クエストも基礎能力値は同じ生成のため共通で使う */
+function questExpectedBattlePower(q) {
+  var total = Math.max(2, Math.round(questEnemy(q)));
+  var midLv = Math.round(((q.lvMin || 1) + (q.lvMax || q.lvMin || 1)) / 2);
+  var count = Math.min(12, Math.max(2, 2 + Math.floor(midLv / 6)));
+  var share = count <= 5 ? 0.34 : 0.24;
+  var leaderTr = Math.min(total - 1, Math.max(1, Math.round(total * share)));
+  var PLv = Math.round(10 + midLv * 1.5);
+  var tier = midLv <= 20 ? 8 : midLv <= 40 ? 7 : midLv <= 58 ? 6 : 5;
+  var sBu = Math.round(20 + PLv * 1.8), sTou = Math.round(18 + PLv * 1.6);
+  var sW = Math.round(12 * Math.pow(2.6, 8 - tier) * 1.95 * 1.4 * 1.48);
+  var bs = abEnemyBandScale(midLv);
+  var sum = 0;
+  for (var e = 0; e < count; e++) {
+    var leader = e === 0;
+    var tr = leader ? leaderTr : Math.round((total - leaderTr) / (count - 1));
+    var bu = Math.round(sBu * 1.56 * 1.05 * bs * (leader ? 1.2 : 1));
+    var tou = Math.round(sTou * 1.56 * 0.95 * bs * (leader ? 1.15 : 1));
+    var wAtk = Math.round(sW * 1.05 * bs * (leader ? 1.35 : 1));
+    sum += enemyUnitBattlePower({ troops: tr, atk: bu, def: tou, wAtk: wAtk });
+  }
+  return Math.round(sum);
+}
+/* v4.7：襲撃敵の期待総戦力（abComposeEnemies と同じ規則・統一式の合算） */
+function enemyExpectedBattlePower(total) {
+  total = Math.max(2, Math.round(total || 0));
+  var effLv = Math.max(1, Math.min(120, Math.round(1 + Math.log(total / 900) / Math.log(1.105))));
+  var count = Math.min(12, Math.max(2, 2 + Math.floor(effLv / 5)));
+  var share = count <= 5 ? 0.34 : 0.24;
+  var leaderTr = Math.min(total - 1, Math.max(1, Math.round(total * share)));
+  var PLv = Math.round(10 + effLv * 1.5);
+  var tier = effLv <= 20 ? 8 : effLv <= 40 ? 7 : effLv <= 58 ? 6 : 5;
+  var sBu = Math.round(20 + PLv * 1.8), sTou = Math.round(18 + PLv * 1.6);
+  var sW = Math.round(12 * Math.pow(2.6, 8 - tier) * 1.95 * 1.4 * 1.48);
+  var bs = abEnemyBandScale(effLv);
+  var sum = 0;
+  for (var e = 0; e < count; e++) {
+    var leader = e === 0;
+    var tr = leader ? leaderTr : Math.round((total - leaderTr) / (count - 1));
+    var bu = Math.round(sBu * 1.56 * 1.05 * bs * (leader ? 1.2 : 1));
+    var tou = Math.round(sTou * 1.56 * 0.95 * bs * (leader ? 1.15 : 1));
+    var wAtk = Math.round(sW * 1.05 * bs * (leader ? 1.35 : 1));
+    sum += enemyUnitBattlePower({ troops: tr, atk: bu, def: tou, wAtk: wAtk });
+  }
+  return Math.round(sum);
+}
+/* 推奨戦力は敵総戦力（期待値）の9割で機械的に導く */
+function questRecPower(q) { return Math.max(10, Math.round(questExpectedBattlePower(q) * 0.9)); }
 function renderQuests() {
   var el = $("#questList"); if (!el) return;
   var usable = sortieEntries().filter(function (e) { var u = S.units[e.u]; return u && u.troops > 0 && u.captainId && personById(u.captainId) && !isInjured(personById(u.captainId)); });
   if (!usable.length) { el.innerHTML = '<p class="empty-note">出撃できる部隊がない（「編成」タブで部隊に大将を置き、兵を配分しよう）。クエストは襲撃を待たずに武将を育てる本線で、合戦はオートバトルで戦う。</p>'; return; }
   var sp = sortiePower();
-  var mySen = sortieSenryoku();
-  var html = '<p class="empty-note" style="padding-top:0;">出撃は「編成」タブの出撃編成（全軍・最大12部隊）で戦う。出撃部隊の実効戦力 ' + fmt(sp) + '／自軍総戦力 ' + fmt(mySen) + '。</p>';
-  QUESTS.forEach(function (q) {
-    var en = questEnemy(q), rc = questRiceCost(q);
-    var rec = questRecPower(q);
-    var senRatio = rec > 0 ? mySen / rec : 0;
-    var senVerdict = senRatio >= 1.25 ? "余裕" : senRatio >= 0.75 ? "互角" : "危険";
-    var bonusNote = q.bonus === "t4" ? '／追加戦利品の抽選あり' : q.bonus === "t5" ? '／戦利品（希少物資／経験値オーブ大／巻物のいずれか）確定' : '';
-    var unlocked = questUnlocked(q);
-    html += '<div class="fac' + (unlocked ? '' : ' locked') + '"><div class="f-top"><div class="f-main"><div class="f-name">Tier ' + q.tier + ' ― ' + q.tierName + '：' + q.name + '</div>' +
-      '<div class="f-desc">' + q.desc + '<br />敵勢力 約' + fmt(en) + '（敵Lv ' + q.lvMin + '〜' + q.lvMax + '）／経験値 参加した大将+' + q.xp + '・副将+' + Math.round(q.xp * 0.7) + (q.fame ? '／名声+' + q.fame : '') + '／鹵獲 金 約' + fmt(Math.round(en * 0.25)) + bonusNote + '<br />推奨戦力 ' + fmt(rec) + '／自軍総戦力 ' + fmt(mySen) + '（' + senVerdict + '）<br />勝算：' + questOddsText(sp / en) + '（敗れても経験値は一部入る。兵の損害は実際の合戦結果で決まる）</div></div></div>' +
-      (unlocked
-        ? '<div class="upgrade-row"><button class="btn btn-small btn-accent" data-quest="' + q.id + '"' + (S.rice < rc ? " disabled" : "") + '>出撃する（米' + fmt(rc) + '）</button></div></div>'
-        : '<div class="upgrade-row"><span style="font-weight:700;">城レベル' + (q.unlock || 1) + 'で解放（現在 城レベル' + S.castleLv + '）</span></div></div>');
+  var stam = staminaNow();
+  var html = '<p class="empty-note" style="padding-top:0;">出撃は「編成」タブの出撃編成（全軍・最大12部隊）で戦う。自軍総戦力 ' + fmt(sp) + '（兵力込みの実戦力）。出撃にはスタミナを消費する（現在 ' + stam + '／' + STAMINA_MAX + '・1分に1回復）。</p>';
+  QUEST_LINEAGES.forEach(function (lin) {
+    html += '<h3 class="sec-title" style="margin:16px 0 6px;">' + lin.name + ' <span class="note">主報酬：' + lin.reward + '</span></h3>';
+    QUESTS.filter(function (q) { return (q.lineage || "exp") === lin.id; }).forEach(function (q) {
+      var en = questEnemy(q), rc = questRiceCost(q);
+      var ePow = questExpectedBattlePower(q);
+      var rec = questRecPower(q);
+      var st = questStamina(q);
+      var rewardNote = "";
+      if (lin.id === "fame") rewardNote = '／名声+' + (q.fame || 0) + '（主報酬）';
+      else if (lin.id === "monP") rewardNote = '／限界突破素材×' + (q.mat || 0) + '（主報酬）' + (q.fame ? '／名声+' + q.fame : '');
+      else if (lin.id === "monW") rewardNote = '／武器限界突破素材×' + (q.mat || 0) + '（主報酬）' + (q.fame ? '／名声+' + q.fame : '');
+      else rewardNote = q.fame ? '／名声+' + q.fame : '';
+      var bonusNote = q.bonus === "t4" ? '／追加戦利品の抽選あり' : q.bonus === "t5" ? '／戦利品（希少物資／経験値オーブ大／巻物のいずれか）確定' : '';
+      var unlocked = questUnlocked(q);
+      html += '<div class="fac' + (unlocked ? '' : ' locked') + '"><div class="f-top"><div class="f-main"><div class="f-name">Tier ' + q.tier + ' ― ' + q.tierName + '：' + q.name + '</div>' +
+        '<div class="f-desc">' + q.desc + '<br />敵総戦力 約' + fmt(ePow) + '（敵兵力 約' + fmt(en) + '／敵Lv ' + q.lvMin + '〜' + q.lvMax + '）／経験値 参加した大将+' + q.xp + '・副将+' + Math.round(q.xp * 0.7) + rewardNote + '／鹵獲 金 約' + fmt(Math.round(en * 0.25)) + bonusNote + '<br />推奨戦力 ' + fmt(rec) + '／自軍総戦力 ' + fmt(sp) + '<br />勝算：' + powerOddsText(sp / ePow) + '（敗れても経験値は一部入る。兵の損害は実際の合戦結果で決まる）</div></div></div>' +
+        (unlocked
+          ? '<div class="upgrade-row"><button class="btn btn-small btn-accent" data-quest="' + q.id + '"' + (S.rice < rc || stam < st ? " disabled" : "") + '>出撃する（米' + fmt(rc) + '・スタミナ' + st + '）</button></div></div>'
+          : '<div class="upgrade-row"><span style="font-weight:700;">城レベル' + (q.unlock || 1) + 'で解放（現在 城レベル' + S.castleLv + '）</span></div></div>');
+    });
   });
   el.innerHTML = html;
   var qs = el.querySelectorAll("[data-quest]");
@@ -4330,7 +4513,10 @@ function doQuest(qid) {
   if (!allies.length) { toast("出撃できる部隊がない（大将と兵のいる部隊が必要）"); return; }
   var rc = questRiceCost(q);
   if (S.rice < rc) { toast("米が足りない（" + fmt(rc) + "必要）"); return; }
+  var st = questStamina(q);
+  if (staminaNow() < st) { toast("スタミナが足りない（" + st + "必要・1分に1回復）"); return; }
   S.rice -= rc;
+  spendStamina(st);
   save();
   abStartQuest(q, allies);
 }
@@ -4339,7 +4525,7 @@ function doQuest(qid) {
 var EVENTS=[
 {title:"豊作！", desc:"田に実りがあふれた", choices:[{label:"米+300を受け取る", run:function(){S.rice=Math.min(riceCap(),S.rice+300);}},{label:"領民に分け与え名声+3", run:function(){S.fame+=3;}}]},
 {title:"商人の訪問", desc:"行商人が珍しい話を持ってきた", choices:[{label:"金+120", run:function(){S.gold=Math.min(goldCap(),S.gold+120);}},{label:"米150で薬×1を買う", run:function(){ if(S.rice>=150){S.rice-=150; S.items.medicine++;} else {S.gold=Math.min(goldCap(),S.gold+40);}}}]},
-{title:"流れ者の一団", desc:"腕に覚えのある者たちが現れた", choices:[{label:"兵+40を迎える（米がある時）", run:function(){S.troops=Math.min(troopCap(),S.troops+40); clampAlloc();}},{label:"金で雇い経験に変える：先頭の家臣に経験値+10", run:function(){ if(S.personnel[0]) gainXp(S.personnel[0],10);}}]}
+{title:"流れ者の一団", desc:"腕に覚えのある者たちが現れた", choices:[{label:"兵を迎え入れる（領地の規模に応じて増加）", run:function(){S.troops=Math.min(troopCap(),S.troops+40*Math.max(1,Math.round(troopScale()))); clampAlloc();}},{label:"金で雇い経験に変える：先頭の家臣に経験値+10", run:function(){ if(S.personnel[0]) gainXp(S.personnel[0],10);}}]}
 ];
 var activeEvent=null, nextEventAt=Date.now()+45000;
 function maybeEvent(){
@@ -4365,7 +4551,7 @@ var TAP_EVENTS = [
   {label:"珍品を買う（金80）", run:function(){ if (S.gold >= 80) { S.gold -= 80; S.items.xpM = (S.items.xpM || 0) + 1; } else { S.fame += 1; } }}]},
 {title:"行き倒れの浪人", desc:"領地の外れで浪人が倒れている", choices:[
   {label:"米50で介抱する", run:function(){ if (S.rice >= 50) { S.rice -= 50; S.fame += 1; if (S.personnel[0]) gainXp(S.personnel[0], 5); } else { S.fame += 1; } }},
-  {label:"兵として迎える", run:function(){ S.troops = Math.min(troopCap(), S.troops + 15); clampAlloc(); }}]},
+  {label:"兵として迎える", run:function(){ S.troops = Math.min(troopCap(), S.troops + 15 * Math.max(1, Math.round(troopScale()))); clampAlloc(); }}]},
 {title:"村祭りの相談", desc:"村々から祭りの相談が持ち込まれた", choices:[
   {label:"米80で祭りを開く", run:function(){ if (S.rice >= 80) { S.rice -= 80; S.fame += 2; } else { S.fame += 1; } }},
   {label:"寄進を受ける", run:function(){ S.gold = Math.min(goldCap(), S.gold + 50); }}]},
@@ -4373,7 +4559,7 @@ var TAP_EVENTS = [
   {label:"演習に付き合う", run:function(){ if (S.personnel[0]) gainXp(S.personnel[0], 15); else S.gold = Math.min(goldCap(), S.gold + 30); }},
   {label:"酒を振る舞う（米30）", run:function(){ if (S.rice >= 30) S.rice -= 30; S.fame += 1; }}]},
 {title:"野武士の残党", desc:"野武士の残党が領地の境に潜んでいる", choices:[
-  {label:"小競り合いで追い払う", run:function(){ S.troops = Math.max(0, S.troops - 10); clampAlloc(); S.gold = Math.min(goldCap(), S.gold + 50); }},
+  {label:"小競り合いで追い払う", run:function(){ S.troops = Math.max(0, S.troops - 10 * Math.max(1, Math.round(troopScale()))); clampAlloc(); S.gold = Math.min(goldCap(), S.gold + 50); }},
   {label:"米60で懐柔する", run:function(){ if (S.rice >= 60) { S.rice -= 60; S.fame += 1; } else { S.gold = Math.min(goldCap(), S.gold + 30); } }}]}
 ];
 var activeTapEvent = null;
@@ -4701,6 +4887,8 @@ function abSkillMods(list) {
   list.forEach(function (it) {
     if (!it.p) return;
     var s = personSkillSum(it.p);
+    var us = uniqueSkillSum(it.p); /* v4.8：固有スキルのパッシブも同じ物差しで合算する */
+    for (var uk in us) { if (uk === "gaugeStart") s.gaugeStart = Math.max(s.gaugeStart || 0, us.gaugeStart); else s[uk] = (s[uk] || 0) + us[uk]; }
     ["atkPct", "defPct", "spdPct", "rangeAdd", "healAura", "selfRegen", "counterPct", "killHealPct", "auraAtk", "auraDef", "auraSpd"].forEach(function (k) { m[k] += (s[k] || 0) * it.w; });
     m.gaugeStart = Math.max(m.gaugeStart, s.gaugeStart || 0);
   });
@@ -4785,7 +4973,7 @@ function formationHTML() {
   var map = formationBackMap();
   var html = '<div class="unit-card"><div class="u-head"><span class="u-name">出撃編成（全軍出撃・最大12部隊）</span></div>' +
     '<p class="empty-note" style="padding:2px 0 4px;">合戦（襲撃の防衛・討伐クエスト・演習）は、保有する全部隊で戦う（兵0の部隊は参加しない）。ここでは各部隊の<b>前衛</b>／<b>後衛</b>だけを切り替える。<b>前衛</b>は敵の通常攻撃を受けやすく、<b>後衛</b>は受けにくい（鉄砲・弓は後衛からでも狙える）。</p>' +
-    '<p class="empty-note" style="padding:0 0 4px;">自軍総戦力 <b>' + fmt(sortieSenryoku()) + '</b>（兵0・大将なしの部隊は含まない。戦力＝兵力を除いた強さ）</p>';
+    '<p class="empty-note" style="padding:0 0 4px;">自軍総戦力 <b>' + fmt(sortiePower()) + '</b>（兵0の部隊は含まない。戦力＝兵力×攻撃係数＋武器攻撃力の、兵力込みの実戦力）</p>';
   S.units.forEach(function (u, i) {
     var cap = u.captainId ? personById(u.captainId) : null;
     var back = unitBack(i, map);
@@ -4811,6 +4999,240 @@ function bindFormation() {
     });
   });
 }
+/* ================= v4.8：固有スキル =================
+   全人物が4つの固有スキルを持つ。スロットの解放は人物レベル連動（Lv1／20／50／100）、
+   スキルレベルは Lv1〜4 で、強化には限界突破素材（breakMat）を消費する。
+   剣豪6人は専用セット、汎用・浪人はパターン抽選（生成時に seed から決定的に固定）。
+   巻物スキル（装備層）とは共存し、パッシブは abSkillMods 経由で同じ物差しに合算される */
+var UNIQUE_UNLOCK = [1, 20, 50, 100];
+var UNIQUE_UP_COST = [0, 1, 2, 4]; /* index = 現在のスキルLv（Lv1→2：1個／Lv2→3：2個／Lv3→4：4個） */
+function pctS(x) { return Math.round(x * 100); }
+var UNIQUE_SKILLS = [
+  { id: "rengeki", name: "連斬", kind: "strike", cdMax: 3, cd0: 3, desc: "複数回斬りつけ、高レベルで毒を付ける", p: [{ hits: 2, mult: 0.85 }, { hits: 2, mult: 0.95 }, { hits: 3, mult: 1.0, poisonChance: 0.35, poisonPct: 0.03, poisonTurns: 3 }, { hits: 3, mult: 1.1, poisonChance: 0.5, poisonPct: 0.03, poisonTurns: 3 }], tx: function (q) { var s = ["威力×" + q.mult.toFixed(2) + "で" + q.hits + "回攻撃"]; if (q.poisonChance) s.push("命中時" + pctS(q.poisonChance) + "%で毒（最大兵力の" + pctS(q.poisonPct) + "%/ターン・" + q.poisonTurns + "ターン）"); return s; } },
+  { id: "issen", name: "一閃", kind: "strike", cdMax: 4, cd0: 3, desc: "一撃に全てを込める大技", p: [{ mult: 2.2 }, { mult: 2.5 }, { mult: 2.8 }, { mult: 3.2 }], tx: function (q) { return ["威力×" + q.mult.toFixed(2) + "の単体攻撃"]; } },
+  { id: "nagiharai", name: "薙ぎ払い", kind: "strike", cdMax: 4, cd0: 3, desc: "敵全体を薙ぎ払い、守りを崩す", p: [{ mult: 0.9, allFoes: true }, { mult: 1.0, allFoes: true, defDownPct: 0.15, defDownTurns: 2 }, { mult: 1.1, allFoes: true, defDownPct: 0.15, defDownTurns: 2 }, { mult: 1.25, allFoes: true, defDownPct: 0.2, defDownTurns: 2 }], tx: function (q) { var s = ["敵全体に威力×" + q.mult.toFixed(2)]; if (q.defDownPct) s.push("命中した敵に防御低下" + pctS(q.defDownPct) + "%（" + q.defDownTurns + "ターン）"); return s; } },
+  { id: "kyusho", name: "急所突き", kind: "strike", cdMax: 3, cd0: 3, desc: "守りを貫く一突き", p: [{ mult: 1.5, ignoreDefPct: 0.3 }, { mult: 1.7, ignoreDefPct: 0.4 }, { mult: 1.9, ignoreDefPct: 0.5 }, { mult: 2.1, ignoreDefPct: 0.6 }], tx: function (q) { return ["威力×" + q.mult.toFixed(2) + "／相手の防御を" + pctS(q.ignoreDefPct) + "%無視"]; } },
+  { id: "kyuketsu", name: "吸血", kind: "strike", cdMax: 3, cd0: 3, desc: "与えたダメージを自らの兵に還す", p: [{ mult: 1.5, vampPct: 0.3 }, { mult: 1.65, vampPct: 0.4 }, { mult: 1.8, vampPct: 0.5 }, { mult: 2.0, vampPct: 0.65 }], tx: function (q) { return ["威力×" + q.mult.toFixed(2) + "／与ダメージの" + pctS(q.vampPct) + "%を回復"]; } },
+  { id: "tsuigeki", name: "追撃", kind: "strike", cdMax: 3, cd0: 3, desc: "撃破すると勢いのまま次を斬り、敵を威圧する", p: [{ mult: 1.5, chaseMult: 1.0 }, { mult: 1.65, chaseMult: 1.1, killAtkDownPct: 0.1, killAtkDownTurns: 2 }, { mult: 1.8, chaseMult: 1.2, killAtkDownPct: 0.12, killAtkDownTurns: 2 }, { mult: 2.0, chaseMult: 1.3, killAtkDownPct: 0.15, killAtkDownTurns: 2 }], tx: function (q) { var s = ["威力×" + q.mult.toFixed(2) + "／撃破すると別の敵へ威力×" + q.chaseMult.toFixed(2) + "で追撃"]; if (q.killAtkDownPct) s.push("撃破時、敵全体に攻撃低下" + pctS(q.killAtkDownPct) + "%（" + q.killAtkDownTurns + "ターン）"); return s; } },
+  { id: "shippu", name: "疾風", kind: "strike", cdMax: 2, cd0: 2, desc: "短い間合いで斬り込み、相手の俊敏を下げる", p: [{ mult: 1.25, hits: 1, agiDown: 6 }, { mult: 1.4, hits: 1, agiDown: 8 }, { mult: 1.55, hits: 2, agiDown: 10 }, { mult: 1.7, hits: 2, agiDown: 12 }], tx: function (q) { return ["威力×" + q.mult.toFixed(2) + (q.hits > 1 ? "で" + q.hits + "回攻撃" : "") + "／命中した相手の俊敏−" + q.agiDown]; } },
+  { id: "sutemi", name: "捨て身", kind: "strike", cdMax: 4, cd0: 3, desc: "自らの兵を削り、火をまとう一撃を放つ", p: [{ mult: 2.6, selfDmgPct: 0.1, burnPct: 0.03, burnTurns: 2 }, { mult: 3.0, selfDmgPct: 0.1, burnPct: 0.04, burnTurns: 2 }, { mult: 3.4, selfDmgPct: 0.1, burnPct: 0.04, burnTurns: 2 }, { mult: 3.9, selfDmgPct: 0.1, burnPct: 0.05, burnTurns: 2 }], tx: function (q) { return ["自分の兵を最大の" + pctS(q.selfDmgPct) + "%削り、威力×" + q.mult.toFixed(2) + "／命中した敵に火傷（最大兵力の" + pctS(q.burnPct) + "%/ターン・" + q.burnTurns + "ターン）"]; } },
+  { id: "iyashi", name: "癒し", kind: "heal", cdMax: 3, cd0: 3, desc: "最も傷ついた味方を癒す", p: [{ power: 0.16 }, { power: 0.2 }, { power: 0.24, cleanse: true }, { power: 0.29, cleanse: true }], tx: function (q) { var s = ["最も傷ついた味方を最大兵力の" + pctS(q.power) + "%回復"]; if (q.cleanse) s.push("回復した味方の状態異常を解除"); return s; } },
+  { id: "kobu", name: "鼓舞", kind: "support", cdMax: 4, cd0: 3, desc: "味方全体の攻撃を底上げする", p: [{ buffKey: "atkUp", buffPct: 0.1, buffTurns: 2 }, { buffKey: "atkUp", buffPct: 0.13, buffTurns: 2 }, { buffKey: "atkUp", buffPct: 0.16, buffTurns: 3 }, { buffKey: "atkUp", buffPct: 0.2, buffTurns: 3 }], tx: function (q) { return ["味方全体に鼓舞：攻撃+" + pctS(q.buffPct) + "%（" + q.buffTurns + "ターン）"]; } },
+  { id: "idaten", name: "韋駄天", kind: "support", cdMax: 4, cd0: 3, desc: "味方全体の足を速くする", p: [{ buffKey: "agiUp", buffPct: 0.12, buffTurns: 2 }, { buffKey: "agiUp", buffPct: 0.16, buffTurns: 2 }, { buffKey: "agiUp", buffPct: 0.2, buffTurns: 3 }, { buffKey: "agiUp", buffPct: 0.25, buffTurns: 3 }], tx: function (q) { return ["味方全体に韋駄天：俊敏+" + pctS(q.buffPct) + "%（" + q.buffTurns + "ターン）"]; } },
+  { id: "saiki", name: "再起", kind: "support", cdMax: 5, cd0: 3, desc: "潰走寸前の味方を立て直す", p: [{ power: 0.35 }, { power: 0.42 }, { power: 0.5 }, { power: 0.58 }], tx: function (q) { return ["最も傷ついた味方を最大兵力の" + pctS(q.power) + "%回復し、状態異常を全て解除"]; } },
+  { id: "hangeki", name: "反撃", kind: "passive", desc: "受けたダメージの一部を返す", p: [{ counterPct: 0.15 }, { counterPct: 0.2 }, { counterPct: 0.25 }, { counterPct: 0.3 }], tx: function (q) { return ["受けたダメージの" + pctS(q.counterPct) + "%を反撃"]; } },
+  { id: "kaihi", name: "回避", kind: "passive", desc: "直接攻撃をかわすことがある", p: [{ dodgePct: 0.08 }, { dodgePct: 0.11 }, { dodgePct: 0.14 }, { dodgePct: 0.18 }], tx: function (q) { return ["直接攻撃を" + pctS(q.dodgePct) + "%の確率で回避"]; } },
+  { id: "teppeki", name: "鉄壁", kind: "passive", desc: "部隊の守りを固める", p: [{ defPct: 0.06 }, { defPct: 0.09 }, { defPct: 0.12 }, { defPct: 0.16 }], tx: function (q) { return ["部隊の防御+" + pctS(q.defPct) + "%"]; } },
+  { id: "shikku", name: "疾駆", kind: "passive", desc: "部隊の機動力を上げる", p: [{ spdPct: 0.08 }, { spdPct: 0.12 }, { spdPct: 0.16 }, { spdPct: 0.2 }], tx: function (q) { return ["部隊の俊敏+" + pctS(q.spdPct) + "%"]; } },
+  { id: "kijin", name: "鬼神", kind: "passive", desc: "部隊の攻撃を底上げする", p: [{ atkPct: 0.06 }, { atkPct: 0.09 }, { atkPct: 0.12 }, { atkPct: 0.16 }], tx: function (q) { return ["部隊の攻撃+" + pctS(q.atkPct) + "%"]; } },
+  { id: "sanbo", name: "参謀", kind: "passive", desc: "全軍の攻守を底上げする", p: [{ auraAtk: 0.03, auraDef: 0.03 }, { auraAtk: 0.04, auraDef: 0.04 }, { auraAtk: 0.05, auraDef: 0.05 }, { auraAtk: 0.07, auraDef: 0.07 }], tx: function (q) { return ["味方全体の攻撃+" + pctS(q.auraAtk) + "%／防御+" + pctS(q.auraDef) + "%"]; } },
+  { id: "fukutsu", name: "不屈", kind: "passive", desc: "追い詰められるほど攻守が増す", p: [{ fukutsuPct: 0.15 }, { fukutsuPct: 0.2 }, { fukutsuPct: 0.25 }, { fukutsuPct: 0.32 }], tx: function (q) { return ["自部隊の兵力が半分以下になると、攻撃・防御+" + pctS(q.fukutsuPct) + "%"]; } },
+  { id: "sente", name: "先手", kind: "passive", desc: "アクティブの初回発動が早まる", p: [{ gaugeStart: 8 }, { gaugeStart: 14 }, { gaugeStart: 20 }, { gaugeStart: 28 }], tx: function (q) { return ["アクティブスキルの初回発動が早まる（先手値" + q.gaugeStart + "）"]; } },
+  { id: "rensen", name: "連戦", kind: "passive", desc: "撃破の勢いで兵を立て直す", p: [{ killHealPct: 0.05 }, { killHealPct: 0.08 }, { killHealPct: 0.11 }, { killHealPct: 0.15 }], tx: function (q) { return ["敵を撃破すると最大兵力の" + pctS(q.killHealPct) + "%を回復"]; } },
+  { id: "tesshin", name: "鉄心", kind: "passive", desc: "状態異常を跳ね除ける", p: [{ tesshinPct: 0.3 }, { tesshinPct: 0.45 }, { tesshinPct: 0.6 }, { tesshinPct: 0.8 }], tx: function (q) { return ["状態異常を" + pctS(q.tesshinPct) + "%の確率で防ぐ"]; } }
+];
+function uniqueSkillDef(id) { for (var i = 0; i < UNIQUE_SKILLS.length; i++) if (UNIQUE_SKILLS[i].id === id) return UNIQUE_SKILLS[i]; return null; }
+function uniqueParams(d, lv) { return d.p[Math.max(1, Math.min(4, lv)) - 1] || {}; }
+function uniqueEffectText(d, lv) { return d.tx(uniqueParams(d, lv)); }
+var SWORDSMAN_UNIQUE = {
+  "塚原卜伝": ["issen", "sente", "tesshin", "rengeki"],
+  "上泉信綱": ["nagiharai", "hangeki", "sente", "teppeki"],
+  "宮本武蔵": ["rengeki", "kyusho", "fukutsu", "shikku"],
+  "佐々木小次郎": ["shippu", "kyusho", "sente", "kaihi"],
+  "柳生宗矩": ["issen", "tesshin", "sanbo", "teppeki"],
+  "伊藤一刀斎": ["issen", "sutemi", "kijin", "fukutsu"]
+};
+var UNIQUE_PATTERNS = [
+  ["rengeki", "teppeki", "hangeki", "shikku"], ["issen", "kijin", "sente", "teppeki"],
+  ["nagiharai", "sanbo", "teppeki", "rensen"], ["kyusho", "shikku", "kaihi", "sente"],
+  ["kyuketsu", "fukutsu", "hangeki", "teppeki"], ["tsuigeki", "kijin", "rensen", "shikku"],
+  ["shippu", "kaihi", "sente", "rengeki"], ["sutemi", "kijin", "fukutsu", "hangeki"],
+  ["iyashi", "teppeki", "sanbo", "tesshin"], ["kobu", "sanbo", "teppeki", "rensen"],
+  ["idaten", "shikku", "kaihi", "shippu"], ["saiki", "tesshin", "teppeki", "sanbo"],
+  ["rengeki", "kyusho", "sente", "kaihi"], ["issen", "sutemi", "fukutsu", "kijin"],
+  ["nagiharai", "kobu", "sanbo", "hangeki"], ["kyuketsu", "iyashi", "tesshin", "fukutsu"],
+  ["shippu", "rengeki", "shikku", "sente"], ["kyusho", "issen", "kijin", "tesshin"],
+  ["tsuigeki", "hangeki", "teppeki", "rensen"], ["sutemi", "kyuketsu", "fukutsu", "kijin"],
+  ["kobu", "idaten", "sanbo", "shikku"], ["iyashi", "saiki", "tesshin", "sanbo"],
+  ["nagiharai", "shippu", "kaihi", "sente"], ["rengeki", "kobu", "hangeki", "rensen"]
+];
+function ensureUnique(p) {
+  if (!p) return;
+  if (Array.isArray(p.unique) && p.unique.length === 4 && p.unique.every(function (e) { return e && uniqueSkillDef(e.id); })) return;
+  var set = null;
+  if (p.special && SWORDSMAN_UNIQUE[p.name]) set = SWORDSMAN_UNIQUE[p.name];
+  else { var rng = seededRng(((p.seed || 1) * 7 + 13) % 2147483646 + 1); set = UNIQUE_PATTERNS[Math.floor(rng() * UNIQUE_PATTERNS.length)]; }
+  var old = Array.isArray(p.unique) ? p.unique : [];
+  p.unique = set.map(function (id, i) { var o = old[i]; return { id: id, lv: (o && o.id === id && typeof o.lv === "number") ? Math.min(4, Math.max(1, o.lv)) : 1 }; });
+}
+function uniqueUnlocked(p, slot) { return !!p && p.lv >= UNIQUE_UNLOCK[slot]; }
+function uniqueSkillSum(p) {
+  var sum = {};
+  if (!p) return sum;
+  ensureUnique(p);
+  (p.unique || []).forEach(function (e, slot) {
+    if (!e || !uniqueUnlocked(p, slot)) return;
+    var d = uniqueSkillDef(e.id); if (!d || d.kind !== "passive") return;
+    var prm = uniqueParams(d, e.lv);
+    ["atkPct", "defPct", "spdPct", "counterPct", "killHealPct", "auraAtk", "auraDef", "auraSpd"].forEach(function (k) { if (typeof prm[k] === "number") sum[k] = (sum[k] || 0) + prm[k]; });
+    if (typeof prm.gaugeStart === "number") sum.gaugeStart = Math.max(sum.gaugeStart || 0, prm.gaugeStart);
+  });
+  return sum;
+}
+function uniqueTraits(p) {
+  var tr = { dodgePct: 0, fukutsuPct: 0, tesshinPct: 0 };
+  if (!p) return tr;
+  ensureUnique(p);
+  (p.unique || []).forEach(function (e, slot) {
+    if (!e || !uniqueUnlocked(p, slot)) return;
+    var d = uniqueSkillDef(e.id); if (!d || d.kind !== "passive") return;
+    var prm = uniqueParams(d, e.lv);
+    if (prm.dodgePct) tr.dodgePct += prm.dodgePct;
+    if (prm.fukutsuPct) tr.fukutsuPct += prm.fukutsuPct;
+    if (prm.tesshinPct) tr.tesshinPct += prm.tesshinPct;
+  });
+  return tr;
+}
+/* 大将の解放済み固有アクティブを、合戦用のスキルリスト（個別クールダウン付き）に変換する */
+function buildUniqueSkillList(cap) {
+  if (!cap) return null;
+  ensureUnique(cap);
+  var sente = Math.floor((uniqueSkillSum(cap).gaugeStart || 0) / 12);
+  var out = [];
+  (cap.unique || []).forEach(function (e, slot) {
+    if (!e || !uniqueUnlocked(cap, slot)) return;
+    var d = uniqueSkillDef(e.id); if (!d || d.kind === "passive") return;
+    var q = uniqueParams(d, e.lv);
+    out.push({ name: d.name, kind: d.kind, unique: d.id, uLv: e.lv, slot: slot, cdMax: d.cdMax, cd: Math.max(1, (d.cd0 || 3) - sente),
+      mult: q.mult || 0, hits: q.hits || 0, allFoes: !!q.allFoes, ignoreDefPct: q.ignoreDefPct || 0,
+      vampPct: q.vampPct || 0, chaseMult: q.chaseMult || 0, selfDmgPct: q.selfDmgPct || 0,
+      agiDown: q.agiDown || 0, defDownPct: q.defDownPct || 0, defDownTurns: q.defDownTurns || 0,
+      burnPct: q.burnPct || 0, burnTurns: q.burnTurns || 0,
+      poisonChance: q.poisonChance || 0, poisonPct: q.poisonPct || 0, poisonTurns: q.poisonTurns || 0,
+      killAtkDownPct: q.killAtkDownPct || 0, killAtkDownTurns: q.killAtkDownTurns || 0,
+      power: q.power || 0, cleanse: !!q.cleanse, buffKey: q.buffKey || null, buffPct: q.buffPct || 0, buffTurns: q.buffTurns || 0 });
+  });
+  return out.length ? out : null;
+}
+/* 合戦ユニットへ固有スキル（回避・不屈・鉄心とアクティブ列）を装着する。大将は全額、副将は×0.4 */
+function attachUniqueCombat(u) {
+  var cap = u.person; if (!cap) return;
+  var vices = (u.viceIds || []).map(function (id) { return id ? personById(id) : null; });
+  var tr = uniqueTraits(cap);
+  var dodge = tr.dodgePct, fuk = tr.fukutsuPct, tes = tr.tesshinPct;
+  vices.forEach(function (v) { if (v && !isInjured(v)) { var vt = uniqueTraits(v); dodge += vt.dodgePct * VICE_RATIO; fuk += vt.fukutsuPct * VICE_RATIO; tes += vt.tesshinPct * VICE_RATIO; } });
+  u.dodgePct = Math.min(0.35, (u.dodgePct || 0) + dodge);
+  u.fukutsuPct = Math.min(0.45, fuk);
+  u.tesshinPct = Math.min(0.9, tes);
+  u.skillList = buildUniqueSkillList(cap);
+}
+function uniqueDetailHTML(p, slot) {
+  var e = (p.unique || [])[slot]; if (!e) return "";
+  var d = uniqueSkillDef(e.id); if (!d) return "";
+  var unl = uniqueUnlocked(p, slot);
+  var kindName = d.kind === "strike" ? "アクティブ（攻撃）" : d.kind === "heal" ? "アクティブ（回復）" : d.kind === "support" ? "アクティブ（支援）" : "パッシブ";
+  var html = '<div class="skd-row"><span class="skd-lab">種別</span><span>' + kindName + ' ※固有スキル</span></div>' +
+    '<div class="skd-row"><span class="skd-lab">説明</span><span>' + esc(d.desc) + '</span></div>' +
+    '<div class="skd-head">現在の効果' + (unl ? '（Lv' + e.lv + '）' : '') + '</div>' +
+    '<ul class="skd-list">' + (unl ? uniqueEffectText(d, e.lv) : ["未解放（人物Lv" + UNIQUE_UNLOCK[slot] + "で解放）"]).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ul>';
+  if (unl && e.lv < 4) html += '<div class="skd-head">次のレベルの効果（Lv' + (e.lv + 1) + '）</div><ul class="skd-list">' + uniqueEffectText(d, e.lv + 1).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ul>';
+  if (d.kind !== "passive") html += '<div class="skd-row"><span class="skd-lab">発動条件</span><span>大将の時のみ、クールダウン明けに自動発動（回復・支援は必要な場面でのみ選ばれる）</span></div>' +
+    '<div class="skd-row"><span class="skd-lab">クールダウン</span><span>' + d.cdMax + 'ターン</span></div>';
+  else html += '<div class="skd-row"><span class="skd-lab">発動条件</span><span>部隊にいる間つねに有効（副将の時は×0.4）</span></div>';
+  html += '<div class="skd-head">解放・強化条件</div>' +
+    '<div class="skd-row"><span class="skd-lab">解放条件</span><span>人物Lv' + UNIQUE_UNLOCK[slot] + '（現在 Lv' + p.lv + (unl ? '・解放済み' : '・未解放') + '）</span></div>';
+  if (unl) {
+    if (e.lv >= 4) html += '<div class="skd-row"><span class="skd-lab">強化</span><span>最大レベル（Lv4）に到達済み</span></div>';
+    else {
+      var cost = UNIQUE_UP_COST[e.lv];
+      var own = S.items.breakMat || 0;
+      html += '<div class="skd-row"><span class="skd-lab">強化</span><span>限界突破素材 ×' + cost + '（所持 ' + own + '）で Lv' + (e.lv + 1) + ' に強化できる<br /><button class="btn btn-small btn-gold" data-uq-up="' + p.id + ':' + slot + '"' + (own >= cost ? '' : ' disabled') + '>限界突破素材×' + cost + 'で強化する</button></span></div>';
+    }
+  }
+  return html;
+}
+function upgradeUniqueSkill(pid, slot) {
+  var p = personById(pid); if (!p) return;
+  ensureUnique(p);
+  var e = (p.unique || [])[slot]; if (!e) return;
+  if (!uniqueUnlocked(p, slot)) { toast("まだ解放されていない"); return; }
+  if (e.lv >= 4) { toast("最大レベルだ"); return; }
+  var cost = UNIQUE_UP_COST[e.lv];
+  if ((S.items.breakMat || 0) < cost) { toast("限界突破素材が足りない（" + cost + "個必要）"); return; }
+  S.items.breakMat -= cost;
+  e.lv++;
+  var d = uniqueSkillDef(e.id);
+  addLog(p.name + "の固有スキル「" + (d ? d.name : e.id) + "」が Lv" + e.lv + " に強化された（限界突破素材×" + cost + "）。");
+  toast((d ? d.name : e.id) + " Lv" + e.lv + " に強化！");
+  openPersonDetail(pid);
+  renderAll(); save();
+}
+
+/* ================= v4.8：状態異常 =================
+   atkDown 攻撃低下／defDown 防御低下／burn 火傷（継続ダメ）／poison 毒（継続ダメ）を「悪い状態」、
+   atkUp 鼓舞／agiUp 韋駄天を「良い状態」として u.status に { pct, turns } で持つ。
+   残りターンはラウンド開始時に進み、継続ダメージもそこで入る。鉄心持ちは悪い状態を確率で防ぐ */
+var STATUS_DEFS = {
+  atkDown: { name: "攻撃低下", icon: "攻↓", bad: true },
+  defDown: { name: "防御低下", icon: "守↓", bad: true },
+  burn: { name: "火傷", icon: "火傷", bad: true, dot: true },
+  poison: { name: "毒", icon: "毒", bad: true, dot: true },
+  atkUp: { name: "鼓舞", icon: "攻↑", bad: false },
+  agiUp: { name: "韋駄天", icon: "俊↑", bad: false }
+};
+function abApplyStatus(u, key, pct, turns, src) {
+  if (!u || !u.alive) return;
+  var def = STATUS_DEFS[key]; if (!def) return;
+  if (def.bad && (u.tesshinPct || 0) > 0 && Math.random() < u.tesshinPct) { abLog(u.name + "は鉄心で「" + def.name + "」を防いだ！"); return; }
+  if (!u.status) u.status = {};
+  var cur = u.status[key];
+  if (!cur || pct >= cur.pct) u.status[key] = { pct: pct, turns: turns };
+  else u.status[key].turns = Math.max(cur.turns, turns);
+  abLog(u.name + "に「" + def.name + "」が付いた（" + turns + "ターン）");
+}
+function abCleanse(u) {
+  if (!u || !u.status) return;
+  var removed = [];
+  for (var k in u.status) if (STATUS_DEFS[k] && STATUS_DEFS[k].bad) { removed.push(STATUS_DEFS[k].name); delete u.status[k]; }
+  if (removed.length) abLog(u.name + "の状態異常（" + removed.join("・") + "）が解けた。");
+}
+function abStatusTick() {
+  if (!AB) return;
+  AB.units.forEach(function (u) {
+    if (!u.alive || !u.status) return;
+    ["burn", "poison"].forEach(function (k) {
+      var s = u.status[k];
+      if (s && u.alive) {
+        var dmg = Math.max(1, Math.round(u.max * s.pct));
+        u.troops -= dmg;
+        if (!AB.silent) abFloat(u, "−" + fmt(dmg), false);
+        abLog(u.name + "は" + STATUS_DEFS[k].name + "で " + fmt(dmg) + " のダメージを受けた。");
+        if (u.troops <= 0) abKill(u, null);
+      }
+    });
+    if (!u.alive) return;
+    for (var k2 in u.status) {
+      u.status[k2].turns--;
+      if (u.status[k2].turns <= 0) { abLog(u.name + "の「" + STATUS_DEFS[k2].name + "」が解けた。"); delete u.status[k2]; }
+    }
+  });
+}
+function abEffAgi(u) {
+  var m = 1;
+  if (u.status && u.status.agiUp) m += u.status.agiUp.pct;
+  return (u.agi || 0) * m;
+}
+function abStatusHTML(u) {
+  if (!u.status) return "";
+  var out = "";
+  for (var k in u.status) {
+    var def = STATUS_DEFS[k]; if (!def) continue;
+    out += '<span class="ab-status-chip' + (def.bad ? "" : " buff") + '">' + def.icon + " " + u.status[k].turns + "</span>";
+  }
+  if ((u.stun || 0) > 0) out += '<span class="ab-status-chip">縛</span>';
+  return out;
+}
+
 /* 部隊の固有スキル：大将の覚えたスキル（巻物30種）から戦闘用を1つ選ぶ。無ければ性格ごとの戦法 */
 function abPickSkill(cap) {
   var defs = [];
@@ -5041,8 +5463,8 @@ function abLaunch(cfg) {
     u.atk = Math.round(u.atk * (1 + aAtk)); u.def = Math.round(u.def * (1 + aDef));
     u.agi = Math.max(1, Math.round(u.agi * (1 + aSpd)));
   });
-  cfg.allies.forEach(function (u) { u.cd = u.skill.cd; u.agiBase = u.agi; u.stun = 0; });
-  cfg.enemies.forEach(function (u) { u.cd = u.skill.cd; u.agiBase = u.agi; u.stun = 0; });
+  cfg.allies.forEach(function (u) { u.cd = u.skill.cd; u.agiBase = u.agi; u.stun = 0; u.status = {}; if (u.person && !u.skillList) attachUniqueCombat(u); });
+  cfg.enemies.forEach(function (u) { u.cd = u.skill.cd; u.agiBase = u.agi; u.stun = 0; if (!u.status) u.status = {}; });
   AB = {
     mode: cfg.mode, clan: cfg.clan || "", quest: cfg.quest || null,
     units: cfg.allies.concat(cfg.enemies), round: 1, order: [], orderIdx: 0, nowUnit: null,
@@ -5097,7 +5519,7 @@ function abRenderUnits() {
     u.el.classList.toggle("dead", !u.alive);
     if (u._hpEl) u._hpEl.style.width = Math.max(0, u.troops / u.max * 100) + "%";
     if (u._numEl) u._numEl.textContent = "兵 " + fmt(Math.max(0, Math.round(u.troops))) + "／" + fmt(u.max);
-    if (u._statEl) u._statEl.innerHTML = "俊敏" + u.agi + "・" + esc(u.wtype) + (u.alive ? ' <span class="ab-cd">' + esc(u.skill.name) + (u.cd > 0 ? " あと" + u.cd : " 発動可") + "</span>" : "");
+    if (u._statEl) u._statEl.innerHTML = "俊敏" + Math.round(abEffAgi(u)) + "・" + esc(u.wtype) + (u.alive ? ' <span class="ab-cd">' + esc(u.skill.name) + (u.cd > 0 ? " あと" + u.cd : " 発動可") + "</span>" + abStatusHTML(u) : "");
   });
 }
 function abRenderOrder() {
@@ -5125,6 +5547,7 @@ function abSetSpeed(sp, silent) {
 function abBeginRound() {
   if (!AB || AB.over) return;
   if (AB.round > AB_MAX_ROUND) { abTimeout(); return; }
+  abStatusTick(); /* v4.8：状態異常の継続ダメージと残りターン処理 */
   /* ラウンド開始時の持続回復：再生・癒しの陣（周囲） */
   AB.units.forEach(function (u) {
     if (!u.alive || u.side !== "ally") return;
@@ -5136,7 +5559,7 @@ function abBeginRound() {
       if (amt > 0) { u.troops += amt; if (!AB.silent) abFloat(u, "+" + fmt(amt), true); }
     }
   });
-  AB.order = AB.units.filter(function (u) { return u.alive; }).sort(function (a, b) { return b.agi - a.agi; });
+  AB.order = AB.units.filter(function (u) { return u.alive; }).sort(function (a, b) { return abEffAgi(b) - abEffAgi(a); });
   AB.orderIdx = 0;
   AB.nowUnit = null;
   abLogRound(AB.round);
@@ -5188,8 +5611,15 @@ function abTypeMul(a, d) {
 }
 function abDamage(att, def) {
   var blend = att.troops * 0.6 + att.max * 0.4;
-  var raw = blend * (0.22 + att.atk * 0.00018 + att.wAtk * 0.0001);
-  var mit = 1 / (1 + Math.max(0, def.def) * 0.0038);
+  /* v4.8：状態異常（攻撃低下・鼓舞・防御低下）／不屈（兵力半分以下で攻・守増）／急所の防御無視を実効値に反映する */
+  var atkV = att.atk, defV = Math.max(0, def.def);
+  if (att.status) { if (att.status.atkUp) atkV *= 1 + att.status.atkUp.pct; if (att.status.atkDown) atkV *= 1 - att.status.atkDown.pct; }
+  if ((att.fukutsuPct || 0) > 0 && att.troops <= att.max * 0.5) atkV *= 1 + att.fukutsuPct;
+  if (def.status && def.status.defDown) defV *= 1 - def.status.defDown.pct;
+  if ((def.fukutsuPct || 0) > 0 && def.troops <= def.max * 0.5) defV *= 1 + def.fukutsuPct;
+  if (att._ignoreDef) defV *= 1 - att._ignoreDef;
+  var raw = blend * (0.22 + atkV * 0.00018 + att.wAtk * 0.0001);
+  var mit = 1 / (1 + Math.max(0, defV) * 0.0038);
   return Math.max(1, Math.round(raw * mit * abTypeMul(att.wtype, def.wtype) * rand(0.9, 1.1)));
 }
 function abPickTarget(att, foes) {
@@ -5274,12 +5704,12 @@ function abDealDamage(att, def, dmg) {
   if ((def.dodgePct || 0) > 0 && Math.random() < def.dodgePct) {
     abFloat(def, "回避", false);
     abLog(def.name + "は攻撃を回避した！");
-    return;
+    return 0;
   }
   def.troops -= dmg;
   abFloat(def, "−" + fmt(dmg), false);
   abHitAnim(def);
-  if (def.troops <= 0) { abKill(def, att); return; }
+  if (def.troops <= 0) { abKill(def, att); return dmg; }
   /* v4.4：命中時効果（魔物の毒糸など）：生存した相手の俊敏を確率で下げる */
   if (att && att.alive && (att.onHitAgiDown || 0) > 0 && Math.random() < (att.onHitChance !== undefined ? att.onHitChance : 1)) {
     abApplyAgiDown(def, att.onHitAgiDown);
@@ -5291,6 +5721,7 @@ function abDealDamage(att, def, dmg) {
     abFloat(att, "−" + fmt(ref), false);
     if (att.troops <= 0) abKill(att, def);
   }
+  return dmg;
 }
 function abNormalAct(u) {
   var foes = AB.units.filter(function (x) { return x.side !== u.side && x.alive; });
@@ -5308,8 +5739,8 @@ function abNormalAct(u) {
   }
 }
 function abSkillAct(u) {
-  var sk = u.skill;
-  u.cd = sk.cdMax;
+  var sk = u._actSkill || u.skill;
+  if (u._actSkill) sk.cd = sk.cdMax; else u.cd = sk.cdMax;
   if (sk.kind === "heal") {
     var allies = AB.units.filter(function (x) { return x.side === u.side && x.alive; });
     allies.sort(function (a, b) { return (a.troops / a.max) - (b.troops / b.max); });
@@ -5320,27 +5751,76 @@ function abSkillAct(u) {
     t.troops += amt;
     abFloat(t, "+" + fmt(amt), true);
     abLog(u.name + "のスキル「" + sk.name + "」！ " + t.name + "が " + fmt(amt) + " 回復。");
+    if (sk.cleanse) abCleanse(t);
+  } else if (sk.kind === "support") {
+    abCutin(u, sk.name);
+    if (sk.buffKey) {
+      /* 鼓舞・韋駄天：味方全体にバフ状態を付ける */
+      AB.units.forEach(function (o) { if (o.side === u.side && o.alive) abApplyStatus(o, sk.buffKey, sk.buffPct, sk.buffTurns, u); });
+      abLog(u.name + "のスキル「" + sk.name + "」！ 味方全体に「" + STATUS_DEFS[sk.buffKey].name + "」が付いた。");
+    } else {
+      /* 再起：最も傷ついた味方を大きく回復し、状態異常を解除する */
+      var allies2 = AB.units.filter(function (x) { return x.side === u.side && x.alive; });
+      allies2.sort(function (a, b) { return (a.troops / a.max) - (b.troops / b.max); });
+      var t2 = allies2[0];
+      if (!t2) return;
+      var amt2 = Math.min(t2.max - t2.troops, Math.max(1, Math.round(t2.max * (sk.power || 0.35))));
+      t2.troops += amt2;
+      abFloat(t2, "+" + fmt(amt2), true);
+      abLog(u.name + "のスキル「" + sk.name + "」！ " + t2.name + "が " + fmt(amt2) + " 回復し、立て直した。");
+      abCleanse(t2);
+    }
   } else {
     var foes = AB.units.filter(function (x) { return x.side !== u.side && x.alive; });
     if (!foes.length) return;
     abCutin(u, sk.name);
-    /* v4.4：複数回攻撃（hits）と命中後の追加効果（俊敏低下・行動不能）に対応。
-       hits の無い通常スキル・戦法は従来どおり1回攻撃・追加効果なし */
-    var hits = Math.max(1, sk.hits || 1);
-    for (var hi = 0; hi < hits; hi++) {
-      var tgt = abPickTarget(u, AB.units.filter(function (x) { return x.side !== u.side; }));
-      if (!tgt) break;
-      var dmg = Math.round(abDamage(u, tgt) * (sk.mult || 1.6));
-      abLog(u.name + "の" + (sk.tactic ? "戦法" : "スキル") + "「" + sk.name + "」！ " + tgt.name + "に −" + fmt(dmg) + "。" + (hits > 1 ? "（" + (hi + 1) + "撃目）" : ""));
-      abDealDamage(u, tgt, dmg);
+    /* 捨て身：発動時に自分の兵を削る（最低1は残る） */
+    if ((sk.selfDmgPct || 0) > 0 && u.troops > 1) {
+      var sd = Math.min(u.troops - 1, Math.round(u.max * sk.selfDmgPct));
+      if (sd > 0) { u.troops -= sd; abFloat(u, "−" + fmt(sd), false); abLog(u.name + "は捨て身で自ら " + fmt(sd) + " の兵を削った。"); }
+    }
+    if (sk.ignoreDefPct) u._ignoreDef = sk.ignoreDefPct;
+    var dealt = 0, chased = false;
+    function hitOne(tgt, mult, label) {
+      var dmg = Math.round(abDamage(u, tgt) * mult);
+      abLog(u.name + "の" + (sk.tactic ? "戦法" : "スキル") + "「" + sk.name + "」！ " + tgt.name + "に −" + fmt(dmg) + "。" + (label || ""));
+      var d = abDealDamage(u, tgt, dmg) || 0;
+      dealt += d;
       if (tgt.alive) {
         if ((sk.agiDown || 0) > 0) abApplyAgiDown(tgt, sk.agiDown);
         if ((sk.stunChance || 0) > 0 && Math.random() < sk.stunChance) {
           tgt.stun = Math.max(tgt.stun || 0, 1);
           abLog(tgt.name + "は糸に縛られた！（次の行動ができない）");
         }
+        if ((sk.defDownPct || 0) > 0) abApplyStatus(tgt, "defDown", sk.defDownPct, sk.defDownTurns || 2, u);
+        if ((sk.burnPct || 0) > 0) abApplyStatus(tgt, "burn", sk.burnPct, sk.burnTurns || 2, u);
+        if ((sk.poisonChance || 0) > 0 && Math.random() < sk.poisonChance) abApplyStatus(tgt, "poison", sk.poisonPct, sk.poisonTurns || 3, u);
+      } else {
+        /* 撃破時：追撃（もう一撃）と威圧（敵全体の攻撃低下） */
+        if ((sk.killAtkDownPct || 0) > 0) AB.units.forEach(function (o) { if (o.side !== u.side && o.alive) abApplyStatus(o, "atkDown", sk.killAtkDownPct, sk.killAtkDownTurns || 2, u); });
+        if ((sk.chaseMult || 0) > 0 && !chased) {
+          chased = true;
+          var next = abPickTarget(u, AB.units.filter(function (x) { return x.side !== u.side; }));
+          if (next && u.alive) hitOne(next, sk.chaseMult, "（追撃）");
+        }
       }
-      if (!u.alive) break;
+    }
+    if (sk.allFoes) {
+      foes.slice().forEach(function (tgt) { if (tgt.alive && u.alive) hitOne(tgt, sk.mult || 1.6, ""); });
+    } else {
+      var hits = Math.max(1, sk.hits || 1);
+      for (var hi = 0; hi < hits; hi++) {
+        var tgt = abPickTarget(u, AB.units.filter(function (x) { return x.side !== u.side; }));
+        if (!tgt) break;
+        hitOne(tgt, sk.mult || 1.6, hits > 1 ? "（" + (hi + 1) + "撃目）" : "");
+        if (!u.alive) break;
+      }
+    }
+    u._ignoreDef = 0;
+    /* 吸血：与えたダメージの一部を自分の兵に還す */
+    if ((sk.vampPct || 0) > 0 && dealt > 0 && u.alive) {
+      var vamp = Math.min(u.max - u.troops, Math.round(dealt * sk.vampPct));
+      if (vamp > 0) { u.troops += vamp; abFloat(u, "+" + fmt(vamp), true); abLog(u.name + "は吸血で " + fmt(vamp) + " 回復した。"); }
     }
   }
   if (!AB.silent && u.person) playVoice(u.person, 4);
@@ -5349,6 +5829,31 @@ function abAct(u) {
   abMarkActing(u);
   /* v4.4：行動不能（糸縛りなど）。クールダウンは進めずにターンを終える */
   if ((u.stun || 0) > 0) { u.stun--; abLog(u.name + "は縛られて動けない！"); return; }
+  /* v4.8：固有スキル（複数アクティブ）。回復・支援は必要な場面でのみ選び、他はスロット順に最初に撃てる攻撃技を使う。
+     各アクティブは個別クールダウンを持ち、自分の行動のたびに進む */
+  if (u.skillList && u.skillList.length) {
+    var pick = null;
+    for (var i = 0; i < u.skillList.length; i++) {
+      var e = u.skillList[i];
+      if (e.cd > 0) continue;
+      if (e.kind === "heal") { if (AB.units.some(function (x) { return x.side === u.side && x.alive && x.troops < x.max * 0.85; })) { pick = e; break; } }
+      else if (e.kind === "support") {
+        if (e.buffKey) { if (!(u.status && u.status[e.buffKey])) { pick = e; break; } }
+        else if (AB.units.some(function (x) { return x.side === u.side && x.alive && x.troops < x.max * 0.6; })) { pick = e; break; }
+      }
+      else { pick = e; break; }
+    }
+    u.skillList.forEach(function (e2) { if (e2 !== pick && e2.cd > 0) e2.cd--; });
+    if (pick) {
+      u._actSkill = pick;
+      abSkillAct(u);
+      u._actSkill = null;
+      u.cd = Math.min.apply(null, u.skillList.map(function (e3) { return e3.cd; }));
+      return;
+    }
+    abNormalAct(u);
+    return;
+  }
   if (u.cd <= 0 && u.skill) abSkillAct(u);
   else { if (u.cd > 0) u.cd--; abNormalAct(u); }
 }
@@ -5383,6 +5888,7 @@ function abSkip() {
   if (AB) { AB.silent = false; abRenderUnits(); abRenderOrder(); }
 }
 function abBeginRoundSilent() {
+  abStatusTick(); /* v4.8：スキップ時も状態異常は同じ規則で処理する */
   /* スキップ時もラウンド開始の回復は同じ規則で適用する（演出だけ省く） */
   AB.units.forEach(function (u) {
     if (!u.alive || u.side !== "ally") return;
@@ -5391,7 +5897,7 @@ function abBeginRoundSilent() {
     var rate = (u.selfRegen || 0) + auraHeal;
     if (rate > 0) u.troops = Math.min(u.max, u.troops + Math.round(u.max * rate));
   });
-  AB.order = AB.units.filter(function (u) { return u.alive; }).sort(function (a, b) { return b.agi - a.agi; });
+  AB.order = AB.units.filter(function (u) { return u.alive; }).sort(function (a, b) { return abEffAgi(b) - abEffAgi(a); });
   AB.orderIdx = 0;
 }
 /* ---- 決着と精算 ---- */
@@ -5542,6 +6048,8 @@ function abSettleQuest(win, headline) {
     var loot = Math.round(AB.enMax * 0.25);
     S.gold = Math.min(goldCap(), S.gold + loot);
     if (q.fame) S.fame += q.fame;
+    if (q.mat && q.lineage === "monP") S.items.breakMat = (S.items.breakMat || 0) + q.mat;
+    if (q.mat && q.lineage === "monW") S.items.breakMatW = (S.items.breakMatW || 0) + q.mat;
     var xpTxt = [];
     AB.units.forEach(function (u) {
       if (u.side !== "ally" || !u.captainId) return;
@@ -5550,9 +6058,9 @@ function abSettleQuest(win, headline) {
       if (cap) { gainXp(cap, qxp); xpTxt.push(cap.name + " +" + qxp); }
       (u.viceIds || []).forEach(function (vid) { if (vid) gainXp(personById(vid), Math.round(qxp * 0.7)); });
     });
-    html += "<p>鹵獲：金 +" + fmt(loot) + (q.fame ? "／名声 +" + q.fame : "") + "</p>";
+    html += "<p>鹵獲：金 +" + fmt(loot) + (q.fame ? "／名声 +" + q.fame : "") + (q.mat && q.lineage === "monP" ? "／限界突破素材 ×" + q.mat : "") + (q.mat && q.lineage === "monW" ? "／武器限界突破素材 ×" + q.mat : "") + "</p>";
     html += "<p>経験値：" + xpTxt.join("、") + "</p>";
-    addLog("討伐クエスト「" + q.name + "」に勝利。鹵獲 金" + fmt(loot) + (q.fame ? "・名声+" + q.fame : "") + "、兵の損害 −" + fmt(myLoss) + "。");
+    addLog("クエスト「" + q.name + "」に勝利。鹵獲 金" + fmt(loot) + (q.fame ? "・名声+" + q.fame : "") + (q.mat && q.lineage === "monP" ? "・限界突破素材×" + q.mat : "") + (q.mat && q.lineage === "monW" ? "・武器限界突破素材×" + q.mat : "") + "、兵の損害 −" + fmt(myLoss) + "。");
     if (Math.random() < 0.25) { var sd2 = grantScrollRandom("討伐クエストの戦利品"); html += "<p>戦利品：スキルの巻物「" + esc(sd2.name) + "」×1 も得た。</p>"; }
     /* v3.8：ティア追加戦利品。t4＝3種から等確率で1つ追加抽選、t5＝3種から等確率で1つ確定付与 */
     if (q.bonus === "t4" || q.bonus === "t5") {
@@ -5568,7 +6076,7 @@ function abSettleQuest(win, headline) {
         else { var sdT5 = grantScrollRandom("Tier5の戦利品"); gotTxt = "スキルの巻物「" + sdT5.name + "」×1"; gotHtml = "スキルの巻物「" + esc(sdT5.name) + "」×1"; }
       }
       html += "<p>" + (q.bonus === "t4" ? "追加戦利品" : "戦利品") + "：" + gotHtml + " を得た。</p>";
-      addLog("討伐クエスト「" + q.name + "」の" + (q.bonus === "t4" ? "追加戦利品" : "戦利品") + "：" + gotTxt + "。");
+      addLog("クエスト「" + q.name + "」の" + (q.bonus === "t4" ? "追加戦利品" : "戦利品") + "：" + gotTxt + "。");
     }
     toast(q.name + " 勝利！ 金+" + fmt(loot));
     if (firstCap) playVoice(firstCap, 5);
@@ -5580,7 +6088,7 @@ function abSettleQuest(win, headline) {
       (u.viceIds || []).forEach(function (vid) { if (vid) gainXp(personById(vid), Math.round(xp2 * 0.7)); });
     });
     html += "<p>敗れたが、参加した大将・副将には経験値が入った（大将+" + xp2 + "）。</p>";
-    addLog("討伐クエスト「" + q.name + "」に敗れた。兵の損害 −" + fmt(myLoss) + "（経験値+" + xp2 + "は得た）。");
+    addLog("クエスト「" + q.name + "」に敗れた。兵の損害 −" + fmt(myLoss) + "（経験値+" + xp2 + "は得た）。");
     toast(q.name + " 敗北… 兵 −" + fmt(myLoss));
     if (firstCap) playVoice(firstCap, 6);
   }
@@ -5600,8 +6108,10 @@ function abShowRaidBrief(cfg) {
   var A = cfg.allies, E = cfg.enemies;
   var aT = A.reduce(function (t, u) { return t + u.max; }, 0), eT = E.reduce(function (t, u) { return t + u.max; }, 0);
   var aF = A.filter(function (u) { return !u.back; }).length, eF = E.filter(function (u) { return !u.back; }).length;
-  var ratio = eT > 0 ? aT / eT : 0;
-  var odds = ratio >= 1.3 ? "優勢" : ratio >= 0.9 ? "互角" : ratio >= 0.55 ? "劣勢" : "絶望的";
+  var aP = A.reduce(function (t, u) { var su = (u.unitIdx !== undefined) ? S.units[u.unitIdx] : null; return t + (su ? unitEffPower(su) : 0); }, 0);
+  var eP = Math.round(E.reduce(function (t, u) { return t + enemyUnitBattlePower(u); }, 0));
+  var ratio = eP > 0 ? aP / eP : 0;
+  var odds = powerOddsText(ratio);
   $("#abTitle").textContent = "出陣・防衛戦";
   $("#abSub").textContent = "軍議 ― 本編の実部隊で迎え撃つ。結果（兵力の損耗・撃退ボーナス・潰走）はセーブに反映される";
   $("#abBriefGrid").innerHTML =
@@ -5609,8 +6119,8 @@ function abShowRaidBrief(cfg) {
     "<div>敵総兵力 <b>" + fmt(eT) + "</b>（" + E.length + "部隊）</div>" +
     "<div>前衛／後衛 <b>味方 " + aF + "／" + (A.length - aF) + " ・ 敵 " + eF + "／" + (E.length - eF) + "</b></div>" +
     "<div>平均 攻／守 <b>味方 " + abAvg(A, "atk") + "／" + abAvg(A, "def") + " ・ 敵 " + abAvg(E, "atk") + "／" + abAvg(E, "def") + "</b></div>" +
-    "<div>味方総戦力 <b>" + fmt(A.reduce(function (t, u) { var su = (u.unitIdx !== undefined) ? S.units[u.unitIdx] : null; return t + (su ? unitSenryoku(su) : 0); }, 0)) + "</b></div>" +
-    "<div>敵総戦力 <b>" + fmt(Math.round(E.reduce(function (t, u) { return t + abEnemyUnitPower(u); }, 0))) + "</b></div>" +
+    "<div>味方総戦力 <b>" + fmt(aP) + "</b></div>" +
+    "<div>敵総戦力 <b>" + fmt(eP) + "</b></div>" +
     "<div>戦力比 <b>" + ratio.toFixed(2) + "（" + odds + "）</b></div>" +
     "<div>決着 <b>敵全滅か、15ラウンド守り切り（日暮れ）で勝利</b></div>";
   var rows = A.map(function (u) {
@@ -5645,15 +6155,16 @@ function abStartRaid() {
     openLog: S.enemy.clan + "が兵" + fmt(S.enemy.troops) + "で攻めてきた！ 敵を全滅させるか、日暮れ（" + AB_MAX_ROUND + "ラウンド）まで守り切れ。"
   });
 }
-var QUEST_FOE = { nobushi: "野武士", sanzoku: "山賊", moujuu: "大虎", ikki: "一揆勢", sekko: "斥候隊" };
+var QUEST_FOE = { nobushi: "野武士", sanzoku: "山賊", moujuu: "大虎", ikki: "一揆勢", sekko: "斥候隊", kokujin: "国人衆", shinryaku: "侵攻軍", kessen: "決戦軍", ensei1: "野武士", ensei2: "山賊", ensei3: "刺客団", ensei4: "私兵団", ensei5: "精鋭斥候", ensei6: "忍び衆", ensei7: "侵攻軍", ensei8: "決戦軍" };
 function abStartQuest(q, allies) {
-  var comp = abComposeQuestEnemies(q, QUEST_FOE[q.id] || "敵勢");
+  var isMon = q.lineage === "monP" || q.lineage === "monW";
+  var comp = isMon ? abComposeMonsterEnemies(q) : abComposeQuestEnemies(q, QUEST_FOE[q.id] || "敵勢");
   abLaunch({
     mode: "quest", title: q.name, quest: q,
-    sub: "討伐クエスト ― 出撃編成で戦うオートバトル。結果（兵の損耗・経験値・鹵獲）はセーブに反映される",
+    sub: "クエスト ― 出撃編成で戦うオートバトル。結果（兵の損耗・経験値・鹵獲）はセーブに反映される",
     abortLabel: "撤退する",
-    allies: allies, enemies: comp.units, clan: QUEST_FOE[q.id] || "敵勢",
-    openLog: q.name + " ― " + q.desc + "。敵勢力 約" + fmt(questEnemy(q)) + "（敵Lv " + q.lvMin + "〜" + q.lvMax + "）。"
+    allies: allies, enemies: comp.units, clan: isMon ? "魔物の群れ" : (QUEST_FOE[q.id] || "敵勢"),
+    openLog: q.name + " ― " + q.desc + "。敵総戦力 約" + fmt(questExpectedBattlePower(q)) + "（敵兵力 約" + fmt(questEnemy(q)) + "／敵Lv " + q.lvMin + "〜" + q.lvMax + "）。"
   });
 }
 /* ---- 演習（新システム版：報酬なし・セーブ不変更） ---- */
