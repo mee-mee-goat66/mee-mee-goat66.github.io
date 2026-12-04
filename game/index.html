@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>領国経営クリッカー v3.7</title>
+    <title>領国経営クリッカー v3.8</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -640,7 +640,7 @@
     <div class="resbar">
       <div class="resbar-inner">
         <div class="masthead">
-          <span><span class="game-name">領国経営クリッカー</span> <span class="ver">v3.7</span></span>
+          <span><span class="game-name">領国経営クリッカー</span> <span class="ver">v3.8</span></span>
           <span class="month" id="raidClock">次の襲撃まで ―</span>
         </div>
         <div class="res-grid">
@@ -649,8 +649,7 @@
           <div class="res"><div class="lab"><span class="kanji">兵</span>兵力</div><div class="val" id="resTroops">0</div><div class="rate" id="rateTroops">+0/秒</div></div>
           <div class="res fame"><div class="lab"><span class="kanji">名</span>名声</div><div class="val" id="resFame">0</div><div class="rate" id="rateFame">生産 +0%</div></div>
         </div>
-        <!-- v2.6：主バナー枠は資源バーの内側に置き、資源バーと一体で sticky 固定する（スクロールしても画面上部に残る／表示のみ・細身・全幅）。
-             静的タグ化：中身は忍者AdMaxのタグを静的に直接置く（JS動的挿入では document.write 型タグが動かず、実機で空枠のままだったため） -->
+        <!-- v2.6：主バナー枠は資源バーの内側に置き、資源バーと一体で sticky 固定する（スクロールしても画面上部に残る／表示のみ・細身・全幅）。中身は mountBannerAds が差し込む -->
         <div class="top-banner-wrap"><div class="banner-slot top has-ad" data-banner="top"><script src="https://adm.shinobi.jp/s/0a4b1aea0da775666d0b71bfcd4f1d8e"></script></div></div>
       </div>
     </div>
@@ -669,6 +668,8 @@
           <li>不要な武器は武器庫で「溶かす」と、確率で強化素材の希少物資が戻ってくる（等級が高いほど高確率で、限定・高品質はさらに上乗せ。装備中の武器は溶かせない）。等級を指定して未装備をまとめて溶かすこともできる。溶かしても図鑑の入手記録は残る。</li>
           <li>表示は画面幅で自動的に切り替わる。画面最下部の設定「表示：自動／スマホ／PC」で手動で固定もできる。</li>
           <li>セーブはこのアドレス（ドメイン）のブラウザ内に保存されるため、公開アドレスが変わると自動では引き継がれない。画面最下部の「セーブの引き継ぎ」で引き継ぎコードを書き出しておき、移行先で読み込めば続きから遊べる（機種変更の際も同じ手順）。</li>
+          <li>各部隊には、兵力を除いた強さ「戦力」がある。戦力＝武勇＋知略×0.5＋統率×0.5＋武器の攻撃力で、副将の分は4割を加算する。編成タブで部隊ごとの戦力を、軍議では自軍と敵の総戦力を見比べられる。</li>
+          <li>討伐クエストは Tier1 初級から Tier5 裏討伐までの5段階。推奨戦力と自軍総戦力の比較が目安になる。Tier3以上は勝利で名声が入り、Tier4以上は追加の戦利品がある。</li>
         </ol>
         <div class="howto-sub">合戦（オートバトル）の見方</div>
         <ol>
@@ -706,7 +707,7 @@
       </div>
 
       <div id="eventBox"></div>
-      <!-- v2.7：中段バナー枠（年貢徴収／徴兵の直下・タブ行の真上）。スマホ・PCともメインカラム内の同位置に表示。中身は忍者AdMaxのタグを静的に直接置く（表示のみ・報酬とは結びつけない） -->
+      <!-- v2.7：中段バナー枠（年貢徴収／徴兵の直下・タブ行の真上）。スマホ・PCともメインカラム内の同位置に表示。中身は mountBannerAds が差し込む（表示のみ・報酬とは結びつけない） -->
       <div class="banner-slot mid has-ad" data-banner="mid"><script src="https://adm.shinobi.jp/s/1d5e95a42db32d093008d0cf23ae4fdc"></script></div>
 <!-- タブ -->
       <div class="tabs">
@@ -2317,6 +2318,7 @@ function migrate() {
   var wasV27 = (S.version || 27) < 28;
   var wasV28 = (S.version || 28) < 29;
   var wasV29 = (S.version || 29) < 30;
+  var wasV30 = (S.version || 30) < 31;
   /* v2.4：武器図鑑の入手記録を補完する。既存セーブは現在の所持武器からキーを復元し、
      所持武器そのもののデータ（品質・鍛錬・装備者）は一切書き換えない */
   if (!S.weaponDex || typeof S.weaponDex !== "object" || Array.isArray(S.weaponDex)) S.weaponDex = {};
@@ -2387,7 +2389,8 @@ function migrate() {
   if (wasV27) addLog("v3.5へ更新：公開版で BGM 2曲（ロビー「茶屋にて」／合戦「弔い合戦」）だけが鳴らない問題の第3次修正。実機の音声テストで data URI／Blob／Web Audio のいずれの渡し方でも再生できることを確認したため、原因はデータ形式ではなく再生フローの状態管理にあると切り分け、本体の BGM 再生を作り替えた。ページ表示直後（操作前）には再生部品を一切作らず、最初のタップの流れの中で初めて生成して鳴らす。再生のたびに部品とアドレスを作り直し、使い回し・成功アドレスの記憶・試行カウンタ・別形式への切替再試行は全廃。再生が始まらない場合は Web Audio 方式へ自動で切り替える（切り替えた後は止めるまでその方式を維持）。効果音・ボイスの再生方法、音量・ミュート設定、部隊・人材・武器・スキル・資源と経済数値は変更なし。");
   if (wasV28) addLog("v3.6へ更新：全96種の武器（汎用64＋限定32）に来歴のフレーバーテキストを追加した。武器図鑑の入手済み武器と、武器庫のカードで読める。武器の数値・ガチャ・経済、図鑑の入手記録（名前・種別・等級の対応）は変更なし。");
   if (wasV29) addLog("v3.7へ更新：QoL 4点。(1) 30分以上あけて再開した時、不在中の生産（米・金・兵力の実増分）を「おかえりなさいませ」の画面で一度だけ見せるようにした（短時間の再開では従来どおりの小さな通知のみ。不在中の積算ルール自体は変更なし）。(2) 偵察報告に次の襲撃の「推定戦力」（敵の練度の推定レベル帯・部隊数の目安・自軍との兵力比べ）を追加した（出陣判断の目安用で、敵の詳細な能力値は出していない）。(3) 家臣団に並び替え（雇用順／レベル／武勇／知略／統率／内政）を追加した（表示順のみで、家臣のデータ順は変更なし）。(4) 設定に全体／BGM／ボイス／効果音の個別音量スライダーを追加した（実効音量＝従来の基準×全体×個別。既存セーブは全て最大＝従来の音量で引き継ぎ、ミュート／オンオフの設定もそのまま）。部隊・人材・武器・スキル・資源と経済数値は変更なし。");
-  S.version = 30;
+  if (wasV30) addLog("v3.8へ更新：戦力の可視化とクエストのティア制度。(1) 兵力を除いた強さ「戦力」（＝武勇＋知略×0.5＋統率×0.5＋武器の攻撃力、副将は4割加算）を新設し、編成タブの部隊カードと出撃編成、襲撃の軍議（味方・敵の総戦力）、偵察推定に表示するようにした。(2) 討伐クエストを Tier1 初級〜Tier5 裏討伐の5段階に再編し、各クエストに推奨戦力（敵規模に連動）と自軍総戦力との比較（余裕／互角／危険）を表示。Tier3以上は勝利で名声が入り（猛獣退治に名声+1を追加、斥候は名声+3に増量）、Tier4は追加戦利品の抽選、Tier5は戦利品（希少物資／経験値オーブ大／巻物のいずれか）が確定で付く。合戦の数式・敵生成・経済バランス（上記の名声／ボーナス追加を除く）と記録は変更なし。");
+  S.version = 31;
  clampAlloc();
 }
 function addLog(msg) {
@@ -2459,7 +2462,8 @@ function raidEstimateText() {
   else if (mine >= total * 1.25) verdict = "兵力では自軍が勝ると推定";
   else if (mine >= total * 0.8) verdict = "兵力はほぼ互角と推定";
   else verdict = "兵力では敵が勝ると推定（育成・編成・武器で覆したい）";
-  return "偵察推定：敵の練度は Lv" + lvBand + " 前後、約 " + count + " 部隊の編成と見られる。" + verdict + "。";
+  return "偵察推定：敵の練度は Lv" + lvBand + " 前後、約 " + count + " 部隊の編成と見られる。" + verdict + "。" +
+    "敵総戦力の目安は約 " + fmt(enemyExpectedPower(total)) + "、自軍総戦力は " + fmt(sortieSenryoku()) + "。";
 }
 function tributeCost() { return { rice: Math.round(S.enemy.troops * 1.5), gold: Math.round(S.enemy.troops * 0.8) }; }
 function doTribute() {
@@ -2849,6 +2853,8 @@ function renderScrolls() {
      忍者AdMaxの実タグを設置した。これで3枠すべてに実タグが入った。
      実タグが入った枠は .has-ad が付き、レールは padding:0 で300pxクリエイティブを
      見切れさせない（既存の .banner-slot.rail.has-ad 調整をそのまま使う）。
+   script タグは innerHTML では実行されないため、実タグは createElement で
+   script 要素を作り、src を設定して該当スロットへ append する方式で挿入する。
    静的タグ化（2026-12-04）：createElement で後挿入する方式では、忍者AdMaxの
    document.write 型タグが実機で描画されず3枠とも空枠のままだった（審査は通過し
    全枠「配信中」、ポータルの静的タグは表示されていた）。そのためタグは各枠の
@@ -3125,6 +3131,7 @@ function renderUnits() {
     html += '<div class="unit-card"><div class="u-head"><span class="u-name">第' + (i + 1) + '部隊</span>' +
       '<span class="u-troops">兵 ' + fmt(u.troops) + '</span></div>' +
       '<div class="u-row"><span class="u-lab">俊敏</span><span>' + unitAgility(u) + '（行動順は大将の知略＋武器種別＋スキルで決まる）</span></div>' +
+      '<div class="u-row"><span class="u-lab">戦力</span><span>' + fmt(unitSenryoku(u)) + '（兵力を除いた強さ：武勇＋知略×0.5＋統率×0.5＋武器攻撃力、副将は4割）</span></div>' +
       '<div class="u-row"><span class="u-lab">大将</span><select class="sel" data-unit-cap="' + i + '">' + memberOptions(u.captainId, "captain") + '</select></div>' +
       '<div class="u-row"><span class="u-lab">副将</span><select class="sel" data-unit-vice="' + i + ':0">' + memberOptions(u.viceIds[0], "vice") + '</select></div>' +
       '<div class="u-row"><span class="u-lab">副将</span><select class="sel" data-unit-vice="' + i + ':1">' + memberOptions(u.viceIds[1], "vice") + '</select></div>' +
@@ -3648,11 +3655,11 @@ function doGacha(tier) {
 
 /* ================= 討伐クエスト（v2.0：オートバトルで戦う。レベリングの本線） ================= */
 var QUESTS = [
-  { id: "nobushi", name: "野武士退治",     desc: "領境に巣食う野武士の一団を討つ",           pow: 0.06, xp: 18,  rice: 0.03 },
-  { id: "sanzoku", name: "山賊討伐",       desc: "街道を荒らす山賊の砦へ攻め入る",           pow: 0.18, xp: 40,  rice: 0.06 },
-  { id: "moujuu",  name: "猛獣退治（虎）", desc: "村を襲う大虎を仕留める",                   pow: 0.35, xp: 75,  rice: 0.09 },
-  { id: "ikki",    name: "一揆鎮圧",       desc: "蜂起した一揆勢を鎮める（名声も得られる）", pow: 0.65, xp: 130, rice: 0.13, fame: 1 },
-  { id: "sekko",   name: "隣国の精鋭斥候", desc: "国境をうかがう精鋭斥候隊を撃破する",       pow: 1.10, xp: 210, rice: 0.18, fame: 2 }
+  { id: "nobushi", name: "野武士退治",     desc: "領境に巣食う野武士の一団を討つ",           pow: 0.06, xp: 18,  rice: 0.03, tier: 1, tierName: "初級",   recK: 0.25, bonus: null },
+  { id: "sanzoku", name: "山賊討伐",       desc: "街道を荒らす山賊の砦へ攻め入る",           pow: 0.18, xp: 40,  rice: 0.06, tier: 2, tierName: "中級",   recK: 0.30, bonus: null },
+  { id: "moujuu",  name: "猛獣退治（虎）", desc: "村を襲う大虎を仕留める",                   pow: 0.35, xp: 75,  rice: 0.09, tier: 3, tierName: "上級",   recK: 0.35, bonus: null, fame: 1 },
+  { id: "ikki",    name: "一揆鎮圧",       desc: "蜂起した一揆勢を鎮める（名声も得られる）", pow: 0.65, xp: 130, rice: 0.13, tier: 4, tierName: "特級",   recK: 0.50, bonus: "t4", fame: 1 },
+  { id: "sekko",   name: "隣国の精鋭斥候", desc: "国境をうかがう精鋭斥候隊を撃破する",       pow: 1.10, xp: 210, rice: 0.18, tier: 5, tierName: "裏討伐", recK: 3.0,  bonus: "t5", fame: 3 }
 ];
 function questEnemy(q) { return Math.max(30, Math.round(troopCap() * q.pow)); }
 function questRiceCost(q) { return Math.max(20, Math.round(riceCap() * q.rice)); }
@@ -3682,16 +3689,43 @@ function sortiePower() {
   sortieEntries().forEach(function (e) { var u = S.units[e.u]; if (u && u.troops > 0) t += unitEffPower(u); });
   return t;
 }
+/* v3.8：戦力（兵力を除いた強さの総合値）。個人＝武勇＋知略×0.5＋統率×0.5＋装備武器の攻撃力。
+   負傷中は 0（unitPower と同じ扱い）。部隊＝大将＋各副将×0.4（VICE_RATIO）、端数は四捨五入 */
+function personPower(p) {
+  if (!p || isInjured(p)) return 0;
+  var wAtk = 0;
+  if (p.weaponId) { var w = weaponById(p.weaponId); if (w) wAtk = weaponAtk(w); }
+  return p.stats.bu + p.stats.chi * 0.5 + p.stats.tou * 0.5 + wAtk;
+}
+function unitSenryoku(u) {
+  var cap = u.captainId ? personById(u.captainId) : null;
+  var t = personPower(cap);
+  (u.viceIds || []).forEach(function (vid) { if (vid) t += personPower(personById(vid)) * VICE_RATIO; });
+  return Math.round(t);
+}
+/* 出撃対象（兵>0かつ大将あり）の部隊戦力の合計 */
+function sortieSenryoku() {
+  var t = 0;
+  sortieEntries().forEach(function (e) { var u = S.units[e.u]; if (u && u.troops > 0 && u.captainId) t += unitSenryoku(u); });
+  return t;
+}
+/* クエストの推奨戦力：実際に生成される敵部隊の期待戦力×ティア係数（領地規模で敵が強くなるのに連動する） */
+function questRecPower(q) { return Math.max(10, Math.round(enemyExpectedPower(questEnemy(q)) * (q.recK || 0.3))); }
 function renderQuests() {
   var el = $("#questList"); if (!el) return;
   var usable = sortieEntries().filter(function (e) { var u = S.units[e.u]; return u && u.troops > 0 && u.captainId && personById(u.captainId) && !isInjured(personById(u.captainId)); });
   if (!usable.length) { el.innerHTML = '<p class="empty-note">出撃できる部隊がない（「編成」タブで部隊に大将を置き、兵を配分しよう）。クエストは襲撃を待たずに武将を育てる本線で、合戦はオートバトルで戦う。</p>'; return; }
   var sp = sortiePower();
-  var html = '<p class="empty-note" style="padding-top:0;">出撃は「編成」タブの出撃編成（全軍・最大12部隊）で戦う。出撃部隊の実効戦力 ' + fmt(sp) + '。</p>';
+  var mySen = sortieSenryoku();
+  var html = '<p class="empty-note" style="padding-top:0;">出撃は「編成」タブの出撃編成（全軍・最大12部隊）で戦う。出撃部隊の実効戦力 ' + fmt(sp) + '／自軍総戦力 ' + fmt(mySen) + '。</p>';
   QUESTS.forEach(function (q) {
     var en = questEnemy(q), rc = questRiceCost(q);
-    html += '<div class="fac"><div class="f-top"><div class="f-main"><div class="f-name">' + q.name + '</div>' +
-      '<div class="f-desc">' + q.desc + '<br />敵勢力 約' + fmt(en) + '／経験値 参加した大将+' + q.xp + '・副将+' + Math.round(q.xp * 0.7) + (q.fame ? '／名声+' + q.fame : '') + '／鹵獲 金 約' + fmt(Math.round(en * 0.25)) + '<br />勝算：' + questOddsText(sp / en) + '（敗れても経験値は一部入る。兵の損害は実際の合戦結果で決まる）</div></div></div>' +
+    var rec = questRecPower(q);
+    var senRatio = rec > 0 ? mySen / rec : 0;
+    var senVerdict = senRatio >= 1.25 ? "余裕" : senRatio >= 0.75 ? "互角" : "危険";
+    var bonusNote = q.bonus === "t4" ? '／追加戦利品の抽選あり' : q.bonus === "t5" ? '／戦利品（希少物資／経験値オーブ大／巻物のいずれか）確定' : '';
+    html += '<div class="fac"><div class="f-top"><div class="f-main"><div class="f-name">Tier ' + q.tier + ' ― ' + q.tierName + '：' + q.name + '</div>' +
+      '<div class="f-desc">' + q.desc + '<br />敵勢力 約' + fmt(en) + '／経験値 参加した大将+' + q.xp + '・副将+' + Math.round(q.xp * 0.7) + (q.fame ? '／名声+' + q.fame : '') + '／鹵獲 金 約' + fmt(Math.round(en * 0.25)) + bonusNote + '<br />推奨戦力 ' + fmt(rec) + '／自軍総戦力 ' + fmt(mySen) + '（' + senVerdict + '）<br />勝算：' + questOddsText(sp / en) + '（敗れても経験値は一部入る。兵の損害は実際の合戦結果で決まる）</div></div></div>' +
       '<div class="upgrade-row"><button class="btn btn-small btn-accent" data-quest="' + q.id + '"' + (S.rice < rc ? " disabled" : "") + '>出撃する（米' + fmt(rc) + '）</button></div></div>';
   });
   el.innerHTML = html;
@@ -4101,7 +4135,8 @@ function sortieEntries() {
 function formationHTML() {
   var map = formationBackMap();
   var html = '<div class="unit-card"><div class="u-head"><span class="u-name">出撃編成（全軍出撃・最大12部隊）</span></div>' +
-    '<p class="empty-note" style="padding:2px 0 4px;">合戦（襲撃の防衛・討伐クエスト・演習）は、保有する全部隊で戦う（兵0の部隊は参加しない）。ここでは各部隊の<b>前衛</b>／<b>後衛</b>だけを切り替える。<b>前衛</b>は敵の通常攻撃を受けやすく、<b>後衛</b>は受けにくい（鉄砲・弓は後衛からでも狙える）。</p>';
+    '<p class="empty-note" style="padding:2px 0 4px;">合戦（襲撃の防衛・討伐クエスト・演習）は、保有する全部隊で戦う（兵0の部隊は参加しない）。ここでは各部隊の<b>前衛</b>／<b>後衛</b>だけを切り替える。<b>前衛</b>は敵の通常攻撃を受けやすく、<b>後衛</b>は受けにくい（鉄砲・弓は後衛からでも狙える）。</p>' +
+    '<p class="empty-note" style="padding:0 0 4px;">自軍総戦力 <b>' + fmt(sortieSenryoku()) + '</b>（兵0・大将なしの部隊は含まない。戦力＝兵力を除いた強さ）</p>';
   S.units.forEach(function (u, i) {
     var cap = u.captainId ? personById(u.captainId) : null;
     var back = unitBack(i, map);
@@ -4224,6 +4259,38 @@ function abEnemyUnit(lv, leader, idx, troops, clan, rot, frontN) {
     healAura: 0, selfRegen: 0, counterPct: 0, killHealPct: 0, auraAtk: 0, auraDef: 0, auraSpd: 0,
     seed: 9100 + idx * 311, el: null, _hpEl: null, _numEl: null, _statEl: null, _chipEl: null
   };
+}
+/* v3.8：敵ABユニット1体の戦力＝攻＋守×0.5＋武器攻撃力＋知略換算×0.5。
+   知略換算は俊敏から武器種別補正（AB_AGI_TYPE）を引いた値（0未満は0） */
+function abEnemyUnitPower(u) {
+  var chiConv = Math.max(0, (u.agi || 0) - (AB_AGI_TYPE[u.wtype] || 0));
+  return (u.atk || 0) + (u.def || 0) * 0.5 + (u.wAtk || 0) + chiConv * 0.5;
+}
+/* v3.8：敵総兵力から実際に生成される敵部隊の総戦力の期待値（乱数なしの決定論計算）。
+   abComposeEnemies／abEnemyUnit と同じ手順（換算Lv→部隊数→標準ステータス→帯スケール abEnemyBandScale）をたどり、
+   乱数 rand(0.95,1.05)／rand(0.9,1.1) は期待値 1.0 として扱う。武器種別のローテーションは基準位置（rot=0）で固定する */
+function enemyExpectedPower(total) {
+  total = Math.max(2, Math.round(total || 0));
+  var effLv = Math.max(1, Math.min(120, Math.round(1 + Math.log(total / 900) / Math.log(1.105))));
+  var count = Math.min(12, Math.max(2, 2 + Math.floor(effLv / 5)));
+  var types = ["刀", "槍", "薙刀", "弓", "鉄砲", "長巻"];
+  var PLv = Math.round(10 + effLv * 1.5);
+  var tier = effLv <= 20 ? 8 : effLv <= 40 ? 7 : effLv <= 58 ? 6 : 5;
+  var sBu = Math.round(20 + PLv * 1.8), sTou = Math.round(18 + PLv * 1.6), sChi = Math.round(16 + PLv * 1.2);
+  var sW = Math.round(12 * Math.pow(2.6, 8 - tier) * 1.95 * 1.4 * 1.48);
+  var bs = abEnemyBandScale(effLv);
+  var sum = 0;
+  for (var e = 0; e < count; e++) {
+    var leader = e === 0;
+    var t = types[e % types.length];
+    var bu = Math.round(sBu * 1.56 * 1.05 * bs * (leader ? 1.2 : 1));
+    var tou = Math.round(sTou * 1.56 * 0.95 * bs * (leader ? 1.15 : 1));
+    var chi = Math.round(sChi * 1.02 * (leader ? 1.1 : 1));
+    var wAtk = Math.round(sW * 1.05 * bs * (leader ? 1.35 : 1));
+    var agi = Math.max(1, Math.round(chi + (AB_AGI_TYPE[t] || 0)));
+    sum += abEnemyUnitPower({ atk: bu, def: tou, wAtk: wAtk, agi: agi, wtype: t });
+  }
+  return Math.round(sum);
 }
 function abComposeEnemies(total, clan) {
   total = Math.max(2, Math.round(total));
@@ -4757,6 +4824,22 @@ function abSettleQuest(win, headline) {
     html += "<p>経験値：" + xpTxt.join("、") + "</p>";
     addLog("討伐クエスト「" + q.name + "」に勝利。鹵獲 金" + fmt(loot) + (q.fame ? "・名声+" + q.fame : "") + "、兵の損害 −" + fmt(myLoss) + "。");
     if (Math.random() < 0.25) { var sd2 = grantScrollRandom("討伐クエストの戦利品"); html += "<p>戦利品：スキルの巻物「" + esc(sd2.name) + "」×1 も得た。</p>"; }
+    /* v3.8：ティア追加戦利品。t4＝3種から等確率で1つ追加抽選、t5＝3種から等確率で1つ確定付与 */
+    if (q.bonus === "t4" || q.bonus === "t5") {
+      var bRoll = Math.random();
+      var gotTxt = "", gotHtml = "";
+      if (q.bonus === "t4") {
+        if (bRoll < 1 / 3) { var sdT4 = grantScrollRandom("Tier4の追加戦利品"); gotTxt = "スキルの巻物「" + sdT4.name + "」×1"; gotHtml = "スキルの巻物「" + esc(sdT4.name) + "」×1"; }
+        else if (bRoll < 2 / 3) { S.items.xpM = (S.items.xpM || 0) + 1; gotTxt = gotHtml = "経験値オーブ中×1"; }
+        else { S.items.rare = (S.items.rare || 0) + 1; gotTxt = gotHtml = "希少物資×1"; }
+      } else {
+        if (bRoll < 1 / 3) { S.items.rare = (S.items.rare || 0) + 1; gotTxt = gotHtml = "希少物資×1"; }
+        else if (bRoll < 2 / 3) { S.items.xpL = (S.items.xpL || 0) + 1; gotTxt = gotHtml = "経験値オーブ大×1"; }
+        else { var sdT5 = grantScrollRandom("Tier5の戦利品"); gotTxt = "スキルの巻物「" + sdT5.name + "」×1"; gotHtml = "スキルの巻物「" + esc(sdT5.name) + "」×1"; }
+      }
+      html += "<p>" + (q.bonus === "t4" ? "追加戦利品" : "戦利品") + "：" + gotHtml + " を得た。</p>";
+      addLog("討伐クエスト「" + q.name + "」の" + (q.bonus === "t4" ? "追加戦利品" : "戦利品") + "：" + gotTxt + "。");
+    }
     toast(q.name + " 勝利！ 金+" + fmt(loot));
     if (firstCap) playVoice(firstCap, 5);
   } else {
@@ -4796,6 +4879,8 @@ function abShowRaidBrief(cfg) {
     "<div>敵総兵力 <b>" + fmt(eT) + "</b>（" + E.length + "部隊）</div>" +
     "<div>前衛／後衛 <b>味方 " + aF + "／" + (A.length - aF) + " ・ 敵 " + eF + "／" + (E.length - eF) + "</b></div>" +
     "<div>平均 攻／守 <b>味方 " + abAvg(A, "atk") + "／" + abAvg(A, "def") + " ・ 敵 " + abAvg(E, "atk") + "／" + abAvg(E, "def") + "</b></div>" +
+    "<div>味方総戦力 <b>" + fmt(A.reduce(function (t, u) { var su = (u.unitIdx !== undefined) ? S.units[u.unitIdx] : null; return t + (su ? unitSenryoku(su) : 0); }, 0)) + "</b></div>" +
+    "<div>敵総戦力 <b>" + fmt(Math.round(E.reduce(function (t, u) { return t + abEnemyUnitPower(u); }, 0))) + "</b></div>" +
     "<div>戦力比 <b>" + ratio.toFixed(2) + "（" + odds + "）</b></div>" +
     "<div>決着 <b>敵全滅か、15ラウンド守り切り（日暮れ）で勝利</b></div>";
   var rows = A.map(function (u) {
