@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>領国経営クリッカー v4.3</title>
+    <title>領国経営クリッカー v4.4</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -196,6 +196,7 @@
         background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
         padding: 8px 10px; margin-bottom: 7px; box-shadow: var(--shadow);
       }
+      .fac.locked { opacity: 0.55; }
       .fac .f-top { display: flex; align-items: center; gap: 10px; }
       .fac .f-icon {
         width: 42px; height: 42px; flex: none; border-radius: 6px;
@@ -668,7 +669,7 @@
     <div class="resbar">
       <div class="resbar-inner">
         <div class="masthead">
-          <span><span class="game-name">領国経営クリッカー</span> <span class="ver">v4.3</span></span>
+          <span><span class="game-name">領国経営クリッカー</span> <span class="ver">v4.4</span></span>
           <span class="month" id="raidClock">次の襲撃まで ―</span>
         </div>
         <div class="res-grid">
@@ -697,7 +698,7 @@
           <li>表示は画面幅で自動的に切り替わる。画面最下部の設定「表示：自動／スマホ／PC」で手動で固定もできる。</li>
           <li>セーブはこのアドレス（ドメイン）のブラウザ内に保存されるため、公開アドレスが変わると自動では引き継がれない。画面最下部の「セーブの引き継ぎ」で引き継ぎコードを書き出しておき、移行先で読み込めば続きから遊べる（機種変更の際も同じ手順）。</li>
           <li>各部隊には、兵力を除いた強さ「戦力」がある。戦力＝武勇＋知略×0.5＋統率×0.5＋武器の攻撃力で、副将の分は4割を加算する。編成タブで部隊ごとの戦力を、軍議では自軍と敵の総戦力を見比べられる。</li>
-          <li>討伐クエストは Tier1 初級から Tier5 裏討伐までの5段階。推奨戦力と自軍総戦力の比較が目安になる。Tier3以上は勝利で名声が入り、Tier4以上は追加の戦利品がある。</li>
+          <li>討伐クエストは Tier1 初級（敵Lv1〜15）から Tier5 裏討伐（敵Lv85〜140）までの5段階で、ティアごとに敵のレベル帯が分かれている。城レベルが上がると上位ティアが解放される（中級＝城レベル2／上級＝城レベル3／特級＝城レベル5／裏討伐＝城レベル7）。推奨戦力は各レベル帯の中央レベルを基準に算出され、自軍総戦力との比較が目安になる。Tier3以上は勝利で名声が入り、Tier4以上は追加の戦利品がある。</li>
           <li>人材探索では、顔とは別に「全体絵」も指定できる（全体絵だけの指定も可）。全体絵を登録した者は、合戦のスキル発動カットインで全体絵が表示され、人材カードからも全体絵を見られる。画像は取り込み時に自動で縮小・圧縮される。</li>
           <li>人材には性別があり、顔・全体絵・名前・声は性別で一貫する。女性の家臣には女武者／内政の女性の肖像と全体絵が付き、声も女性の声だけになる。人材探索では「探す人の性別」を選べ、声の選択肢もその性別に合うものだけが並ぶ。家臣の顔をタップすると武将詳細が開き、全体絵とスキル効果をまとめて見られる。</li>
           <li>スキルの詳細は、人材カードと軍備タブの『スキルの巻物 一覧』で確認できる。アクティブは大将の時だけ自動発動し（回復系が優先）、パッシブは常時効く。副将の効果は×0.4。内政スキルは領内全員の合計（上限あり）で効く。</li>
@@ -2290,6 +2291,52 @@ function bindSkillToggles(root) {
   }
 }
 
+/* ================= v4.4：魔物スキル（敵専用・先行実装） =================
+   将来の魔物クエスト用に、魔物専用のパッシブ／攻撃技をデータとして先行実装する。
+   通常クエストや襲撃の敵には混ぜない（abBuildMonsterParty は検証・将来用で、現行の合戦からは呼ばれない） */
+var MONSTER_SKILLS = [
+  { id: "m-tengu-p", monster: "天狗", name: "神風の羽衣", kind: "passive", desc: "魔物：風をまとい、俊敏が大きく上がる", agiPct: 0.25 },
+  { id: "m-tengu-a", monster: "天狗", name: "風刃", kind: "strike", desc: "魔物：風の刃で複数回斬りつける", mult: 0.8, hits: 3, cdMax: 3 },
+  { id: "m-kappa-p", monster: "河童", name: "水遁", kind: "passive", desc: "魔物：水に紛れて攻撃をかわす", dodgePct: 0.2 },
+  { id: "m-kappa-a", monster: "河童", name: "水泡弾", kind: "strike", desc: "魔物：水泡を放ち、命中した相手の俊敏を下げる", mult: 1.5, agiDown: 8, cdMax: 3 },
+  { id: "m-spider-p", monster: "大蜘蛛", name: "毒糸", kind: "passive", desc: "魔物：通常攻撃に毒糸を絡め、命中時に相手の俊敏を下げる", onHitAgiDown: 5, onHitChance: 0.5 },
+  { id: "m-spider-a", monster: "大蜘蛛", name: "糸縛り", kind: "strike", desc: "魔物：糸で縛り上げ、確率で相手を行動不能にする", mult: 1.2, stunChance: 0.4, cdMax: 4 },
+  { id: "m-oni-p", monster: "鬼", name: "金剛", kind: "passive", desc: "魔物：金剛の体で防御が大きく上がる", defPct: 0.3 },
+  { id: "m-oni-a", monster: "鬼", name: "金棒砕き", kind: "strike", desc: "魔物：金棒の一撃で大きなダメージを与える", mult: 2.6, cdMax: 4 }
+];
+var MONSTERS = [
+  { id: "tengu", name: "天狗", passive: "m-tengu-p", attack: "m-tengu-a", wtype: "薙刀" },
+  { id: "kappa", name: "河童", passive: "m-kappa-p", attack: "m-kappa-a", wtype: "槍" },
+  { id: "spider", name: "大蜘蛛", passive: "m-spider-p", attack: "m-spider-a", wtype: "刀" },
+  { id: "oni", name: "鬼", passive: "m-oni-p", attack: "m-oni-a", wtype: "長巻" }
+];
+function monsterSkillDef(id) { for (var i = 0; i < MONSTER_SKILLS.length; i++) if (MONSTER_SKILLS[i].id === id) return MONSTER_SKILLS[i]; return null; }
+function monsterDef(id) { for (var i = 0; i < MONSTERS.length; i++) if (MONSTERS[i].id === id) return MONSTERS[i]; return null; }
+/* 魔物スキル1件の構造化詳細（skillDetailHTML と同じマークアップ・文体） */
+function monsterSkillDetailHTML(d) {
+  var isPassive = d.kind === "passive";
+  var lines = [];
+  if ((d.agiPct || 0) !== 0) lines.push("俊敏 +" + skillPctStr(d.agiPct) + "%");
+  if ((d.defPct || 0) !== 0) lines.push("防御力 +" + skillPctStr(d.defPct) + "%");
+  if ((d.dodgePct || 0) > 0) lines.push("直接攻撃を" + skillPctStr(d.dodgePct) + "%の確率で回避（ダメージを受けない）");
+  if ((d.onHitAgiDown || 0) > 0) lines.push("通常攻撃の命中時" + skillPctStr(d.onHitChance !== undefined ? d.onHitChance : 1) + "%の確率で、相手の俊敏 −" + d.onHitAgiDown + "（下限は基礎俊敏の60%）");
+  if (!isPassive) {
+    lines.push("通常攻撃の" + (d.mult || 1.6).toFixed(2) + "倍のダメージ");
+    if ((d.hits || 0) > 1) lines.push("1回の発動で敵を" + d.hits + "回攻撃する");
+    if ((d.agiDown || 0) > 0) lines.push("命中した相手の俊敏 −" + d.agiDown + "（下限は基礎俊敏の60%）");
+    if ((d.stunChance || 0) > 0) lines.push(skillPctStr(d.stunChance) + "%の確率で、命中した相手を1回行動不能にする");
+  }
+  return '<div class="skd-row"><span class="skd-lab">種別</span><span>' + (isPassive ? "パッシブ（魔物）" : "アクティブ（攻撃・魔物）") + '</span></div>' +
+    '<div class="skd-row"><span class="skd-lab">説明</span><span>' + esc(d.desc) + '</span></div>' +
+    '<div class="skd-head">現在の効果</div>' +
+    '<ul class="skd-list">' + lines.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ul>' +
+    '<div class="skd-row"><span class="skd-lab">発動条件</span><span>' + (isPassive ? "合戦中つねに有効（この魔物が倒れるまで）" : "クールダウン明けに自動発動") + '</span></div>' +
+    '<div class="skd-row"><span class="skd-lab">クールダウン</span><span>' + (isPassive ? "なし（常時）" : (d.cdMax || 3) + "ターン") + '</span></div>' +
+    '<div class="skd-head">強化・解放条件</div>' +
+    '<div class="skd-row"><span class="skd-lab">強化</span><span>強化要素なし</span></div>' +
+    '<div class="skd-row"><span class="skd-lab">解放条件</span><span>魔物専用スキル（巻物では習得できない）</span></div>';
+}
+
 /* ================= 状態 ================= */
 var SAVE_KEY = "sengoku-clicker-v01";
 var SAVE_KEY_BAK = "sengoku-clicker-v01-backup"; /* v0.8：二重化バックアップ */
@@ -2374,7 +2421,7 @@ function genEnemy(month, clv, capOverride) {
 }
 function defaultState() {
   var st = {
-    version: 35, icGuideSeen: false, howtoSeen: false,
+    version: 36, icGuideSeen: false, howtoSeen: false,
     weaponDex: {}, /* v2.4：武器図鑑の入手済みキー集合 {"名前|種別|等級": true} */
     settings: { muteAll: false, voice: true, bgm: true, se: true, devMode: false, viewMode: "auto", volMaster: 1, volBgm: 1, volVoice: 1, volSe: 1, peopleSort: "hire" }, /* v2.5：viewMode は auto/sp/pc。v3.7：vol* は個別音量（1＝従来どおり）、peopleSort は家臣団の並び替え */
     formation: defaultFormation(),
@@ -2508,6 +2555,7 @@ function migrate() {
   var wasV32 = (S.version || 32) < 33;
   var wasV33 = (S.version || 33) < 34;
   var wasV34 = (S.version || 34) < 35;
+  var wasV35 = (S.version || 35) < 36;
   /* v3.9：新フィールドの補完（練兵場レベル／タップカウンタ／商い強化） */
   if (typeof S.drillLv !== "number") S.drillLv = 0;
   if (typeof S.tapCount !== "number") S.tapCount = 0;
@@ -2596,7 +2644,8 @@ function migrate() {
   if (wasV32) addLog("v4.0へ更新：人材探索で、顔とは別に「全体絵」も登録できるようにした。全体絵を登録した者は合戦のスキルカットインで全体絵が表示され、人材カードからも見られる。画像は取り込み時に自動で縮小・圧縮される。");
   if (wasV33) addLog("v4.1へ更新：スキルの可視化と監査による不整合の修正。(1) 人材カードと軍備タブの巻物一覧で、各スキルの種別・効果の実数値・発動条件・クールダウンを詳しく見られるようにした（大将時の発動スキルと倍率も表示）。(2) 監査で見つけた表示と実効の食い違いを修正：反撃の心得は説明どおり25%を返すようになり、鉄壁の書・不動の心・反撃の心得の数値が攻撃スキルの威力に上乗せされていた分は解消した。癒しの陣・慈雨の陣の回復率は表記どおりで変更なし。(3) 歴戦の書は『その大将が得る経験値+25%』、采配上手は商いのクリックにも効くことを説明に明記した。部隊・人材・武器・資源とセーブデータはそのまま引き継ぎ。");
   if (wasV34) addLog("v4.2へ更新：人材に性別を導入し、顔・全体絵・名前・声が性別で一貫するようになった。女性の家臣には女武者／内政の女性の肖像と全体絵が付き、声も女性の声だけになる。既存の家臣の性別は現在の声から付けた。部隊・人材・武器・資源とセーブデータはそのまま引き継ぎ。");
-  S.version = 35;
+  if (wasV35) addLog("v4.4へ更新：討伐クエストのティアを再編した。各ティアに敵レベル帯（初級 Lv1〜15／中級 Lv12〜30／上級 Lv28〜55／特級 Lv50〜90／裏討伐 Lv85〜140）と、城レベルによる解放条件（中級=城2／上級=城3／特級=城5／裏討伐=城7）を付け、敵の強さはレベル帯から決まるようになった。あわせて将来の魔物クエストに向け、魔物専用スキル（天狗・河童・大蜘蛛・鬼）を先行実装した。部隊・人材・武器・資源とセーブデータはそのまま引き継ぎ。");
+  S.version = 36;
  clampAlloc();
 }
 function addLog(msg) {
@@ -4041,13 +4090,37 @@ function doGacha(tier) {
 
 /* ================= 討伐クエスト（v2.0：オートバトルで戦う。レベリングの本線） ================= */
 var QUESTS = [
-  { id: "nobushi", name: "野武士退治",     desc: "領境に巣食う野武士の一団を討つ",           pow: 0.06, xp: 18,  rice: 0.03, tier: 1, tierName: "初級",   recK: 0.25, bonus: null },
-  { id: "sanzoku", name: "山賊討伐",       desc: "街道を荒らす山賊の砦へ攻め入る",           pow: 0.18, xp: 40,  rice: 0.06, tier: 2, tierName: "中級",   recK: 0.30, bonus: null },
-  { id: "moujuu",  name: "猛獣退治（虎）", desc: "村を襲う大虎を仕留める",                   pow: 0.35, xp: 75,  rice: 0.09, tier: 3, tierName: "上級",   recK: 0.35, bonus: null, fame: 1 },
-  { id: "ikki",    name: "一揆鎮圧",       desc: "蜂起した一揆勢を鎮める（名声も得られる）", pow: 0.65, xp: 130, rice: 0.13, tier: 4, tierName: "特級",   recK: 0.50, bonus: "t4", fame: 1 },
-  { id: "sekko",   name: "隣国の精鋭斥候", desc: "国境をうかがう精鋭斥候隊を撃破する",       pow: 1.10, xp: 210, rice: 0.18, tier: 5, tierName: "裏討伐", recK: 3.0,  bonus: "t5", fame: 3 }
+  { id: "nobushi", name: "野武士退治",     desc: "領境に巣食う野武士の一団を討つ",           pow: 0.06, xp: 18,  rice: 0.03, tier: 1, tierName: "初級",   recK: 0.25, bonus: null, lvMin: 1,  lvMax: 15,  unlock: 1 },
+  { id: "sanzoku", name: "山賊討伐",       desc: "街道を荒らす山賊の砦へ攻め入る",           pow: 0.18, xp: 40,  rice: 0.06, tier: 2, tierName: "中級",   recK: 0.30, bonus: null, lvMin: 12, lvMax: 30,  unlock: 2 },
+  { id: "moujuu",  name: "猛獣退治（虎）", desc: "村を襲う大虎を仕留める",                   pow: 0.35, xp: 75,  rice: 0.09, tier: 3, tierName: "上級",   recK: 0.35, bonus: null, fame: 1, lvMin: 28, lvMax: 55,  unlock: 3 },
+  { id: "ikki",    name: "一揆鎮圧",       desc: "蜂起した一揆勢を鎮める（名声も得られる）", pow: 0.65, xp: 130, rice: 0.13, tier: 4, tierName: "特級",   recK: 0.50, bonus: "t4", fame: 1, lvMin: 50, lvMax: 90,  unlock: 5 },
+  { id: "sekko",   name: "隣国の精鋭斥候", desc: "国境をうかがう精鋭斥候隊を撃破する",       pow: 1.10, xp: 210, rice: 0.18, tier: 5, tierName: "裏討伐", recK: 3.0,  bonus: "t5", fame: 3, lvMin: 85, lvMax: 140, unlock: 7 }
 ];
 function questEnemy(q) { return Math.max(30, Math.round(troopCap() * q.pow)); }
+/* v4.4：ティアの解放判定（城レベルで上位ティアが開く） */
+function questUnlocked(q) { return S.castleLv >= (q.unlock || 1); }
+/* v4.4：クエスト専用の敵生成。総兵力は従来どおり questEnemy（兵力上限×pow）だが、
+   部隊数はレベル帯の中央レベル midLv から決め、各部隊のレベルは帯域内（lvMin〜lvMax）で個別に抽選する。
+   兵力配分（大将 share／前衛数／武器ローテーション）は abComposeEnemies と同じ規則 */
+function abComposeQuestEnemies(q, clan) {
+  var total = Math.max(2, Math.round(questEnemy(q)));
+  var midLv = Math.round(((q.lvMin || 1) + (q.lvMax || q.lvMin || 1)) / 2);
+  var count = Math.min(12, Math.max(2, 2 + Math.floor(midLv / 6)));
+  var share = count <= 5 ? 0.34 : 0.24;
+  var leaderTr = Math.min(total - 1, Math.max(1, Math.round(total * share)));
+  var frontN = Math.max(2, Math.round(count * 0.4));
+  var rotSeed = 0;
+  var cn = String(clan || "");
+  for (var ci = 0; ci < cn.length; ci++) rotSeed += cn.charCodeAt(ci);
+  var rot = (rotSeed + (typeof S !== "undefined" ? (S.battles || 0) : 0)) % 6;
+  var units = [];
+  for (var e = 0; e < count; e++) {
+    var tr = e === 0 ? leaderTr : Math.round((total - leaderTr) / (count - 1));
+    var ulv = irand(q.lvMin, q.lvMax);
+    units.push(abEnemyUnit(ulv, e === 0, e, tr, clan, rot, frontN));
+  }
+  return { units: units, effLv: midLv };
+}
 function questRiceCost(q) { return Math.max(20, Math.round(riceCap() * q.rice)); }
 function unitPower(u) {
   /* 部隊の攻撃力係数：大将＋副将（4割）の武勇・統率から */
@@ -4095,8 +4168,36 @@ function sortieSenryoku() {
   sortieEntries().forEach(function (e) { var u = S.units[e.u]; if (u && u.troops > 0 && u.captainId) t += unitSenryoku(u); });
   return t;
 }
-/* クエストの推奨戦力：実際に生成される敵部隊の期待戦力×ティア係数（領地規模で敵が強くなるのに連動する） */
-function questRecPower(q) { return Math.max(10, Math.round(enemyExpectedPower(questEnemy(q)) * (q.recK || 0.3))); }
+/* v4.4：クエスト敵の期待戦力。部隊数・配分は abComposeQuestEnemies と同じ規則で、
+   全員のレベルを帯域の中央レベル midLv に固定し、乱数は期待値1.0として enemyExpectedPower と同じ手順で合算する */
+function questExpectedPower(q) {
+  var total = questEnemy(q);
+  var midLv = Math.round(((q.lvMin || 1) + (q.lvMax || q.lvMin || 1)) / 2);
+  var count = Math.min(12, Math.max(2, 2 + Math.floor(midLv / 6)));
+  var share = count <= 5 ? 0.34 : 0.24;
+  var leaderTr = Math.min(Math.max(2, Math.round(total)) - 1, Math.max(1, Math.round(total * share)));
+  void leaderTr; /* 配分は戦力の合算には影響しない（abEnemyUnitPower は兵力に依存しない）。規則の一致を示すため算出だけ行う */
+  var types = ["刀", "槍", "薙刀", "弓", "鉄砲", "長巻"];
+  var PLv = Math.round(10 + midLv * 1.5);
+  var tier = midLv <= 20 ? 8 : midLv <= 40 ? 7 : midLv <= 58 ? 6 : 5;
+  var sBu = Math.round(20 + PLv * 1.8), sTou = Math.round(18 + PLv * 1.6), sChi = Math.round(16 + PLv * 1.2);
+  var sW = Math.round(12 * Math.pow(2.6, 8 - tier) * 1.95 * 1.4 * 1.48);
+  var bs = abEnemyBandScale(midLv);
+  var sum = 0;
+  for (var e = 0; e < count; e++) {
+    var leader = e === 0;
+    var t = types[e % types.length];
+    var bu = Math.round(sBu * 1.56 * 1.05 * bs * (leader ? 1.2 : 1));
+    var tou = Math.round(sTou * 1.56 * 0.95 * bs * (leader ? 1.15 : 1));
+    var chi = Math.round(sChi * 1.02 * (leader ? 1.1 : 1));
+    var wAtk = Math.round(sW * 1.05 * bs * (leader ? 1.35 : 1));
+    var agi = Math.max(1, Math.round(chi + (AB_AGI_TYPE[t] || 0)));
+    sum += abEnemyUnitPower({ atk: bu, def: tou, wAtk: wAtk, agi: agi, wtype: t });
+  }
+  return Math.round(sum);
+}
+/* クエストの推奨戦力：レベル帯の中央レベル基準の期待戦力×ティア係数 */
+function questRecPower(q) { return Math.max(10, Math.round(questExpectedPower(q) * (q.recK || 0.3))); }
 function renderQuests() {
   var el = $("#questList"); if (!el) return;
   var usable = sortieEntries().filter(function (e) { var u = S.units[e.u]; return u && u.troops > 0 && u.captainId && personById(u.captainId) && !isInjured(personById(u.captainId)); });
@@ -4110,9 +4211,12 @@ function renderQuests() {
     var senRatio = rec > 0 ? mySen / rec : 0;
     var senVerdict = senRatio >= 1.25 ? "余裕" : senRatio >= 0.75 ? "互角" : "危険";
     var bonusNote = q.bonus === "t4" ? '／追加戦利品の抽選あり' : q.bonus === "t5" ? '／戦利品（希少物資／経験値オーブ大／巻物のいずれか）確定' : '';
-    html += '<div class="fac"><div class="f-top"><div class="f-main"><div class="f-name">Tier ' + q.tier + ' ― ' + q.tierName + '：' + q.name + '</div>' +
-      '<div class="f-desc">' + q.desc + '<br />敵勢力 約' + fmt(en) + '／経験値 参加した大将+' + q.xp + '・副将+' + Math.round(q.xp * 0.7) + (q.fame ? '／名声+' + q.fame : '') + '／鹵獲 金 約' + fmt(Math.round(en * 0.25)) + bonusNote + '<br />推奨戦力 ' + fmt(rec) + '／自軍総戦力 ' + fmt(mySen) + '（' + senVerdict + '）<br />勝算：' + questOddsText(sp / en) + '（敗れても経験値は一部入る。兵の損害は実際の合戦結果で決まる）</div></div></div>' +
-      '<div class="upgrade-row"><button class="btn btn-small btn-accent" data-quest="' + q.id + '"' + (S.rice < rc ? " disabled" : "") + '>出撃する（米' + fmt(rc) + '）</button></div></div>';
+    var unlocked = questUnlocked(q);
+    html += '<div class="fac' + (unlocked ? '' : ' locked') + '"><div class="f-top"><div class="f-main"><div class="f-name">Tier ' + q.tier + ' ― ' + q.tierName + '：' + q.name + '</div>' +
+      '<div class="f-desc">' + q.desc + '<br />敵勢力 約' + fmt(en) + '（敵Lv ' + q.lvMin + '〜' + q.lvMax + '）／経験値 参加した大将+' + q.xp + '・副将+' + Math.round(q.xp * 0.7) + (q.fame ? '／名声+' + q.fame : '') + '／鹵獲 金 約' + fmt(Math.round(en * 0.25)) + bonusNote + '<br />推奨戦力 ' + fmt(rec) + '／自軍総戦力 ' + fmt(mySen) + '（' + senVerdict + '）<br />勝算：' + questOddsText(sp / en) + '（敗れても経験値は一部入る。兵の損害は実際の合戦結果で決まる）</div></div></div>' +
+      (unlocked
+        ? '<div class="upgrade-row"><button class="btn btn-small btn-accent" data-quest="' + q.id + '"' + (S.rice < rc ? " disabled" : "") + '>出撃する（米' + fmt(rc) + '）</button></div></div>'
+        : '<div class="upgrade-row"><span style="font-weight:700;">城レベル' + (q.unlock || 1) + 'で解放（現在 城レベル' + S.castleLv + '）</span></div></div>');
   });
   el.innerHTML = html;
   var qs = el.querySelectorAll("[data-quest]");
@@ -4122,6 +4226,7 @@ function doQuest(qid) {
   if (typeof AB !== "undefined" && AB) { toast("合戦中は出撃できない"); return; }
   var q = null; QUESTS.forEach(function (x) { if (x.id === qid) q = x; });
   if (!q) return;
+  if (!questUnlocked(q)) { toast("城レベル" + (q.unlock || 1) + "で解放される"); return; }
   var allies = abBuildAllies();
   if (!allies.length) { toast("出撃できる部隊がない（大将と兵のいる部隊が必要）"); return; }
   var rc = questRiceCost(q);
@@ -4693,7 +4798,7 @@ function abEnemyUnit(lv, leader, idx, troops, clan, rot, frontN) {
   var chi = Math.round(sChi * 1.02 * (leader ? 1.1 : 1));
   var wAtk = Math.round(sW * 1.05 * bs * (leader ? 1.35 : 1) * rand(0.9, 1.1));
   return {
-    side: "enemy", person: null, leader: !!leader,
+    side: "enemy", person: null, leader: !!leader, lv: lv,
     name: leader ? clan + " 大将" : clan + " 第" + idx + "部隊",
     troops: troops, max: troops, atk: bu, def: tou, wAtk: wAtk, wtype: t,
     agi: Math.max(1, Math.round(chi + (AB_AGI_TYPE[t] || 0))),
@@ -4754,6 +4859,40 @@ function abComposeEnemies(total, clan) {
   }
   return { units: units, effLv: effLv };
 }
+/* v4.4：魔物の戦闘体ビルダー。土台は abEnemyUnit で、名前・武器種別を魔物のものに差し替え、
+   パッシブを戦闘体フィールドへ変換し、攻撃技を u.skill に載せる */
+function abMonsterUnit(monsterId, lv, troops, idx, frontN) {
+  var md = monsterDef(monsterId);
+  if (!md) return null;
+  var u = abEnemyUnit(lv, false, idx, troops, md.name, 0, frontN);
+  var oldType = u.wtype;
+  u.name = md.name;
+  u.wtype = md.wtype;
+  /* 俊敏は武器種別補正の差分で補正する（旧種別の補正を引いて新種別の補正を足す） */
+  u.agi = Math.max(1, u.agi - (AB_AGI_TYPE[oldType] || 0) + (AB_AGI_TYPE[md.wtype] || 0));
+  u.monster = md.id;
+  var pd = monsterSkillDef(md.passive);
+  if (pd) {
+    if (pd.agiPct) u.agi = Math.max(1, Math.round(u.agi * (1 + pd.agiPct)));
+    if (pd.defPct) u.def = Math.round(u.def * (1 + pd.defPct));
+    if (pd.dodgePct) u.dodgePct = pd.dodgePct;
+    if (pd.onHitAgiDown) { u.onHitAgiDown = pd.onHitAgiDown; u.onHitChance = (pd.onHitChance !== undefined ? pd.onHitChance : 1); }
+    u.passiveName = pd.name;
+  }
+  var ad = monsterSkillDef(md.attack);
+  if (ad) {
+    u.skill = { name: ad.name, kind: "strike", mult: ad.mult, cdMax: ad.cdMax, cd: 2, hits: ad.hits || 0, agiDown: ad.agiDown || 0, stunChance: ad.stunChance || 0, monsterSkill: ad.id };
+  }
+  return u;
+}
+/* v4.4：検証・将来用。MONSTERS 4種を1体ずつ、兵力を均等配分して組む。通常クエスト・襲撃からは呼ばない */
+function abBuildMonsterParty(lv, totalTroops) {
+  var per = Math.max(10, Math.round((totalTroops || 400) / 4));
+  var frontN = Math.max(2, Math.round(MONSTERS.length * 0.4));
+  var out = [];
+  MONSTERS.forEach(function (md, i) { out.push(abMonsterUnit(md.id, lv, per, i, frontN)); });
+  return out;
+}
 /* ---- 合戦の起動（共通） ---- */
 var AB_BGM_PATH = "assets/audio/battle.mp3";
 /* v3.5：合戦BGMもロビーと同じ共通エンジン（createBgmChannel）のチャンネルにする。
@@ -4801,8 +4940,8 @@ function abLaunch(cfg) {
     u.atk = Math.round(u.atk * (1 + aAtk)); u.def = Math.round(u.def * (1 + aDef));
     u.agi = Math.max(1, Math.round(u.agi * (1 + aSpd)));
   });
-  cfg.allies.forEach(function (u) { u.cd = u.skill.cd; });
-  cfg.enemies.forEach(function (u) { u.cd = u.skill.cd; });
+  cfg.allies.forEach(function (u) { u.cd = u.skill.cd; u.agiBase = u.agi; u.stun = 0; });
+  cfg.enemies.forEach(function (u) { u.cd = u.skill.cd; u.agiBase = u.agi; u.stun = 0; });
   AB = {
     mode: cfg.mode, clan: cfg.clan || "", quest: cfg.quest || null,
     units: cfg.allies.concat(cfg.enemies), round: 1, order: [], orderIdx: 0, nowUnit: null,
@@ -5015,12 +5154,35 @@ function abKill(u, killer) {
   abLog(u.side === "ally" ? u.name + "の部隊が潰走した！" : u.name + "を撃破した！");
   if (!AB.silent && u.side === "ally" && u.person) playVoice(u.person, 6);
 }
+/* v4.4：俊敏低下の共通処理。下限は基礎俊敏（agiBase、無ければ現在の俊敏）の60%（切り上げ・最低1）。
+   行動順はラウンド開始時に組み直されるため、効果は次のラウンドから反映される */
+function abApplyAgiDown(u, val) {
+  if (!u) return;
+  var base = (typeof u.agiBase === "number" && u.agiBase > 0) ? u.agiBase : u.agi;
+  var floor = Math.max(1, Math.ceil(base * 0.6));
+  var before = u.agi;
+  var after = Math.max(floor, before - val);
+  if (after < before) {
+    u.agi = after;
+    abLog(u.name + "の俊敏が下がった（" + before + "→" + after + "）");
+  }
+}
 function abDealDamage(att, def, dmg) {
   if (!def.alive) return;
+  /* v4.4：回避（魔物の水遁など）。反撃ダメージはこの関数を通らないため回避の対象外 */
+  if ((def.dodgePct || 0) > 0 && Math.random() < def.dodgePct) {
+    abFloat(def, "回避", false);
+    abLog(def.name + "は攻撃を回避した！");
+    return;
+  }
   def.troops -= dmg;
   abFloat(def, "−" + fmt(dmg), false);
   abHitAnim(def);
   if (def.troops <= 0) { abKill(def, att); return; }
+  /* v4.4：命中時効果（魔物の毒糸など）：生存した相手の俊敏を確率で下げる */
+  if (att && att.alive && (att.onHitAgiDown || 0) > 0 && Math.random() < (att.onHitChance !== undefined ? att.onHitChance : 1)) {
+    abApplyAgiDown(def, att.onHitAgiDown);
+  }
   /* 反撃スキル：受けたダメージの一部を返す */
   if ((def.counterPct || 0) > 0 && att.alive) {
     var ref = Math.max(1, Math.round(dmg * def.counterPct));
@@ -5059,17 +5221,33 @@ function abSkillAct(u) {
     abLog(u.name + "のスキル「" + sk.name + "」！ " + t.name + "が " + fmt(amt) + " 回復。");
   } else {
     var foes = AB.units.filter(function (x) { return x.side !== u.side && x.alive; });
-    var tgt = abPickTarget(u, foes);
-    if (!tgt) return;
+    if (!foes.length) return;
     abCutin(u, sk.name);
-    var dmg = Math.round(abDamage(u, tgt) * (sk.mult || 1.6));
-    abLog(u.name + "の" + (sk.tactic ? "戦法" : "スキル") + "「" + sk.name + "」！ " + tgt.name + "に −" + fmt(dmg) + "。");
-    abDealDamage(u, tgt, dmg);
+    /* v4.4：複数回攻撃（hits）と命中後の追加効果（俊敏低下・行動不能）に対応。
+       hits の無い通常スキル・戦法は従来どおり1回攻撃・追加効果なし */
+    var hits = Math.max(1, sk.hits || 1);
+    for (var hi = 0; hi < hits; hi++) {
+      var tgt = abPickTarget(u, AB.units.filter(function (x) { return x.side !== u.side; }));
+      if (!tgt) break;
+      var dmg = Math.round(abDamage(u, tgt) * (sk.mult || 1.6));
+      abLog(u.name + "の" + (sk.tactic ? "戦法" : "スキル") + "「" + sk.name + "」！ " + tgt.name + "に −" + fmt(dmg) + "。" + (hits > 1 ? "（" + (hi + 1) + "撃目）" : ""));
+      abDealDamage(u, tgt, dmg);
+      if (tgt.alive) {
+        if ((sk.agiDown || 0) > 0) abApplyAgiDown(tgt, sk.agiDown);
+        if ((sk.stunChance || 0) > 0 && Math.random() < sk.stunChance) {
+          tgt.stun = Math.max(tgt.stun || 0, 1);
+          abLog(tgt.name + "は糸に縛られた！（次の行動ができない）");
+        }
+      }
+      if (!u.alive) break;
+    }
   }
   if (!AB.silent && u.person) playVoice(u.person, 4);
 }
 function abAct(u) {
   abMarkActing(u);
+  /* v4.4：行動不能（糸縛りなど）。クールダウンは進めずにターンを終える */
+  if ((u.stun || 0) > 0) { u.stun--; abLog(u.name + "は縛られて動けない！"); return; }
   if (u.cd <= 0 && u.skill) abSkillAct(u);
   else { if (u.cd > 0) u.cd--; abNormalAct(u); }
 }
@@ -5368,13 +5546,13 @@ function abStartRaid() {
 }
 var QUEST_FOE = { nobushi: "野武士", sanzoku: "山賊", moujuu: "大虎", ikki: "一揆勢", sekko: "斥候隊" };
 function abStartQuest(q, allies) {
-  var comp = abComposeEnemies(questEnemy(q), QUEST_FOE[q.id] || "敵勢");
+  var comp = abComposeQuestEnemies(q, QUEST_FOE[q.id] || "敵勢");
   abLaunch({
     mode: "quest", title: q.name, quest: q,
     sub: "討伐クエスト ― 出撃編成で戦うオートバトル。結果（兵の損耗・経験値・鹵獲）はセーブに反映される",
     abortLabel: "撤退する",
     allies: allies, enemies: comp.units, clan: QUEST_FOE[q.id] || "敵勢",
-    openLog: q.name + " ― " + q.desc + "。敵勢力 約" + fmt(questEnemy(q)) + "。"
+    openLog: q.name + " ― " + q.desc + "。敵勢力 約" + fmt(questEnemy(q)) + "（敵Lv " + q.lvMin + "〜" + q.lvMax + "）。"
   });
 }
 /* ---- 演習（新システム版：報酬なし・セーブ不変更） ---- */
