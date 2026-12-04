@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>領国経営クリッカー v4.8</title>
+    <title>領国経営クリッカー v4.9</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -710,7 +710,7 @@
     <div class="resbar">
       <div class="resbar-inner">
         <div class="masthead">
-          <span><span class="game-name">領国経営クリッカー</span> <span class="ver">v4.8</span></span>
+          <span><span class="game-name">領国経営クリッカー</span> <span class="ver">v4.9</span></span>
           <span class="month" id="raidClock">次の襲撃まで ―</span>
         </div>
         <div class="res-grid">
@@ -740,8 +740,9 @@
           <li>表示は画面幅で自動的に切り替わる。画面最下部の設定「表示：自動／スマホ／PC」で手動で固定もできる。</li>
           <li>セーブはこのアドレス（ドメイン）のブラウザ内に保存されるため、公開アドレスが変わると自動では引き継がれない。画面最下部の「セーブの引き継ぎ」で引き継ぎコードを書き出しておき、移行先で読み込めば続きから遊べる（機種変更の際も同じ手順）。</li>
           <li>各部隊には、兵力込みの実戦力「戦力」がある。戦力＝兵力×（1＋武勇×0.01＋統率×0.004）＋武器の攻撃力で、副将の能力は4割を加算する。クエスト・軍議・偵察の総戦力と勝算は全てこの同じ物差しで出る。個人の能力値だけの強さは、武将詳細の「個人戦力」（武勇＋知略×0.5＋統率×0.5＋武器攻撃力）で見られる。兵力（＝合戦でのHP）は城レベルで大きく伸びていく。</li>
-          <li>クエストは4系統×8ティア。討伐（主報酬：経験値）／遠征（主報酬：名声）／魔物・人員（主報酬：限界突破素材）／魔物・武器（主報酬：武器限界突破素材）で、ティアごとに敵のレベル帯が分かれ、城レベルが上がると上位ティアが解放される（Tier2＝城2／Tier3＝城3／Tier4＝城5／Tier5＝城7／Tier6＝城9／Tier7＝城11／Tier8＝城13）。出撃にはスタミナ（上限100・1分に1回復・オフラインでも回復／消費はティアごとに10〜24）と米を消費する。推奨戦力は敵総戦力の9割で、勝算は自軍総戦力と敵総戦力の比から判定される。限界突破素材は固有スキルの強化に使う。</li>
-          <li>家臣はそれぞれ4つの「固有スキル」を持つ（剣豪6人は専用セット、他は決まったパターンから抽選され、生成時に固定される）。人物レベル（Lv1／20／50／100）で順に解放され、限界突破素材でLv4まで強化できる。武将詳細のスキルタブで、現在の効果・次のレベルの効果・解放と強化の条件が全部見られる。合戦では攻撃低下・防御低下・火傷・毒といった状態異常が付くことがあり、部隊の横にアイコンと残りターンで表示される。</li>
+          <li>クエストは4系統×8ティア。討伐（主報酬：経験値）／遠征（主報酬：名声）／魔物・人員（主報酬：限界突破素材）／魔物・武器（主報酬：武器限界突破素材）で、ティアごとに敵のレベル帯が分かれ、城レベルが上がると上位ティアが解放される（Tier2＝城4／Tier3＝城6／Tier4＝城11／Tier5＝城17／Tier6＝城22／Tier7＝城27／Tier8＝城32）。城レベルは最大40まで上げられる。敵の総兵力はティアごとに決まった絶対値（解放時点の領地規模が基準）で、自分の領地の育ち具合では変わらない。出撃にはスタミナ（上限100・1分に1回復・オフラインでも回復／消費はティアごとに10〜24）と米を消費する。推奨戦力は敵総戦力の9割で、勝算は自軍総戦力と敵総戦力の比から判定される。限界突破素材には等級があり（魔物クエストのティアと対応：T1＝8等級…T8＝1等級）、人物のレベルゲートと武器の鍛錬ゲートの突破に使う。</li>
+          <li>家臣はそれぞれ4つの「固有スキル」を持つ（剣豪6人は専用セット、他は決まったパターンから抽選され、生成時に固定される）。人物レベル（Lv1／20／50／100）で順に解放され、人物レベルの到達（Lv30／60／90）でLv4まで強化できる。武将詳細のスキルタブで、現在の効果・次のレベルの効果・解放と強化の条件が全部見られる。合戦では攻撃低下・防御低下・火傷・毒といった状態異常が付くことがあり、部隊の横にアイコンと残りターンで表示される。</li>
+          <li>人物のレベルは Lv30／60／90／120／150／180 の手前で止まる（レベルゲート）。対応する等級の限界突破素材（キャラ用）で突破でき、貯まっていた経験値は突破後にそのまま反映される。武器の鍛錬（+値）にも +30 ごとのゲートがあり、武器限界突破素材（武器用）で鍛錬上限を上げられる。性格ごとに「性格特性」という小さな常時パッシブがあり、武将詳細のプロフィールで確認できる。</li>
           <li>人材探索では、顔とは別に「全体絵」も指定できる（全体絵だけの指定も可）。全体絵を登録した者は、合戦のスキル発動カットインで全体絵が表示され、人材カードからも全体絵を見られる。画像は取り込み時に自動で縮小・圧縮される。</li>
           <li>人材には性別があり、顔・全体絵・名前・声は性別で一貫する。女性の家臣には女武者／内政の女性の肖像と全体絵が付き、声も女性の声だけになる。人材探索では「探す人の性別」を選べ、声の選択肢もその性別に合うものだけが並ぶ。家臣の顔をタップすると武将詳細が開き、全体絵とスキル効果をまとめて見られる。</li>
           <li>スキルの詳細は、人材カードと軍備タブの『スキルの巻物 一覧』で確認できる。アクティブは大将の時だけ自動発動し（回復系が優先）、パッシブは常時効く。副将の効果は×0.4。内政スキルは領内全員の合計（上限あり）で効く。</li>
@@ -838,6 +839,7 @@
       <!-- 編成 -->
       <section class="panel" id="tab-form" hidden>
         <h2 class="sec-title">部隊編成 <span class="note" id="unitNote"></span></h2>
+        <p class="empty-note" id="unitCapNote" style="padding-top:0;"></p>
         <div id="unitList"></div>
         <p class="empty-note" style="background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:9px;">兵力は1つの塊ではなく、部隊ごとに分け持つ。各部隊は「その部隊の兵数 × 大将（＋副将4割）の能力＋武器」で戦う。エース部隊に厚く配るか、均等に分けるかが編成の判断。配分は％ボタン・均等配分・兵数の直接入力でも行える。配分していない兵は「予備兵」で合戦に参加しない。配分合計は総兵力を超えず、上限で自動的に止まる。</p>
 <p class="empty-note">副将の能力は4割が部隊に上乗せされる。合戦（オートバトル）で兵が尽きた部隊は潰走し、大将は温泉宿送りになる。予備兵と、兵0の部隊は合戦に参加しない（部隊は全軍が出撃する）。</p>
@@ -873,10 +875,10 @@
             <div class="item-chip"><span>経験値玉・大（経験値+250）</span><b id="itemXpL">×0</b></div>
           </div>
           <div class="item-row">
-            <div class="item-chip"><span>限界突破素材（将来の限界突破用）</span><b id="itemBreakP">×0</b></div>
-            <div class="item-chip"><span>武器限界突破素材（将来の限界突破用）</span><b id="itemBreakW">×0</b></div>
+            <div class="item-chip"><span>限界突破素材（キャラ用・等級別）</span><b id="itemBreakP">なし</b></div>
+            <div class="item-chip"><span>武器限界突破素材（武器用・等級別）</span><b id="itemBreakW">なし</b></div>
           </div>
-          <p class="empty-note" style="padding-top:0;">経験値玉は襲撃の撃退報酬（規模が大きいほど大きな玉）。人材カードから使って経験値を付けられる。限界突破素材は魔物クエストの主報酬で、限界突破システム（今後の更新）で使う。</p>
+          <p class="empty-note" style="padding-top:0;">経験値玉は襲撃の撃退報酬（規模が大きいほど大きな玉）。人材カードから使って経験値を付けられる。限界突破素材は魔物クエストの主報酬で、等級がある（ティアが高いほど上位の等級）。人物のレベルゲート（Lv30/60/90/120/150/180）と武器の鍛錬ゲート（+30ごと）の突破に使う。</p>
           <div class="ad-slot">おまけ枠<br />おまけを使うと本日のガチャ枠が +1 される（1日3回まで）<br />広告連携はアップデートで追加予定。今は広告なしで、1時間に1回だけ使える
             <br /><button class="btn btn-small btn-gold" id="btnAdGacha">おまけでガチャ枠 +1</button></div>
         </div>
@@ -1216,8 +1218,73 @@ function levelUpPerson(p) { var g = persDef(p.personality).growth || { bu: 2, to
 function gainXp(p, amt) {
   if (!p || isInjured(p)) return;
   p.xp += amt;
-  while (p.lv < 180 && p.xp >= p.lv * 12) { p.xp -= p.lv * 12; levelUpPerson(p); }
+  while (p.lv < 180 && p.xp >= p.lv * 12) {
+    /* v4.9：レベルゲートの手前では止まる。経験値は保持され、突破した瞬間にそのまま反映される */
+    if (gateBlockFor(p)) break;
+    p.xp -= p.lv * 12; levelUpPerson(p);
+  }
   if (p.lv >= 180) p.xp = 0;
+}
+/* ================= v4.9：限界突破素材（等級制）とレベルゲート =================
+   素材は「キャラ用 breakMat／武器用 breakMatW」を等級別オブジェクト（キー＝等級 "8"〜"1"）で持つ。
+   魔物クエストのティアと等級が対応する（T1→8等級 … T8→1等級）。
+   人物は Lv30/60/90/120/150/180 の手前で止まり、対応等級のキャラ用素材で突破する
+   （Lv180ゲートを突破すると上限の Lv180 に到達できる。武器は鍛錬 +30 ごとのゲートに
+   同じ等級対応で武器用素材を使う） */
+var LEVEL_GATES = [
+  { lv: 30, grade: 8, cost: 1 }, { lv: 60, grade: 7, cost: 1 }, { lv: 90, grade: 6, cost: 2 },
+  { lv: 120, grade: 5, cost: 2 }, { lv: 150, grade: 4, cost: 3 }, { lv: 180, grade: 3, cost: 3 }
+];
+function normBreakStore(v) {
+  /* 旧・無等級の単一数値は「8等級」へそのまま振り替える（最も損のない変換） */
+  if (typeof v === "number") { var o = {}; if (v > 0) o["8"] = Math.floor(v); return o; }
+  if (v && typeof v === "object" && !Array.isArray(v)) { var o2 = {}; for (var k in v) { var n = Math.floor(Number(v[k]) || 0); if (n > 0) o2[String(k)] = n; } return o2; }
+  return {};
+}
+function breakCount(kind, grade) { var s = S.items ? S.items[kind] : null; if (!s || typeof s !== "object") return 0; return Math.floor(Number(s[grade]) || 0); }
+function addBreak(kind, grade, n) { if (!S.items) return; if (!S.items[kind] || typeof S.items[kind] !== "object") S.items[kind] = {}; S.items[kind][grade] = breakCount(kind, grade) + n; }
+function breakText(kind) { var parts = []; for (var gr = 8; gr >= 1; gr--) { var c = breakCount(kind, gr); if (c > 0) parts.push(gr + "等級×" + c); } return parts.length ? parts.join("・") : "なし"; }
+function questMatGrade(q) { return 9 - (q.tier || 1); } /* 魔物クエストのティア→素材等級 */
+/* ---- 人物のゲート ---- */
+function personGatePassed(p) {
+  if (!p) return 0;
+  if (typeof p.gate === "number") return Math.min(LEVEL_GATES.length, Math.max(0, p.gate));
+  var n = 0; LEVEL_GATES.forEach(function (g) { if ((p.lv || 1) >= g.lv) n++; }); return n;
+}
+function nextGateFor(p) { var passed = personGatePassed(p); return passed < LEVEL_GATES.length ? LEVEL_GATES[passed] : null; }
+function gateBlockFor(p) { var g = nextGateFor(p); return (g && p.lv + 1 === g.lv) ? g : null; }
+function breakthroughPerson(pid) {
+  var p = personById(pid); if (!p) return;
+  var g = gateBlockFor(p);
+  if (!g) { toast("今は限界突破の必要がない（次のゲートは Lv" + (nextGateFor(p) ? nextGateFor(p).lv : "―") + "）"); return; }
+  if (breakCount("breakMat", g.grade) < g.cost) { toast("限界突破素材（キャラ用・" + g.grade + "等級）が足りない（" + g.cost + "個必要）"); return; }
+  addBreak("breakMat", g.grade, -g.cost);
+  p.gate = personGatePassed(p) + 1;
+  addLog(p.name + "が限界突破した（Lv" + g.lv + "ゲート／キャラ用" + g.grade + "等級素材×" + g.cost + "）。");
+  toast(p.name + " が限界突破！ Lv" + g.lv + "への道が開けた");
+  gainXp(p, 0); /* 貯まっていた経験値をそのまま反映する */
+  renderAll(); save();
+}
+/* ---- 武器のゲート（成長軸は既存の「鍛錬（+値）」に接続する） ---- */
+function weaponGatePassed(w) {
+  if (!w) return 0;
+  if (typeof w.gate === "number") return Math.min(LEVEL_GATES.length, Math.max(0, w.gate));
+  var n = 0; LEVEL_GATES.forEach(function (g) { if ((w.plus || 0) >= g.lv) n++; }); return n;
+}
+function weaponPlusCap(w) { var passed = weaponGatePassed(w); return passed >= LEVEL_GATES.length ? Infinity : LEVEL_GATES[passed].lv; }
+function weaponNextGate(w) { var passed = weaponGatePassed(w); return passed < LEVEL_GATES.length ? LEVEL_GATES[passed] : null; }
+function breakthroughWeapon(wid) {
+  var w = weaponById(wid); if (!w) return;
+  var g = weaponNextGate(w);
+  if (!g) { toast("この武器は全てのゲートを突破済みだ"); return; }
+  if ((w.plus || 0) < g.lv) { toast("鍛錬が +" + g.lv + " に達すると限界突破できる"); return; }
+  if (breakCount("breakMatW", g.grade) < g.cost) { toast("武器限界突破素材（" + g.grade + "等級）が足りない（" + g.cost + "個必要）"); return; }
+  addBreak("breakMatW", g.grade, -g.cost);
+  w.gate = weaponGatePassed(w) + 1;
+  var cap = weaponPlusCap(w);
+  addLog(w.name + "が限界突破した（鍛錬+" + g.lv + "ゲート／武器用" + g.grade + "等級素材×" + g.cost + "）。鍛錬上限は " + (cap === Infinity ? "上限なし" : "+" + cap) + " になった。");
+  toast(w.name + " が限界突破！");
+  renderAll(); save();
 }
 var WEAPON_TYPES = [
   { type: "刀",   base: 10 }, { type: "槍", base: 12 }, { type: "薙刀", base: 14 },
@@ -2229,6 +2296,8 @@ function domainSkillSum() {
   var sum = {};
   S.personnel.forEach(function (p) {
     var ps = personSkillSum(p);
+    var ts = traitSum(p); /* v4.9：性格特性も領内合算に乗せる */
+    for (var tk in ts) ps[tk] = (ps[tk] || 0) + ts[tk];
     for (var k in ps) sum[k] = (sum[k] || 0) + ps[k];
   });
   ["prodPct", "ricePct", "goldPct", "troopPct", "charityPct", "clickPct"].forEach(function (k) { sum[k] = Math.min(0.5, sum[k] || 0); });
@@ -2470,13 +2539,13 @@ function genEnemy(month, clv, capOverride) {
   var cap = capOverride || troopCap();
   var weak = (typeof S !== "undefined" && S.weakStreak) ? Math.pow(0.7, S.weakStreak) : 1;
   /* v0.5：敵スケーリングは累計合戦数（旧 1.04^(月-1)）ではなく城レベル連動の緩倍率に付け替え（名声消費型とのセット対応） */
-  var lvMul = 1 + (typeof S !== "undefined" ? S.castleLv : (clv || 1)) * 0.02;
+  var lvMul = 1 + castleEff(typeof S !== "undefined" ? S.castleLv : (clv || 1)) * 0.02;
   var troops = Math.max(20, Math.round(cap * rand(0.32, 0.52) * lvMul * weak));
   return { clan: pick(CLANS), troops: troops, leaderHp: Math.round(troops * 0.55) };
 }
 function defaultState() {
   var st = {
-    version: 39, icGuideSeen: false, howtoSeen: false,
+    version: 40, icGuideSeen: false, howtoSeen: false,
     weaponDex: {}, /* v2.4：武器図鑑の入手済みキー集合 {"名前|種別|等級": true} */
     settings: { muteAll: false, voice: true, bgm: true, se: true, devMode: false, viewMode: "auto", volMaster: 1, volBgm: 1, volVoice: 1, volSe: 1, peopleSort: "hire" }, /* v2.5：viewMode は auto/sp/pc。v3.7：vol* は個別音量（1＝従来どおり）、peopleSort は家臣団の並び替え */
     formation: defaultFormation(),
@@ -2497,7 +2566,7 @@ function defaultState() {
     weakStreak: 0,
     personnel: [genPerson(true)],
     weapons: [],
-    items: { medicine: 1, rare: 0, xpS: 0, xpM: 0, xpL: 0, scrolls: {} },
+    items: { medicine: 1, rare: 0, xpS: 0, xpM: 0, xpL: 0, scrolls: {}, breakMat: {}, breakMatW: {} }, /* v4.9：突破素材は等級別オブジェクト */
     charityAt: 0,
     bonusAt: 0, /* v3.0：おまけ（旧リワード広告の効果）の最終使用時刻。3種共通で1時間に1回 */
     month: 1,
@@ -2579,6 +2648,13 @@ function migrate() {
   if (!S.raid || typeof S.raid.nextAt !== "number") S.raid = freshRaid(10);
   if (typeof S.weakStreak !== "number") S.weakStreak = 0;
   S.weapons.forEach(function (w) { if (!w.tier) w.tier = 8; if (w.limited === undefined) w.limited = false; });
+  /* v4.9：突破素材の等級別への正規化（全セーブ共通・冪等）と、ゲート通過数の初期化。
+     既にゲートを超えている人物・武器は現在値から通過済みとして数え、遡って止めない */
+  var migrateBreakConv = { p: (S.items && typeof S.items.breakMat === "number") ? S.items.breakMat : 0, w: (S.items && typeof S.items.breakMatW === "number") ? S.items.breakMatW : 0 };
+  if (S.items) { S.items.breakMat = normBreakStore(S.items.breakMat); S.items.breakMatW = normBreakStore(S.items.breakMatW); }
+  S.personnel.forEach(function (p) { if (typeof p.gate !== "number") p.gate = personGatePassed(p); });
+  if (S.candidate && typeof S.candidate.gate !== "number") S.candidate.gate = personGatePassed(S.candidate);
+  S.weapons.forEach(function (w) { if (typeof w.gate !== "number") w.gate = weaponGatePassed(w); });
   /* ---- v0.5 移行（育成リセットなし：既存の数値はそのまま保持し、新ルールは移行後に適用） ---- */
   var wasV4 = (S.version || 4) < 5;
   var wasV5 = (S.version || 5) < 6;
@@ -2613,6 +2689,7 @@ function migrate() {
   var wasV34 = (S.version || 34) < 35;
   var wasV35 = (S.version || 35) < 36;
   var wasV36 = (S.version || 36) < 39;
+  var wasV39 = (S.version || 39) < 40;
   /* v3.9：新フィールドの補完（練兵場レベル／タップカウンタ／商い強化） */
   if (typeof S.drillLv !== "number") S.drillLv = 0;
   if (typeof S.tapCount !== "number") S.tapCount = 0;
@@ -2704,13 +2781,42 @@ function migrate() {
   if (wasV35) addLog("v4.4へ更新：討伐クエストのティアを再編した。各ティアに敵レベル帯（初級 Lv1〜15／中級 Lv12〜30／上級 Lv28〜55／特級 Lv50〜90／裏討伐 Lv85〜140）と、城レベルによる解放条件（中級=城2／上級=城3／特級=城5／裏討伐=城7）を付け、敵の強さはレベル帯から決まるようになった。あわせて将来の魔物クエストに向け、魔物専用スキル（天狗・河童・大蜘蛛・鬼）を先行実装した。部隊・人材・武器・資源とセーブデータはそのまま引き継ぎ。");
   if (wasV36) {
     if (!S.stamina || typeof S.stamina.v !== "number") S.stamina = { v: 100, t: Date.now() };
-    if (S.items) { if (typeof S.items.breakMat !== "number") S.items.breakMat = 0; if (typeof S.items.breakMatW !== "number") S.items.breakMatW = 0; }
+    if (S.items) { /* v4.9：等級別オブジェクトへ正規化する（旧・無等級の数値は normBreakStore が8等級へ振り替える） */
+      S.items.breakMat = normBreakStore(S.items.breakMat);
+      S.items.breakMatW = normBreakStore(S.items.breakMatW);
+    }
     S.personnel.forEach(function (p) { ensureUnique(p); });
     if (S.candidate) ensureUnique(S.candidate);
     S.enemy = genEnemy(S.month, S.castleLv); /* 次の襲撃を新しい兵力スケールで組み直す */
     addLog("v4.8へ更新：(1) 兵力と戦力のスケールを本来の設計に戻した。兵力上限は城レベルごとに大きく伸び（城4で約2,400／城10で約36万／城13で約440万）、生産・維持費・徴兵も規模に連動し、襲撃の敵も兵力規模に応じた本当の強さで来るようになった。(2) 戦力表示を統一：クエスト・軍議・偵察の総戦力は全て「兵力×攻撃係数＋武器攻撃力」の同じ物差しになり、推奨戦力は敵総戦力の9割、勝算はその比からの単一判定になった。(3) スタミナ（上限100・1分に1回復・オフラインでも回復）を実装し、クエスト出撃で消費する。(4) クエストを4系統×8ティアに再編：討伐（経験値）／遠征（名声）／魔物・人員（限界突破素材）／魔物・武器（武器限界突破素材）。従来の討伐クエストは経験値系統としてそのまま残り、報酬は減っていない。兵力・部隊・人材・武器はそのまま引き継ぎ（上限が広がるだけ）。(5) 固有スキルを実装：全ての家臣が4つの固有スキルを持ち（剣豪6人は専用セット、他はパターン抽選で固定）、人物レベルで解放（Lv1／20／50／100）、限界突破素材でLv4まで強化できる。状態異常（攻撃低下・防御低下・火傷・毒）と支援スキル（鼓舞・韋駄天・再起）も合戦に加わった。");
   }
-  S.version = 39;
+  if (wasV39) {
+    /* v4.9：城レベルを40段階に細分化。旧レベルを対応する新レベルへ換算する
+       （新レベル = 1 + ceil((旧-1) × 39/15)。全ての旧レベルで兵力上限・部隊数・諸策枠・
+       探索基礎レベルが従来以上になる換算） */
+    var oldLv = S.castleLv;
+    if (typeof oldLv !== "number" || oldLv < 1) oldLv = 1;
+    S.castleLv = 1 + Math.ceil((oldLv - 1) * 39 / 15);
+    ensureUnits();
+    S.enemy = genEnemy(S.month, S.castleLv); /* 次の襲撃を新しい規模で組み直す */
+    addLog("v4.9へ更新：城レベルを最大40までの40段階に細分化した。これまでの城レベルは対応する新しいレベルへ移行済みで（例：旧4→新9／旧8→新20／旧16→新40）、兵力上限・部隊数・諸策枠などの上限や強さは従来と同等以上に保たれる。1レベルごとの伸びは小さくなった分、レベルアップの頻度が増える。部隊数は新しい解放ラダー（城Lv1=4部隊から、Lv40で最大12部隊）になった。部隊・人材・武器・資源はそのまま引き継ぎ。");
+    /* v4.9：剣豪の固有セット洗い直し（名前一致なのに固定セットと異なる unique を付け替える。
+       同じスキルIDのレベルは引き継ぐ。ensureUnique 自体も名前一致で自己修復するよう改めた） */
+    var swordFixed = 0;
+    var washTargets = S.personnel.slice();
+    if (S.candidate) washTargets.push(S.candidate);
+    washTargets.forEach(function (p) {
+      var fixed = swordsmanFixedSet(p.name);
+      if (!fixed) return;
+      var cur = Array.isArray(p.unique) ? p.unique : [];
+      var isFixed = cur.length === 4 && fixed.every(function (id, i) { return cur[i] && cur[i].id === id; });
+      if (!isFixed) { ensureUnique(p); swordFixed++; }
+    });
+    if (swordFixed > 0) addLog("v4.9：剣豪の固有スキルを専用セットに付け替えた（" + swordFixed + "名）。旧セーブの引き継ぎで汎用パターンになっていたものを、本来の固定セットに戻した（同じスキルのレベルは引き継ぎ）。");
+    if (migrateBreakConv.p > 0 || migrateBreakConv.w > 0) addLog("v4.9：所持していた無等級の限界突破素材は、個数をそのまま8等級の素材へ振り替えた（キャラ用 " + migrateBreakConv.p + "個／武器用 " + migrateBreakConv.w + "個）。");
+    addLog("v4.9：(1) 限界突破素材に等級制を導入し、人物のレベルゲート（Lv30/60/90/120/150/180）と武器の鍛錬ゲート（+30ごと）を実装した。既にゲートを超えている人物・武器はそのまま保持され、ゲートは今後の成長から適用される。(2) 固有スキルの強化は素材消費をやめ、人物レベルの到達（Lv30/60/90）で強化できるようになった。(3) 性格戦法を廃止し、性格ごとの常時パッシブ「性格特性」に置き換えた。(4) クエストの敵兵力を、ティアの解放城レベル時点の設計兵力上限×ティア別兵力比の絶対値に改めた（プレイヤーの現在値に連動しない）。");
+  }
+  S.version = 40;
  clampAlloc();
 }
 function addLog(msg) {
@@ -2722,22 +2828,39 @@ function addLog(msg) {
 /* ================= 城レベル・上限 ================= */
 /* v4.7：兵力スケールを本来の設計（HP＝兵力のインフレ曲線）に戻す。基礎上限は城レベルごとに×2.3、
    練兵場は基礎の+5%/Lv。米・金の上限曲線（×1.45 capScale）と別に、生産・維持費もこの曲線へ連動させる */
-function troopScale() { return Math.pow(2.3, S.castleLv - 1); }
-function capScale() { return Math.pow(1.45, S.castleLv - 1); }
+/* v4.9：城レベルは最大40。旧16段階の到達点をそのままに細分化したため、各種の規模計算は
+   実効旧レベル castleEff(lv) = 1 + (lv-1) × 15/39 を軸に行う（新Lv40＝旧Lv16相当） */
+var CASTLE_MAX = 40;
+function castleEff(lv) { var l = (typeof lv === "number" ? lv : S.castleLv); return 1 + (l - 1) * 15 / 39; }
+function troopScale() { return Math.pow(2.3, (S.castleLv - 1) * 15 / 39); }
+function capScale() { return Math.pow(1.45, (S.castleLv - 1) * 15 / 39); }
 function troopCap() { var base = 200 * troopScale(); return Math.round(base * (1 + 0.05 * (S.drillLv || 0))); }
 function drillUpCost() { return Math.round(150 * Math.pow(2.2, S.drillLv || 0)); }
-function riceCap() { return Math.round(3000 * Math.pow(1.45, S.castleLv - 1)); }
-function goldCap() { return Math.round(1500 * Math.pow(1.45, S.castleLv - 1)); }
-function unitsMax() { return Math.min(12, 2 + Math.floor((S.castleLv - 1) / 2)); }
-function policySlots() { return S.castleLv >= 8 ? 3 : S.castleLv >= 4 ? 2 : 1; }
-function castleUpCost() { var n = S.castleLv; return { gold: Math.round(250 * Math.pow(1.45, n - 1)), fame: n * 8 }; }
+function riceCap() { return Math.round(3000 * capScale()); }
+function goldCap() { return Math.round(1500 * capScale()); }
+/* v4.9差し替え：部隊数は城Lv40段に沿った段階解放（Lv1=4／Lv6=5／Lv11=6／Lv16=7／Lv21=8／
+   Lv26=9／Lv31=10／Lv36=11／Lv40=12）。旧式（実効旧レベル換算）では新Lv40でも9部隊止まりで、
+   設計上の最大12部隊に到達できなかったため、専用ラダーに改めた */
+function unitsMax() { return Math.min(12, 4 + Math.floor((S.castleLv - 1) * 8 / 39)); }
+/* 次の部隊数解放（城レベルと、その時の部隊数）。上限到達時は null */
+function nextUnitsUnlock() {
+  var cur = unitsMax();
+  if (cur >= 12) return null;
+  for (var lv = S.castleLv + 1; lv <= CASTLE_MAX; lv++) {
+    var n = Math.min(12, 4 + Math.floor((lv - 1) * 8 / 39));
+    if (n > cur) return { lv: lv, n: n };
+  }
+  return null;
+}
+function policySlots() { return castleEff() >= 8 ? 3 : castleEff() >= 4 ? 2 : 1; }
+function castleUpCost() { return { gold: Math.round(250 * capScale() * 15 / 39), fame: Math.round(3 * castleEff()) }; }
 function searchCost() {
   var c = Math.max(120, Math.round(goldCap() * 0.08));
   /* 初回だけは開始所持金（金60）でも届く額に抑える。以後は領地規模連動のまま */
   if (!S.searchRuns) return Math.min(c, 50);
   return c;
 }
-function searchBaseLv() { return 1 + Math.floor(S.castleLv / 2); }
+function searchBaseLv() { return 1 + Math.floor(castleEff() / 2); }
 function ensureUnits() {
   var max = unitsMax();
   while (S.units.length < max) S.units.push({ id: uid(), captainId: null, viceIds: [null, null], troops: 0 });
@@ -2870,7 +2993,7 @@ function gateMax() {
   var g = 100 + S.facilities.wall * 60;
   var w = wallAssignee();
   if (w) g += w.stats.tou * 2;
-  return Math.round(g * facMul("wall") * Math.pow(1.3, S.castleLv - 1));
+  return Math.round(g * facMul("wall") * Math.pow(1.3, (S.castleLv - 1) * 15 / 39));
 }
 function wallReduction() {
   var r = S.facilities.wall * 0.03;
@@ -2939,8 +3062,8 @@ function renderRes() {
   var xs = $("#itemXpS"); if (xs) setTxt(xs, "×" + (S.items.xpS || 0));
   var xm = $("#itemXpM"); if (xm) setTxt(xm, "×" + (S.items.xpM || 0));
   var xl = $("#itemXpL"); if (xl) setTxt(xl, "×" + (S.items.xpL || 0));
-  var bp = $("#itemBreakP"); if (bp) setTxt(bp, "×" + (S.items.breakMat || 0));
-  var bw = $("#itemBreakW"); if (bw) setTxt(bw, "×" + (S.items.breakMatW || 0));
+  var bp = $("#itemBreakP"); if (bp) setTxt(bp, breakText("breakMat"));
+  var bw = $("#itemBreakW"); if (bw) setTxt(bw, breakText("breakMatW"));
   var stV = $("#resStamina"); if (stV) setTxt(stV, String(staminaNow()));
   var stR = $("#rateStamina"); if (stR) setTxt(stR, staminaNow() >= STAMINA_MAX ? "満タン（上限" + STAMINA_MAX + "）" : "あと約" + staminaNextSec() + "秒で+1");
   var gl = $("#gachaLeftTxt"); if (gl) setTxt(gl, String(gachaLeft()));
@@ -2953,16 +3076,20 @@ function clickUpCost(kind) { var lv = (S.clickUp ? S.clickUp[kind] : 0); return 
 function renderCastle() {
   var up = castleUpCost();
   var can = S.fame >= up.fame && S.gold >= up.gold;
+  var atMax = S.castleLv >= CASTLE_MAX;
   $("#castleCard").innerHTML =
     '<div class="castle-card"><div class="c-head"><span class="c-name">城レベル ' + S.castleLv + '</span>' +
     '<span class="ver">襲撃の規模も城に連動</span></div>' +
     '<div class="c-caps">兵力上限 <b>' + fmt(troopCap()) + '</b>／米の備蓄上限 <b>' + fmt(riceCap()) + '</b>／金の備蓄上限 <b>' + fmt(goldCap()) + '</b><br />' +
     '部隊数 上限 <b>' + unitsMax() + '</b>／領内諸策の枠 <b>' + policySlots() + '</b></div>' +
-    '<div class="c-up"><button class="btn btn-accent" id="btnCastleUp"' + (can ? "" : " disabled") + '>城レベルを上げる</button>' +
-    '<span class="req">必要：名声 ' + up.fame + '（消費する／現在 ' + fmt(S.fame) + '）／金 ' + fmt(up.gold) + '</span></div></div>';
-  $("#btnCastleUp").addEventListener("click", levelUpCastle);
+    (atMax
+      ? '<div class="c-up"><span class="req">城レベルは最大レベル（' + CASTLE_MAX + '）に到達しています</span></div></div>'
+      : '<div class="c-up"><button class="btn btn-accent" id="btnCastleUp"' + (can ? "" : " disabled") + '>城レベルを上げる</button>' +
+        '<span class="req">必要：名声 ' + up.fame + '（消費する／現在 ' + fmt(S.fame) + '）／金 ' + fmt(up.gold) + '</span></div></div>');
+  if (!atMax) $("#btnCastleUp").addEventListener("click", levelUpCastle);
 }
 function levelUpCastle() {
+  if (S.castleLv >= CASTLE_MAX) return;
   var up = castleUpCost();
   if (S.fame < up.fame || S.gold < up.gold) return;
   var beforeUnits = unitsMax(), beforeSlots = policySlots();
@@ -3064,7 +3191,7 @@ function personCard(p, isCand) {
   var html = '<div class="' + (isCand ? "cand" : "person") + '"><div class="p-head">' +
     '<div class="face" data-detail="' + p.id + '" style="cursor:pointer;" title="タップで詳細">' + faceHTML(p) + '</div>' +
     '<div><div class="p-name">' + esc(displayName(p)) + (p.special? ' <span class="badge-special">剣豪</span>': '') + '</div>' +
-    '<div class="p-meta">Lv.' + p.lv + '／性格：<span class="pers">' + esc(p.personality) + '</span>' +
+    '<div class="p-meta">Lv.' + p.lv + '／性格：<span class="pers">' + esc(p.personality) + '</span>／特性：' + esc(traitDef(p) ? traitDef(p).name : '―') +
     (injured ? ' <span class="badge-injured">温泉宿で療養中（残り' + fmtDur((p.injuredUntil - Date.now()) / 1000) + '）</span>' : '') +
     (!isCand && !injured ? ' <span class="badge-role">' + post + '</span>' : '') +
     (p.voice ? '<br />声：' + esc(voiceLabel(p.voice)) : '') +
@@ -3090,11 +3217,13 @@ function personCard(p, isCand) {
         '<button class="btn btn-small" data-forget="' + p.id + ':' + sid + '">忘れる（巻物に戻る）</button><span class="sk-caret">▾</span></div>' +
         '<div class="sk-detail" hidden>' + skillDetailHTML(d) + '</div>';
     });
-    /* v4.1：大将時の発動スキル（abPickSkill の実結果。合戦巻物が無ければ性格戦法） */
+    /* v4.9：大将時の発動スキル（abPickSkill の実結果＝巻物スキルのみ。性格戦法は廃止） */
     var capSk = abPickSkill(p);
-    var capTxt = capSk.kind === "heal"
+    var capTxt = !capSk
+      ? 'なし（巻物スキル未修得。大将時は固有スキルのアクティブが発動する）'
+      : capSk.kind === "heal"
       ? esc(capSk.name) + '（アクティブ（回復）／回復量＝対象の最大兵力の約' + skillPctStr(capSk.power) + '%／クールダウン' + capSk.cdMax + 'ターン／初回は' + (capSk.cd + 1) + '回目の行動で発動）'
-      : esc(capSk.name) + '（アクティブ（攻撃）／威力倍率 ×' + capSk.mult.toFixed(2) + '／クールダウン' + capSk.cdMax + 'ターン／初回は' + (capSk.cd + 1) + '回目の行動で発動）' + (capSk.tactic ? ' ※性格戦法' : '');
+      : esc(capSk.name) + '（アクティブ（攻撃）／威力倍率 ×' + capSk.mult.toFixed(2) + '／クールダウン' + capSk.cdMax + 'ターン／初回は' + (capSk.cd + 1) + '回目の行動で発動）';
     html += '<div class="p-meta" style="margin-top:4px;">大将時の発動スキル：' + capTxt + '</div>';
     html += '<div class="p-meta">※副将のときはアクティブは発動せず、パッシブ効果が×0.4で部隊に加わる（先手・軍配の初回短縮は副将分も効く）。</div>';
     var learnable = SKILLS.filter(function (d) { return scrollCount(d.id) > 0 && skList.indexOf(d.id) < 0; });
@@ -3119,6 +3248,13 @@ function personCard(p, isCand) {
     }
     var pct = Math.min(100, p.xp / (p.lv * 12) * 100);
     html += '<div class="xpbar"><div style="width:' + pct + '%"></div></div>';
+    /* v4.9：レベルゲート到達時の表示と突破ボタン（経験値は保持され、突破後にそのまま反映される） */
+    var gb = gateBlockFor(p);
+    if (gb) {
+      var own = breakCount("breakMat", gb.grade);
+      html += '<div class="p-foot"><span><b>限界突破が必要</b>：Lv' + gb.lv + 'ゲート（キャラ用 ' + gb.grade + '等級素材×' + gb.cost + '／所持 ' + own + '）。経験値は保持され、突破後に反映される</span>' +
+        '<button class="btn btn-small btn-accent" data-pbreak="' + p.id + '"' + (own >= gb.cost ? '' : ' disabled') + '>限界突破する</button></div>';
+    }
     html += '<div class="p-foot">';
     var w = p.weaponId ? weaponById(p.weaponId) : null;
     html += '<span>武器：' + (w ? "<b>" + esc(w.name) + "</b>（攻" + weaponAtk(w) + "）" : "なし") + '</span>';
@@ -3177,6 +3313,7 @@ function renderPeople() {
   var ob = document.querySelectorAll("[data-orb]"); for(var oi=0; oi<ob.length; oi++) ob[oi].addEventListener("click", function(){ var pr=this.getAttribute("data-orb").split(":"); useOrb(pr[1], pr[0]);});
 var lb = document.querySelectorAll("[data-learn]"); for(var li2=0; li2<lb.length; li2++) lb[li2].addEventListener("click", function(){ var pid=this.getAttribute("data-learn"); var sel=document.querySelector('[data-scroll-sel="' + pid + '"]'); if(sel) learnSkill(pid, sel.value); });
   var fg = document.querySelectorAll("[data-forget]"); for(var fi2=0; fi2<fg.length; fi2++) fg[fi2].addEventListener("click", function(){ var pr=this.getAttribute("data-forget").split(":"); forgetSkill(pr[0], pr[1]); });
+  var pb2 = document.querySelectorAll("[data-pbreak]"); for(var pi2=0; pi2<pb2.length; pi2++) pb2[pi2].addEventListener("click", function(){ breakthroughPerson(this.getAttribute("data-pbreak")); });
 var rb = document.querySelectorAll("[data-riceheal]"); for(var ri=0; ri<rb.length; ri++) rb[ri].addEventListener("click", function(){ riceHeal(this.getAttribute("data-riceheal"));});
 var vb = document.querySelectorAll("[data-voice]");
   for (var n = 0; n < vb.length; n++) vb[n].addEventListener("click", function () {
@@ -3248,12 +3385,25 @@ function openPersonDetail(pid) {
     '<h3 class="pd-sec-head">装備・状態</h3>' +
     kvRow("装備武器", w ? '<b>' + esc(w.name) + '</b>（' + (w.tier || 8) + '等級／品質<span class="num">' + w.quality + '</span>／攻撃力 <b class="num">' + weaponAtk(w) + '</b>）' : 'なし') +
     (injured ? kvRow("負傷", '温泉宿で療養中（残り<span class="num">' + fmtDur((p.injuredUntil - Date.now()) / 1000) + '</span>）') : '');
+  /* v4.9：レベルゲートの状態（次のゲート／突破が必要な場合はボタンも） */
+  var gbD = gateBlockFor(p), ngD = nextGateFor(p);
+  if (gbD) {
+    var ownD = breakCount("breakMat", gbD.grade);
+    stHtml += kvRow("限界突破", '<b>Lv' + gbD.lv + 'ゲートに到達</b>：キャラ用 ' + gbD.grade + '等級素材×' + gbD.cost + '（所持 ' + ownD + '）で突破できる。経験値は保持され、突破後にそのまま反映される<br /><button class="btn btn-small btn-accent" data-pbreak="' + p.id + '"' + (ownD >= gbD.cost ? '' : ' disabled') + '>限界突破する</button>');
+  } else if (ngD) {
+    stHtml += kvRow("限界突破", '次のゲートは Lv' + ngD.lv + '（キャラ用 ' + ngD.grade + '等級素材×' + ngD.cost + '）。ゲート手前でレベルが止まり、素材で突破する');
+  } else {
+    stHtml += kvRow("限界突破", '全てのゲートを突破済み（Lv180まで到達可能）');
+  }
   $("#pdPanelStatus").innerHTML = stHtml;
-  /* ===== スキルタブ ===== */
+  $("#pdPanelStatus").querySelectorAll("[data-pbreak]").forEach(function (b) { b.addEventListener("click", function () { breakthroughPerson(this.getAttribute("data-pbreak")); openPersonDetail(p.id); }); });
+  /* ===== スキルタブ（v4.9：巻物スキル／固有スキルの2層構成に整理） ===== */
   var skList = Array.isArray(p.skills) ? p.skills : [];
   var capSk = abPickSkill(p);
-  var skHtml = kvRow("スキル枠", '<b class="num">' + skList.length + '／' + skillSlots(p) + '</b>' + (skillSlots(p) >= 2 ? '（大将職は2枠）' : '（大将職になると2枠）'));
-  if (skList.length || capSk.tactic) {
+  var skHtml = '<h3 class="pd-sec-head">巻物スキル（スキル枠）</h3>' +
+    '<p class="empty-note" style="padding-top:0;">巻物で覚えさせる装備スキル。付け替えができ、枠は大将職2つ・その他1つ。</p>' +
+    kvRow("スキル枠", '<b class="num">' + skList.length + '／' + skillSlots(p) + '</b>' + (skillSlots(p) >= 2 ? '（大将職は2枠）' : '（大将職になると2枠）'));
+  if (skList.length) {
     skHtml += '<div class="pd-chips">';
     skList.forEach(function (sid) {
       var d = skillDef(sid); if (!d) return;
@@ -3261,32 +3411,20 @@ function openPersonDetail(pid) {
         '<span class="pd-chip-main"><span class="pd-chip-name">' + esc(d.name) + '</span><span class="pd-chip-sum">' + esc(skillEffectLines(d).join("／")) + '</span></span><span class="sk-caret">▾</span></div>' +
         '<div class="sk-detail" hidden>' + skillDetailHTML(d) + '</div>';
     });
-    /* 性格戦法（abPickSkill が戦法を返した場合）もチップとして並べる */
-    if (capSk.tactic) {
-      var tacDetail =
-        '<div class="skd-row"><span class="skd-lab">種別</span><span>アクティブ（攻撃）※性格戦法</span></div>' +
-        '<div class="skd-head">現在の効果</div>' +
-        '<ul class="skd-list"><li>威力倍率 ×' + capSk.mult.toFixed(2) + '</li></ul>' +
-        '<div class="skd-row"><span class="skd-lab">発動条件</span><span>大将の時のみ、クールダウン明けに自動発動（合戦スキルを覚えていない大将が使う）</span></div>' +
-        '<div class="skd-row"><span class="skd-lab">クールダウン</span><span>' + capSk.cdMax + 'ターン（初回は' + (capSk.cd + 1) + '回目の行動で発動）</span></div>' +
-        '<div class="skd-head">強化・解放条件</div>' +
-        '<div class="skd-row"><span class="skd-lab">強化</span><span>強化要素なし（性格で決まる固有の戦法）</span></div>' +
-        '<div class="skd-row"><span class="skd-lab">解放条件</span><span>なし（性格に応じて最初から使える）</span></div>';
-      skHtml += '<div class="pd-skill-chip tactic" data-skt="1"><span class="sk-ico">' + esc(capSk.name.charAt(0)) + '</span>' +
-        '<span class="pd-chip-main"><span class="pd-chip-name">' + esc(capSk.name) + '</span><span class="pd-chip-sum">性格戦法／威力倍率 ×' + capSk.mult.toFixed(2) + '／クールダウン' + capSk.cdMax + 'ターン</span></span><span class="sk-caret">▾</span></div>' +
-        '<div class="sk-detail" hidden>' + tacDetail + '</div>';
-    }
     skHtml += '</div>';
   } else {
-    skHtml += '<p class="empty-note">スキルはまだ覚えていない（巻物を人材カードから覚えさせられる）。</p>';
+    skHtml += '<p class="empty-note">巻物スキルはまだ覚えていない（巻物を人材カードから覚えさせられる）。</p>';
   }
   /* 大将時の発動スキル（personCard と同じ組み立て）と副将時の注記 */
-  var capTxt = capSk.kind === "heal"
+  var capTxt = !capSk
+    ? 'なし（巻物スキル未修得。大将時は固有スキルのアクティブが発動する）'
+    : capSk.kind === "heal"
     ? esc(capSk.name) + '（アクティブ（回復）／回復量＝対象の最大兵力の約' + skillPctStr(capSk.power) + '%／クールダウン' + capSk.cdMax + 'ターン／初回は' + (capSk.cd + 1) + '回目の行動で発動）'
-    : esc(capSk.name) + '（アクティブ（攻撃）／威力倍率 ×' + capSk.mult.toFixed(2) + '／クールダウン' + capSk.cdMax + 'ターン／初回は' + (capSk.cd + 1) + '回目の行動で発動）' + (capSk.tactic ? ' ※性格戦法' : '');
-  /* ===== v4.8：固有スキル ===== */
+    : esc(capSk.name) + '（アクティブ（攻撃）／威力倍率 ×' + capSk.mult.toFixed(2) + '／クールダウン' + capSk.cdMax + 'ターン／初回は' + (capSk.cd + 1) + '回目の行動で発動）';
+  /* ===== 固有スキル ===== */
   ensureUnique(p);
-  skHtml += '<h3 class="pd-sec-head">固有スキル <span class="note">限界突破素材 ' + (S.items.breakMat || 0) + ' 個所持／強化に使う</span></h3><div class="pd-chips">';
+  skHtml += '<h3 class="pd-sec-head">固有スキル</h3>' +
+    '<p class="empty-note" style="padding-top:0;">その人物だけのスキル。付け替えはできず、人物レベルで解放され、人物レベルの到達で強化される（素材は不要）。</p><div class="pd-chips">';
   (p.unique || []).forEach(function (e, slot) {
     var d = uniqueSkillDef(e.id); if (!d) return;
     var unl = p.lv >= UNIQUE_UNLOCK[slot];
@@ -3309,6 +3447,7 @@ function openPersonDetail(pid) {
     kvRow("出身", p.origin ? esc(p.origin) : '―') +
     kvRow("性別", p.gender === "F" ? "女" : "男") +
     kvRow("性格", '<b>' + esc(p.personality) + '</b>') +
+    kvRow("特性", '<b>' + esc(traitDef(p) ? traitDef(p).name : '―') + '</b>' + (traitDef(p) ? ' ― ' + esc(traitDef(p).text) + '（常時有効の性格特性）' : '')) +
     kvRow("性格の説明", esc(pd.desc)) +
     kvRow("向いているポスト", esc(pd.post)) +
     kvRow("セリフ傾向", esc(pd.line)) +
@@ -3532,13 +3671,17 @@ function doMeltBulk() {
 function weaponCardHTML(w) {
   var owner = w.ownerId ? personById(w.ownerId) : null;
   var equipped = !!owner;
+  var wcap = weaponPlusCap(w);
+  var wg = weaponNextGate(w);
+  var atGate = !!(wg && (w.plus || 0) >= wg.lv);
   return '<div class="wcard"><div class="wc-top"><div class="w-q q' + w.quality + '"><span class="q-num">' + w.quality + '</span><span class="q-lab">品質</span></div>' +
     '<div class="wc-name">' + esc(w.name) + (w.plus ? " +" + w.plus : "") + (w.limited ? ' <span class="badge-special">限定</span>' : '') + '</div></div>' +
-    '<div class="wc-desc">' + w.type + "／攻撃 " + weaponAtk(w) + "<br />装備Lv " + w.reqLv + "以上／" + (w.tier || 8) + "等級<br />" +
+    '<div class="wc-desc">' + w.type + "／攻撃 " + weaponAtk(w) + "<br />装備Lv " + w.reqLv + "以上／" + (w.tier || 8) + "等級／鍛錬上限 " + (wcap === Infinity ? "なし（全ゲート突破）" : "+" + wcap) + "<br />" +
     (owner ? esc(owner.name) + "が装備中" : "未装備") + '</div>' +
     (weaponFlavor(w.name) ? '<div class="wc-flavor">' + esc(weaponFlavor(w.name)) + '</div>' : '') +
     '<div class="wc-actions">' +
-    (S.items.rare > 0 ? '<button class="btn btn-small btn-gold" data-forge="' + w.id + '">希少物資で鍛錬</button>' : '') +
+    (S.items.rare > 0 && (w.plus || 0) < wcap ? '<button class="btn btn-small btn-gold" data-forge="' + w.id + '">希少物資で鍛錬</button>' : '') +
+    (atGate ? '<button class="btn btn-small btn-accent" data-wbreak="' + w.id + '"' + (breakCount("breakMatW", wg.grade) >= wg.cost ? "" : " disabled") + '>限界突破（武器用' + wg.grade + '等級素材×' + wg.cost + '／所持' + breakCount("breakMatW", wg.grade) + '）</button>' : '') +
     '<button class="btn btn-small" data-melt="' + w.id + '"' + (equipped ? " disabled" : "") + '>溶かす（希少物資 ' + meltChance(w) + '%）</button>' +
     (equipped ? '<div class="wc-melt-note">装備中は溶かせない</div>' : '') +
     '</div></div>';
@@ -3581,6 +3724,8 @@ function renderWeaponGrid() {
   el.innerHTML = html;
   var fb = el.querySelectorAll("[data-forge]");
   for (var i = 0; i < fb.length; i++) fb[i].addEventListener("click", function () { forgeWithRare(this.getAttribute("data-forge")); });
+  var wb = el.querySelectorAll("[data-wbreak]");
+  for (var wi = 0; wi < wb.length; wi++) wb[wi].addEventListener("click", function () { breakthroughWeapon(this.getAttribute("data-wbreak")); });
   var mb = el.querySelectorAll("[data-melt]");
   for (var j = 0; j < mb.length; j++) mb[j].addEventListener("click", function () { meltWeapon(this.getAttribute("data-melt")); });
 }
@@ -3630,6 +3775,12 @@ function memberOptions(currentPid, kind) {
 function allocStep() { var c = troopCap(); return c >= 50000 ? 1000 : c >= 5000 ? 100 : 10; }
 function renderUnits() {
   clampAlloc(); $("#unitNote").textContent = "予備兵 " + fmt(reserveTroops()) + "／配分済み " + fmt(allocTotal()) + "／総兵力 " + fmt(Math.floor(S.troops)) + "／兵力上限 " + fmt(troopCap());
+  var capNote = $("#unitCapNote");
+  if (capNote) {
+    var nu = nextUnitsUnlock();
+    capNote.textContent = "部隊数上限：現在 " + unitsMax() + "部隊（城レベル" + S.castleLv + "）" +
+      (nu ? "／次の解放：城レベル" + nu.lv + "で " + nu.n + "部隊に増加" : "／部隊数は最大（12部隊）に到達しています");
+  }
   var step = allocStep();
   var html = formationHTML() + '<div class="upgrade-row" style="margin:0 0 10px;"><button class="btn btn-small btn-gold" id="btnEqualAlloc">均等配分（大将のいる部隊へ）</button><span class="empty-note">総兵力を大将のいる部隊に均等に分ける</span></div>';
   S.units.forEach(function (u, i) {
@@ -4032,7 +4183,7 @@ function buyFacUp(fid) { var c = facUpCost(fid); if (S.gold < c) { toast("金が
 var CHARITY_CD_MS = 1 * 3600 * 1000;
 var CHARITY_AD_CUT_MS = 15 * 60 * 1000;
 function charityCost() { return Math.round(riceCap() * 0.25); }
-function charityFame() { return Math.max(2, Math.round((2 + S.castleLv * 0.5) * (1 + (domainSkillSum().charityPct || 0)))); }
+function charityFame() { return Math.max(2, Math.round((2 + castleEff() * 0.5) * (1 + (domainSkillSum().charityPct || 0)))); }
 function charityLeftMs() { return Math.max(0, CHARITY_CD_MS - (Date.now() - (S.charityAt || 0))); }
 function doCharity() {
   var cost = charityCost();
@@ -4180,8 +4331,10 @@ function healPerson(pid) {
 function forgeWithRare(wid) {
   var w = weaponById(wid);
   if (!w || S.items.rare <= 0) return;
+  var cap = weaponPlusCap(w);
+  if ((w.plus || 0) >= cap) { toast("鍛錬上限（+" + cap + "）に達している。武器限界突破素材で限界突破すると上限が上がる"); return; }
   S.items.rare--;
-  w.plus += 3;
+  w.plus = Math.min(cap, (w.plus || 0) + 3);
   addLog("希少物資で" + w.name + "を鍛錬した（+" + w.plus + "）。");
   toast(w.name + " が +" + w.plus + " になった");
   renderAll(); save();
@@ -4218,9 +4371,15 @@ function doGacha(tier) {
   }
   var resEl = $("#gachaResult");
   if (dup) {
-    dup.plus += 1;
-    resEl.innerHTML = "鍛錬！「" + esc(dup.name) + "」が +" + dup.plus + " になった（攻撃 " + weaponAtk(dup) + "）";
-    addLog(td.tier + "等級ガチャ：ダブりの" + dup.name + "を鍛錬した（+" + dup.plus + "）。");
+    var dcap = weaponPlusCap(dup);
+    if ((dup.plus || 0) >= dcap) {
+      resEl.innerHTML = "「" + esc(dup.name) + "」は鍛錬上限（+" + dcap + "）に達しているため鍛錬できなかった。武器限界突破素材で限界突破すると上限が上がる";
+      addLog(td.tier + "等級ガチャ：ダブりの" + dup.name + "は鍛錬上限（+" + dcap + "）のため鍛錬できなかった。");
+    } else {
+      dup.plus = Math.min(dcap, (dup.plus || 0) + 1);
+      resEl.innerHTML = "鍛錬！「" + esc(dup.name) + "」が +" + dup.plus + " になった（攻撃 " + weaponAtk(dup) + "）";
+      addLog(td.tier + "等級ガチャ：ダブりの" + dup.name + "を鍛錬した（+" + dup.plus + "）。");
+    }
   } else {
     S.weapons.push(w);
     resEl.innerHTML = td.tier + "等級：品質" + w.quality + "「" + esc(w.name) + "」（" + w.type + "／攻撃 " + weaponAtk(w) + "／装備Lv" + w.reqLv + "〜" + (w.limited ? "／限定" : "") + "）を手に入れた！";
@@ -4236,37 +4395,37 @@ var QUESTS = [
      ティア共通：敵レベル帯・解放城レベル・敵兵力比（pow）・米コスト（rice）は系統をまたいで同じ物差し。
      従来の討伐5クエストは exp 系統の T1〜T5 として id・報酬そのままに残した（プレイヤーが損をしない移行） */
   { id: "nobushi", lineage: "exp", name: "野武士退治",     desc: "領境に巣食う野武士の一団を討つ",           pow: 0.06, xp: 18,  rice: 0.03, tier: 1, tierName: "初級",   bonus: null, lvMin: 1,   lvMax: 15,  unlock: 1 },
-  { id: "sanzoku", lineage: "exp", name: "山賊討伐",       desc: "街道を荒らす山賊の砦へ攻め入る",           pow: 0.18, xp: 40,  rice: 0.06, tier: 2, tierName: "中級",   bonus: null, lvMin: 12,  lvMax: 30,  unlock: 2 },
-  { id: "moujuu",  lineage: "exp", name: "猛獣退治（虎）", desc: "村を襲う大虎を仕留める",                   pow: 0.35, xp: 75,  rice: 0.09, tier: 3, tierName: "上級",   bonus: null, fame: 1, lvMin: 28,  lvMax: 55,  unlock: 3 },
-  { id: "ikki",    lineage: "exp", name: "一揆鎮圧",       desc: "蜂起した一揆勢を鎮める（名声も得られる）", pow: 0.55, xp: 130, rice: 0.13, tier: 4, tierName: "特級",   bonus: "t4", fame: 1, lvMin: 50,  lvMax: 90,  unlock: 5 },
-  { id: "sekko",   lineage: "exp", name: "隣国の精鋭斥候", desc: "国境をうかがう精鋭斥候隊を撃破する",       pow: 0.75, xp: 210, rice: 0.18, tier: 5, tierName: "裏討伐", bonus: "t5", fame: 3, lvMin: 85,  lvMax: 140, unlock: 7 },
-  { id: "kokujin", lineage: "exp", name: "国人衆の反乱鎮圧", desc: "蜂起した国人衆の連合軍を鎮める",         pow: 0.80, xp: 300, rice: 0.22, tier: 6, tierName: "極級",   bonus: "t5", fame: 3, lvMin: 110, lvMax: 160, unlock: 9 },
-  { id: "shinryaku", lineage: "exp", name: "侵攻軍の迎撃", desc: "国境を越えて迫る大名家の侵攻軍を迎え撃つ", pow: 0.85, xp: 420, rice: 0.27, tier: 7, tierName: "覇級",   bonus: "t5", fame: 4, lvMin: 140, lvMax: 190, unlock: 11 },
-  { id: "kessen",  lineage: "exp", name: "天下分け目の決戦", desc: "天下の趨勢を決する大軍勢との決戦に臨む", pow: 0.90, xp: 580, rice: 0.33, tier: 8, tierName: "天覇級", bonus: "t5", fame: 5, lvMin: 170, lvMax: 220, unlock: 13 },
+  { id: "sanzoku", lineage: "exp", name: "山賊討伐",       desc: "街道を荒らす山賊の砦へ攻め入る",           pow: 0.18, xp: 40,  rice: 0.06, tier: 2, tierName: "中級",   bonus: null, lvMin: 12,  lvMax: 30,  unlock: 4 },
+  { id: "moujuu",  lineage: "exp", name: "猛獣退治（虎）", desc: "村を襲う大虎を仕留める",                   pow: 0.35, xp: 75,  rice: 0.09, tier: 3, tierName: "上級",   bonus: null, fame: 1, lvMin: 28,  lvMax: 55,  unlock: 6 },
+  { id: "ikki",    lineage: "exp", name: "一揆鎮圧",       desc: "蜂起した一揆勢を鎮める（名声も得られる）", pow: 0.55, xp: 130, rice: 0.13, tier: 4, tierName: "特級",   bonus: "t4", fame: 1, lvMin: 50,  lvMax: 90,  unlock: 11 },
+  { id: "sekko",   lineage: "exp", name: "隣国の精鋭斥候", desc: "国境をうかがう精鋭斥候隊を撃破する",       pow: 0.75, xp: 210, rice: 0.18, tier: 5, tierName: "裏討伐", bonus: "t5", fame: 3, lvMin: 85,  lvMax: 140, unlock: 17 },
+  { id: "kokujin", lineage: "exp", name: "国人衆の反乱鎮圧", desc: "蜂起した国人衆の連合軍を鎮める",         pow: 0.80, xp: 300, rice: 0.22, tier: 6, tierName: "極級",   bonus: "t5", fame: 3, lvMin: 110, lvMax: 160, unlock: 22 },
+  { id: "shinryaku", lineage: "exp", name: "侵攻軍の迎撃", desc: "国境を越えて迫る大名家の侵攻軍を迎え撃つ", pow: 0.85, xp: 420, rice: 0.27, tier: 7, tierName: "覇級",   bonus: "t5", fame: 4, lvMin: 140, lvMax: 190, unlock: 27 },
+  { id: "kessen",  lineage: "exp", name: "天下分け目の決戦", desc: "天下の趨勢を決する大軍勢との決戦に臨む", pow: 0.90, xp: 580, rice: 0.33, tier: 8, tierName: "天覇級", bonus: "t5", fame: 5, lvMin: 170, lvMax: 220, unlock: 32 },
   { id: "ensei1", lineage: "fame", name: "近郷への巡察",     desc: "近郷の村々を巡り、領地の安寧を示す",       pow: 0.06, xp: 6,   rice: 0.03, tier: 1, tierName: "初級",   bonus: null, fame: 2,  lvMin: 1,   lvMax: 15,  unlock: 1 },
-  { id: "ensei2", lineage: "fame", name: "街道警護の遠征",   desc: "街道を行く商隊を襲う賊から街道を守り抜く", pow: 0.18, xp: 14,  rice: 0.06, tier: 2, tierName: "中級",   bonus: null, fame: 4,  lvMin: 12,  lvMax: 30,  unlock: 2 },
-  { id: "ensei3", lineage: "fame", name: "使節護衛の遠征",   desc: "隣国へ向かう使節を刺客団から護衛する",     pow: 0.35, xp: 26,  rice: 0.09, tier: 3, tierName: "上級",   bonus: null, fame: 7,  lvMin: 28,  lvMax: 55,  unlock: 3 },
-  { id: "ensei4", lineage: "fame", name: "参礼の遠征",       desc: "朝廷への参礼の旅路を私兵団の妨害から守る", pow: 0.55, xp: 45,  rice: 0.13, tier: 4, tierName: "特級",   bonus: null, fame: 11, lvMin: 50,  lvMax: 90,  unlock: 5 },
-  { id: "ensei5", lineage: "fame", name: "同盟交渉の遠征",   desc: "大名家との同盟交渉に赴き、帰路の斥候隊を退ける", pow: 0.75, xp: 75, rice: 0.18, tier: 5, tierName: "裏討伐", bonus: null, fame: 16, lvMin: 85, lvMax: 140, unlock: 7 },
-  { id: "ensei6", lineage: "fame", name: "上洛護衛の遠征",   desc: "上洛の行列を忍び衆の襲撃から守り抜く",     pow: 0.80, xp: 105, rice: 0.22, tier: 6, tierName: "極級",   bonus: null, fame: 22, lvMin: 110, lvMax: 160, unlock: 9 },
-  { id: "ensei7", lineage: "fame", name: "諸国巡見の遠征",   desc: "諸国を巡見し、各地の侵攻軍を退けて名を轟かせる", pow: 0.85, xp: 145, rice: 0.27, tier: 7, tierName: "覇級", bonus: null, fame: 30, lvMin: 140, lvMax: 190, unlock: 11 },
-  { id: "ensei8", lineage: "fame", name: "天下への威信遠征", desc: "天下に威信を示す大遠征。決戦軍を退け、その名を轟かせる", pow: 0.90, xp: 200, rice: 0.33, tier: 8, tierName: "天覇級", bonus: null, fame: 40, lvMin: 170, lvMax: 220, unlock: 13 },
+  { id: "ensei2", lineage: "fame", name: "街道警護の遠征",   desc: "街道を行く商隊を襲う賊から街道を守り抜く", pow: 0.18, xp: 14,  rice: 0.06, tier: 2, tierName: "中級",   bonus: null, fame: 4,  lvMin: 12,  lvMax: 30,  unlock: 4 },
+  { id: "ensei3", lineage: "fame", name: "使節護衛の遠征",   desc: "隣国へ向かう使節を刺客団から護衛する",     pow: 0.35, xp: 26,  rice: 0.09, tier: 3, tierName: "上級",   bonus: null, fame: 7,  lvMin: 28,  lvMax: 55,  unlock: 6 },
+  { id: "ensei4", lineage: "fame", name: "参礼の遠征",       desc: "朝廷への参礼の旅路を私兵団の妨害から守る", pow: 0.55, xp: 45,  rice: 0.13, tier: 4, tierName: "特級",   bonus: null, fame: 11, lvMin: 50,  lvMax: 90,  unlock: 11 },
+  { id: "ensei5", lineage: "fame", name: "同盟交渉の遠征",   desc: "大名家との同盟交渉に赴き、帰路の斥候隊を退ける", pow: 0.75, xp: 75, rice: 0.18, tier: 5, tierName: "裏討伐", bonus: null, fame: 16, lvMin: 85, lvMax: 140, unlock: 17 },
+  { id: "ensei6", lineage: "fame", name: "上洛護衛の遠征",   desc: "上洛の行列を忍び衆の襲撃から守り抜く",     pow: 0.80, xp: 105, rice: 0.22, tier: 6, tierName: "極級",   bonus: null, fame: 22, lvMin: 110, lvMax: 160, unlock: 22 },
+  { id: "ensei7", lineage: "fame", name: "諸国巡見の遠征",   desc: "諸国を巡見し、各地の侵攻軍を退けて名を轟かせる", pow: 0.85, xp: 145, rice: 0.27, tier: 7, tierName: "覇級", bonus: null, fame: 30, lvMin: 140, lvMax: 190, unlock: 27 },
+  { id: "ensei8", lineage: "fame", name: "天下への威信遠征", desc: "天下に威信を示す大遠征。決戦軍を退け、その名を轟かせる", pow: 0.90, xp: 200, rice: 0.33, tier: 8, tierName: "天覇級", bonus: null, fame: 40, lvMin: 170, lvMax: 220, unlock: 32 },
   { id: "monp1", lineage: "monP", name: "河童の悪戯退治",   desc: "川辺で悪戯を続ける河童の群れを退治する",   pow: 0.06, xp: 11,  rice: 0.03, tier: 1, tierName: "初級",   bonus: null, mat: 1, lvMin: 1,   lvMax: 15,  unlock: 1 },
-  { id: "monp2", lineage: "monP", name: "天狗の峰荒らし",   desc: "峰を荒らす天狗の群れを鎮める",             pow: 0.18, xp: 24,  rice: 0.06, tier: 2, tierName: "中級",   bonus: null, mat: 1, lvMin: 12,  lvMax: 30,  unlock: 2 },
-  { id: "monp3", lineage: "monP", name: "大蜘蛛の巣窟",     desc: "街道近くに巣食う大蜘蛛の巣窟を焼き払う",   pow: 0.35, xp: 45,  rice: 0.09, tier: 3, tierName: "上級",   bonus: null, mat: 2, fame: 1, lvMin: 28,  lvMax: 55,  unlock: 3 },
-  { id: "monp4", lineage: "monP", name: "鬼の里攻め",       desc: "山里を脅かす鬼の里へ攻め入る",             pow: 0.55, xp: 78,  rice: 0.13, tier: 4, tierName: "特級",   bonus: null, mat: 2, fame: 1, lvMin: 50,  lvMax: 90,  unlock: 5 },
-  { id: "monp5", lineage: "monP", name: "魔物の大群討伐",   desc: "領境に押し寄せる魔物の大群を討ち果たす",   pow: 0.75, xp: 126, rice: 0.18, tier: 5, tierName: "裏討伐", bonus: null, mat: 3, fame: 2, lvMin: 85,  lvMax: 140, unlock: 7 },
-  { id: "monp6", lineage: "monP", name: "古天狗の大峰",     desc: "大峰に君臨する古天狗とその眷属を討つ",     pow: 0.80, xp: 180, rice: 0.22, tier: 6, tierName: "極級",   bonus: null, mat: 4, fame: 2, lvMin: 110, lvMax: 160, unlock: 9 },
-  { id: "monp7", lineage: "monP", name: "鬼神の眷属討伐",   desc: "鬼神の眷属と呼ばれる魔物どもを討ち果たす", pow: 0.85, xp: 252, rice: 0.27, tier: 7, tierName: "覇級",   bonus: null, mat: 5, fame: 3, lvMin: 140, lvMax: 190, unlock: 11 },
-  { id: "monp8", lineage: "monP", name: "大魔縁の討伐",     desc: "古の戦場に顕れた大魔縁を討ち、素材を手に入れる", pow: 0.90, xp: 348, rice: 0.33, tier: 8, tierName: "天覇級", bonus: null, mat: 7, fame: 3, lvMin: 170, lvMax: 220, unlock: 13 },
+  { id: "monp2", lineage: "monP", name: "天狗の峰荒らし",   desc: "峰を荒らす天狗の群れを鎮める",             pow: 0.18, xp: 24,  rice: 0.06, tier: 2, tierName: "中級",   bonus: null, mat: 1, lvMin: 12,  lvMax: 30,  unlock: 4 },
+  { id: "monp3", lineage: "monP", name: "大蜘蛛の巣窟",     desc: "街道近くに巣食う大蜘蛛の巣窟を焼き払う",   pow: 0.35, xp: 45,  rice: 0.09, tier: 3, tierName: "上級",   bonus: null, mat: 2, fame: 1, lvMin: 28,  lvMax: 55,  unlock: 6 },
+  { id: "monp4", lineage: "monP", name: "鬼の里攻め",       desc: "山里を脅かす鬼の里へ攻め入る",             pow: 0.55, xp: 78,  rice: 0.13, tier: 4, tierName: "特級",   bonus: null, mat: 2, fame: 1, lvMin: 50,  lvMax: 90,  unlock: 11 },
+  { id: "monp5", lineage: "monP", name: "魔物の大群討伐",   desc: "領境に押し寄せる魔物の大群を討ち果たす",   pow: 0.75, xp: 126, rice: 0.18, tier: 5, tierName: "裏討伐", bonus: null, mat: 3, fame: 2, lvMin: 85,  lvMax: 140, unlock: 17 },
+  { id: "monp6", lineage: "monP", name: "古天狗の大峰",     desc: "大峰に君臨する古天狗とその眷属を討つ",     pow: 0.80, xp: 180, rice: 0.22, tier: 6, tierName: "極級",   bonus: null, mat: 4, fame: 2, lvMin: 110, lvMax: 160, unlock: 22 },
+  { id: "monp7", lineage: "monP", name: "鬼神の眷属討伐",   desc: "鬼神の眷属と呼ばれる魔物どもを討ち果たす", pow: 0.85, xp: 252, rice: 0.27, tier: 7, tierName: "覇級",   bonus: null, mat: 5, fame: 3, lvMin: 140, lvMax: 190, unlock: 27 },
+  { id: "monp8", lineage: "monP", name: "大魔縁の討伐",     desc: "古の戦場に顕れた大魔縁を討ち、素材を手に入れる", pow: 0.90, xp: 348, rice: 0.33, tier: 8, tierName: "天覇級", bonus: null, mat: 7, fame: 3, lvMin: 170, lvMax: 220, unlock: 32 },
   { id: "monw1", lineage: "monW", name: "河童の棲む淵",     desc: "河童の棲む淵で、武器に使える硬い甲羅を狙う", pow: 0.06, xp: 11,  rice: 0.03, tier: 1, tierName: "初級",   bonus: null, mat: 1, lvMin: 1,   lvMax: 15,  unlock: 1 },
-  { id: "monw2", lineage: "monW", name: "天狗の落ち羽根",   desc: "天狗の落ち羽根と爪を求めて峰へ入る",       pow: 0.18, xp: 24,  rice: 0.06, tier: 2, tierName: "中級",   bonus: null, mat: 1, lvMin: 12,  lvMax: 30,  unlock: 2 },
-  { id: "monw3", lineage: "monW", name: "大蜘蛛の毒糸",     desc: "大蜘蛛の毒糸と甲殻を武器素材に集める",     pow: 0.35, xp: 45,  rice: 0.09, tier: 3, tierName: "上級",   bonus: null, mat: 2, fame: 1, lvMin: 28,  lvMax: 55,  unlock: 3 },
-  { id: "monw4", lineage: "monW", name: "鬼の金棒",         desc: "鬼の持つ金棒を奪い、武器素材に打ち直す",   pow: 0.55, xp: 78,  rice: 0.13, tier: 4, tierName: "特級",   bonus: null, mat: 2, fame: 1, lvMin: 50,  lvMax: 90,  unlock: 5 },
-  { id: "monw5", lineage: "monW", name: "魔物の牙集め",     desc: "魔物の大群から硬い牙と骨を集める",         pow: 0.75, xp: 126, rice: 0.18, tier: 5, tierName: "裏討伐", bonus: null, mat: 3, fame: 2, lvMin: 85,  lvMax: 140, unlock: 7 },
-  { id: "monw6", lineage: "monW", name: "古天狗の羽根団扇", desc: "古天狗の羽根団扇を巡る争奪戦に勝ち抜く",   pow: 0.80, xp: 180, rice: 0.22, tier: 6, tierName: "極級",   bonus: null, mat: 4, fame: 2, lvMin: 110, lvMax: 160, unlock: 9 },
-  { id: "monw7", lineage: "monW", name: "鬼神の角",         desc: "鬼神の眷属の角を折り、武器素材に持ち帰る", pow: 0.85, xp: 252, rice: 0.27, tier: 7, tierName: "覇級",   bonus: null, mat: 5, fame: 3, lvMin: 140, lvMax: 190, unlock: 11 },
-  { id: "monw8", lineage: "monW", name: "大魔縁の心核",     desc: "大魔縁の心核を砕き、最上の武器素材を手に入れる", pow: 0.90, xp: 348, rice: 0.33, tier: 8, tierName: "天覇級", bonus: null, mat: 7, fame: 3, lvMin: 170, lvMax: 220, unlock: 13 }
+  { id: "monw2", lineage: "monW", name: "天狗の落ち羽根",   desc: "天狗の落ち羽根と爪を求めて峰へ入る",       pow: 0.18, xp: 24,  rice: 0.06, tier: 2, tierName: "中級",   bonus: null, mat: 1, lvMin: 12,  lvMax: 30,  unlock: 4 },
+  { id: "monw3", lineage: "monW", name: "大蜘蛛の毒糸",     desc: "大蜘蛛の毒糸と甲殻を武器素材に集める",     pow: 0.35, xp: 45,  rice: 0.09, tier: 3, tierName: "上級",   bonus: null, mat: 2, fame: 1, lvMin: 28,  lvMax: 55,  unlock: 6 },
+  { id: "monw4", lineage: "monW", name: "鬼の金棒",         desc: "鬼の持つ金棒を奪い、武器素材に打ち直す",   pow: 0.55, xp: 78,  rice: 0.13, tier: 4, tierName: "特級",   bonus: null, mat: 2, fame: 1, lvMin: 50,  lvMax: 90,  unlock: 11 },
+  { id: "monw5", lineage: "monW", name: "魔物の牙集め",     desc: "魔物の大群から硬い牙と骨を集める",         pow: 0.75, xp: 126, rice: 0.18, tier: 5, tierName: "裏討伐", bonus: null, mat: 3, fame: 2, lvMin: 85,  lvMax: 140, unlock: 17 },
+  { id: "monw6", lineage: "monW", name: "古天狗の羽根団扇", desc: "古天狗の羽根団扇を巡る争奪戦に勝ち抜く",   pow: 0.80, xp: 180, rice: 0.22, tier: 6, tierName: "極級",   bonus: null, mat: 4, fame: 2, lvMin: 110, lvMax: 160, unlock: 22 },
+  { id: "monw7", lineage: "monW", name: "鬼神の角",         desc: "鬼神の眷属の角を折り、武器素材に持ち帰る", pow: 0.85, xp: 252, rice: 0.27, tier: 7, tierName: "覇級",   bonus: null, mat: 5, fame: 3, lvMin: 140, lvMax: 190, unlock: 27 },
+  { id: "monw8", lineage: "monW", name: "大魔縁の心核",     desc: "大魔縁の心核を砕き、最上の武器素材を手に入れる", pow: 0.90, xp: 348, rice: 0.33, tier: 8, tierName: "天覇級", bonus: null, mat: 7, fame: 3, lvMin: 170, lvMax: 220, unlock: 32 }
 ];
 var QUEST_LINEAGES = [
   { id: "exp",  name: "討伐クエスト",       reward: "経験値" },
@@ -4274,10 +4433,17 @@ var QUEST_LINEAGES = [
   { id: "monP", name: "魔物クエスト（人員）", reward: "限界突破素材" },
   { id: "monW", name: "魔物クエスト（武器）", reward: "武器限界突破素材" }
 ];
-function questEnemy(q) { return Math.max(30, Math.round(troopCap() * q.pow)); }
+/* v4.9：クエスト敵総兵力はプレイヤーの現在値に連動しない絶対値に改めた。
+   敵総兵力 ＝ そのティアの解放城レベル時点の設計上の兵力上限（城レベル曲線そのもの
+   ＝ 200 × 2.3^((城Lv-1)×15/39)、練兵場なし）× ティア別兵力比。
+   襲撃の設計曲線と同じ物差しで決まるため、高ティアの敵兵力は万〜百万単位の絶対値になる。
+   兵力比は合戦エンジンの実測（解放時点の標準軍団・200戦/条件）で校正した最終値 */
+var QUEST_TROOP_RATIO = { 1: 0.95, 2: 0.92, 3: 1.01, 4: 1.08, 5: 1.12, 6: 1.01, 7: 0.91, 8: 0.85 };
+function questDesignCap(unlockLv) { return 200 * Math.pow(2.3, ((unlockLv || 1) - 1) * 15 / 39); }
+function questEnemy(q) { return Math.max(30, Math.round(questDesignCap(q.unlock || 1) * (QUEST_TROOP_RATIO[q.tier] || 0.5))); }
 /* v4.4：ティアの解放判定（城レベルで上位ティアが開く） */
 function questUnlocked(q) { return S.castleLv >= (q.unlock || 1); }
-/* v4.4：クエスト専用の敵生成。総兵力は従来どおり questEnemy（兵力上限×pow）だが、
+/* v4.4：クエスト専用の敵生成。総兵力は questEnemy（v4.9：解放城レベル時点の設計上限×ティア別兵力比の絶対値）で、
    部隊数はレベル帯の中央レベル midLv から決め、各部隊のレベルは帯域内（lvMin〜lvMax）で個別に抽選する。
    兵力配分（大将 share／前衛数／武器ローテーション）は abComposeEnemies と同じ規則 */
 function abComposeQuestEnemies(q, clan) {
@@ -4488,8 +4654,8 @@ function renderQuests() {
       var st = questStamina(q);
       var rewardNote = "";
       if (lin.id === "fame") rewardNote = '／名声+' + (q.fame || 0) + '（主報酬）';
-      else if (lin.id === "monP") rewardNote = '／限界突破素材×' + (q.mat || 0) + '（主報酬）' + (q.fame ? '／名声+' + q.fame : '');
-      else if (lin.id === "monW") rewardNote = '／武器限界突破素材×' + (q.mat || 0) + '（主報酬）' + (q.fame ? '／名声+' + q.fame : '');
+      else if (lin.id === "monP") rewardNote = '／限界突破素材（キャラ用・' + questMatGrade(q) + '等級）×' + (q.mat || 0) + '（主報酬）' + (q.fame ? '／名声+' + q.fame : '');
+      else if (lin.id === "monW") rewardNote = '／武器限界突破素材（武器用・' + questMatGrade(q) + '等級）×' + (q.mat || 0) + '（主報酬）' + (q.fame ? '／名声+' + q.fame : '');
       else rewardNote = q.fame ? '／名声+' + q.fame : '';
       var bonusNote = q.bonus === "t4" ? '／追加戦利品の抽選あり' : q.bonus === "t5" ? '／戦利品（希少物資／経験値オーブ大／巻物のいずれか）確定' : '';
       var unlocked = questUnlocked(q);
@@ -4862,7 +5028,7 @@ window.addEventListener("beforeunload", save);
 var AB = null;
 var abBgmOn = false;
 var AB_MAX_ROUND = 15;
-var AB_TACTICS = { "豪快": "一騎当千", "策士": "火計・烈火", "冷静": "鉄壁崩し", "剣豪": "燕返し", "野心家": "天下布武", "自由人": "疾風怒濤" };
+/* v4.9：旧 AB_TACTICS（性格戦法の対応表）は戦法廃止に伴い削除した */
 /* 武器種別で部隊の性格が変わる：俊敏補正・特性（射程の概念は廃止し、狙い方と俊敏に置き換えた） */
 var WTYPE = {
   "刀":   { spd: 1.00, trait: "バランス型" },
@@ -4882,6 +5048,23 @@ function abFaceHTML(u) {
   return inkFaceHTML({ bu: 1, nai: 0, chi: 0 }, u.seed || 777);
 }
 /* スキルの合戦効果を合算する（大将は全額、副将は VICE_RATIO で寄与） */
+/* ================= v4.9：性格特性（旧・性格戦法の置き換え） =================
+   性格ごとに1つ、小さな常時パッシブ。効果は巻物スキル／固有パッシブと同じ合算経路
+   （abSkillMods／domainSkillSum／クエスト経験値）にそのまま乗せる */
+var PERS_TRAITS = {
+  "豪快":   { name: "豪腕",       mods: { atkPct: 0.05 },     text: "攻撃+5%" },
+  "策士":   { name: "軍配の冴え", mods: { spdPct: 0.05 },     text: "俊敏+5%" },
+  "冷静":   { name: "冷静沈着",   mods: { defPct: 0.05 },     text: "防御+5%" },
+  "剣豪":   { name: "剣気",       mods: { counterPct: 0.08 }, text: "反撃率+8%" },
+  "野心家": { name: "野望",       mods: { auraAtk: 0.03 },    text: "味方全体の攻撃+3%" },
+  "自由人": { name: "疾風の構え", mods: { gaugeStart: 8 },    text: "初回スキルの発動が早まる" },
+  "温厚":   { name: "仁徳",       mods: { healAura: 0.01 },   text: "周囲の味方を毎ラウンド最大兵力の1%回復" },
+  "忠義":   { name: "忠節",       mods: { auraDef: 0.03 },    text: "味方全体の防御+3%" },
+  "努力家": { name: "精進",       mods: { questXpPct: 0.10 }, text: "クエスト経験値+10%" }
+};
+function traitDef(p) { return (p && PERS_TRAITS[p.personality]) || null; }
+function traitSum(p) { var d = traitDef(p); return d ? d.mods : {}; }
+function traitText(p) { var d = traitDef(p); return d ? d.name + "（" + d.text + "）" : "なし"; }
 function abSkillMods(list) {
   var m = { atkPct: 0, defPct: 0, spdPct: 0, rangeAdd: 0, healAura: 0, selfRegen: 0, counterPct: 0, killHealPct: 0, gaugeStart: 0, auraAtk: 0, auraDef: 0, auraSpd: 0 };
   list.forEach(function (it) {
@@ -4889,6 +5072,8 @@ function abSkillMods(list) {
     var s = personSkillSum(it.p);
     var us = uniqueSkillSum(it.p); /* v4.8：固有スキルのパッシブも同じ物差しで合算する */
     for (var uk in us) { if (uk === "gaugeStart") s.gaugeStart = Math.max(s.gaugeStart || 0, us.gaugeStart); else s[uk] = (s[uk] || 0) + us[uk]; }
+    var ts = traitSum(it.p); /* v4.9：性格特性も同じ合算に乗せる */
+    for (var tk in ts) { if (tk === "gaugeStart") s.gaugeStart = Math.max(s.gaugeStart || 0, ts.gaugeStart); else s[tk] = (s[tk] || 0) + ts[tk]; }
     ["atkPct", "defPct", "spdPct", "rangeAdd", "healAura", "selfRegen", "counterPct", "killHealPct", "auraAtk", "auraDef", "auraSpd"].forEach(function (k) { m[k] += (s[k] || 0) * it.w; });
     m.gaugeStart = Math.max(m.gaugeStart, s.gaugeStart || 0);
   });
@@ -5001,11 +5186,13 @@ function bindFormation() {
 }
 /* ================= v4.8：固有スキル =================
    全人物が4つの固有スキルを持つ。スロットの解放は人物レベル連動（Lv1／20／50／100）、
-   スキルレベルは Lv1〜4 で、強化には限界突破素材（breakMat）を消費する。
+   スキルレベルは Lv1〜4。v4.9：強化は限界突破素材の消費から切り離し、人物レベルの
+   到達のみで強化できる形にした（Lv1→2＝人物Lv30／Lv2→3＝人物Lv60／Lv3→4＝人物Lv90。
+   解放条件 1／20／50／100 と矛盾しないよう、解放直後に即最大強化はできない階段にした）。
    剣豪6人は専用セット、汎用・浪人はパターン抽選（生成時に seed から決定的に固定）。
    巻物スキル（装備層）とは共存し、パッシブは abSkillMods 経由で同じ物差しに合算される */
 var UNIQUE_UNLOCK = [1, 20, 50, 100];
-var UNIQUE_UP_COST = [0, 1, 2, 4]; /* index = 現在のスキルLv（Lv1→2：1個／Lv2→3：2個／Lv3→4：4個） */
+var UNIQUE_UP_LV = [0, 30, 60, 90]; /* index = 現在のスキルLv。そのLvから次へ強化するのに必要な人物Lv */
 function pctS(x) { return Math.round(x * 100); }
 var UNIQUE_SKILLS = [
   { id: "rengeki", name: "連斬", kind: "strike", cdMax: 3, cd0: 3, desc: "複数回斬りつけ、高レベルで毒を付ける", p: [{ hits: 2, mult: 0.85 }, { hits: 2, mult: 0.95 }, { hits: 3, mult: 1.0, poisonChance: 0.35, poisonPct: 0.03, poisonTurns: 3 }, { hits: 3, mult: 1.1, poisonChance: 0.5, poisonPct: 0.03, poisonTurns: 3 }], tx: function (q) { var s = ["威力×" + q.mult.toFixed(2) + "で" + q.hits + "回攻撃"]; if (q.poisonChance) s.push("命中時" + pctS(q.poisonChance) + "%で毒（最大兵力の" + pctS(q.poisonPct) + "%/ターン・" + q.poisonTurns + "ターン）"); return s; } },
@@ -5056,12 +5243,36 @@ var UNIQUE_PATTERNS = [
   ["kobu", "idaten", "sanbo", "shikku"], ["iyashi", "saiki", "tesshin", "sanbo"],
   ["nagiharai", "shippu", "kaihi", "sente"], ["rengeki", "kobu", "hangeki", "rensen"]
 ];
+/* v4.9：剣豪の固定セット照合。人物名は「宮本 武蔵」のように空白入りだが、SWORDSMAN_UNIQUE の
+   キーは空白なし（「宮本武蔵」）のため、素の名前照合では常時不一致になり固定セットが
+   誰にも割り当たらない不具合があった。空白を除去して照合する */
+function swordsmanFixedSet(name) {
+  if (!name) return null;
+  if (SWORDSMAN_UNIQUE[name]) return SWORDSMAN_UNIQUE[name];
+  var bare = String(name).replace(/[\s　]/g, "");
+  for (var k in SWORDSMAN_UNIQUE) { if (k.replace(/[\s　]/g, "") === bare) return SWORDSMAN_UNIQUE[k]; }
+  return null;
+}
 function ensureUnique(p) {
   if (!p) return;
+  /* v4.9修正：名前が剣豪6人のいずれかと一致する人物は、special フラグの有無にかかわらず
+     必ず固定セットを割り当てる（旧セーブから引き継いだ剣豪は special 未設定→false で
+     パターン抽選に落ち、一度付与されると再判定されず固定化していた不具合の是正）。
+     名前一致そのものを special の根拠とし、付け替え時は同じスキルIDのレベルを引き継ぐ */
+  var fixed = swordsmanFixedSet(p.name);
+  if (fixed) {
+    p.special = true;
+    var cur = Array.isArray(p.unique) ? p.unique : [];
+    var isFixed = cur.length === 4 && fixed.every(function (id, i) { return cur[i] && cur[i].id === id && uniqueSkillDef(cur[i].id); });
+    if (isFixed) return;
+    var lvById = {};
+    cur.forEach(function (e) { if (e && e.id && typeof e.lv === "number") lvById[e.id] = Math.min(4, Math.max(1, e.lv)); });
+    p.unique = fixed.map(function (id) { return { id: id, lv: (id in lvById) ? lvById[id] : 1 }; });
+    return;
+  }
   if (Array.isArray(p.unique) && p.unique.length === 4 && p.unique.every(function (e) { return e && uniqueSkillDef(e.id); })) return;
-  var set = null;
-  if (p.special && SWORDSMAN_UNIQUE[p.name]) set = SWORDSMAN_UNIQUE[p.name];
-  else { var rng = seededRng(((p.seed || 1) * 7 + 13) % 2147483646 + 1); set = UNIQUE_PATTERNS[Math.floor(rng() * UNIQUE_PATTERNS.length)]; }
+  var rng = seededRng(((p.seed || 1) * 7 + 13) % 2147483646 + 1);
+  var set = UNIQUE_PATTERNS[Math.floor(rng() * UNIQUE_PATTERNS.length)];
   var old = Array.isArray(p.unique) ? p.unique : [];
   p.unique = set.map(function (id, i) { var o = old[i]; return { id: id, lv: (o && o.id === id && typeof o.lv === "number") ? Math.min(4, Math.max(1, o.lv)) : 1 }; });
 }
@@ -5144,9 +5355,8 @@ function uniqueDetailHTML(p, slot) {
   if (unl) {
     if (e.lv >= 4) html += '<div class="skd-row"><span class="skd-lab">強化</span><span>最大レベル（Lv4）に到達済み</span></div>';
     else {
-      var cost = UNIQUE_UP_COST[e.lv];
-      var own = S.items.breakMat || 0;
-      html += '<div class="skd-row"><span class="skd-lab">強化</span><span>限界突破素材 ×' + cost + '（所持 ' + own + '）で Lv' + (e.lv + 1) + ' に強化できる<br /><button class="btn btn-small btn-gold" data-uq-up="' + p.id + ':' + slot + '"' + (own >= cost ? '' : ' disabled') + '>限界突破素材×' + cost + 'で強化する</button></span></div>';
+      var reqLv = UNIQUE_UP_LV[e.lv];
+      html += '<div class="skd-row"><span class="skd-lab">強化</span><span>人物Lv' + reqLv + ' 到達で Lv' + (e.lv + 1) + ' に強化できる（現在 Lv' + p.lv + '／素材は不要）<br /><button class="btn btn-small btn-gold" data-uq-up="' + p.id + ':' + slot + '"' + (p.lv >= reqLv ? '' : ' disabled') + '>Lv' + (e.lv + 1) + ' に強化する</button></span></div>';
     }
   }
   return html;
@@ -5157,12 +5367,11 @@ function upgradeUniqueSkill(pid, slot) {
   var e = (p.unique || [])[slot]; if (!e) return;
   if (!uniqueUnlocked(p, slot)) { toast("まだ解放されていない"); return; }
   if (e.lv >= 4) { toast("最大レベルだ"); return; }
-  var cost = UNIQUE_UP_COST[e.lv];
-  if ((S.items.breakMat || 0) < cost) { toast("限界突破素材が足りない（" + cost + "個必要）"); return; }
-  S.items.breakMat -= cost;
+  var reqLv = UNIQUE_UP_LV[e.lv];
+  if (p.lv < reqLv) { toast("人物Lv" + reqLv + "に到達すると強化できる"); return; }
   e.lv++;
   var d = uniqueSkillDef(e.id);
-  addLog(p.name + "の固有スキル「" + (d ? d.name : e.id) + "」が Lv" + e.lv + " に強化された（限界突破素材×" + cost + "）。");
+  addLog(p.name + "の固有スキル「" + (d ? d.name : e.id) + "」が Lv" + e.lv + " に強化された（人物Lv" + reqLv + "到達）。");
   toast((d ? d.name : e.id) + " Lv" + e.lv + " に強化！");
   openPersonDetail(pid);
   renderAll(); save();
@@ -5233,7 +5442,9 @@ function abStatusHTML(u) {
   return out;
 }
 
-/* 部隊の固有スキル：大将の覚えたスキル（巻物30種）から戦闘用を1つ選ぶ。無ければ性格ごとの戦法 */
+/* 部隊の発動スキル：大将の覚えたスキル（巻物30種）から戦闘用を1つ選ぶ。
+   v4.9：性格戦法は廃止した（性格は「性格特性」の常時パッシブに置き換え）。巻物スキルが
+   無ければ null を返し、大将は固有スキルのアクティブのみで戦う（固有スロット1は全員アクティブ） */
 function abPickSkill(cap) {
   var defs = [];
   if (cap && Array.isArray(cap.skills)) cap.skills.forEach(function (sid) { var d = skillDef(sid); if (d) defs.push(d); });
@@ -5246,8 +5457,7 @@ function abPickSkill(cap) {
   var initCd = Math.max(1, 3 - Math.floor(gauge / 12)); /* 先手の書・軍配の書：初回の発動が早まる */
   if (heal) return { name: heal.name, kind: "heal", power: 0.14 + (heal.healAura || 0) * 4 + (heal.selfRegen || 0) * 8, cdMax: 3, cd: initCd };
   if (strike) return { name: strike.name, kind: "strike", mult: 1.7 + (strike.atkPct || 0) * 4 + (strike.rangeAdd || 0) * 0.004, cdMax: 3, cd: initCd };
-  var tname = (cap && AB_TACTICS[cap.personality]) || "疾風怒濤";
-  return { name: tname, kind: "strike", mult: 1.6, cdMax: 4, cd: 3, tactic: true };
+  return null; /* v4.9：性格戦法は廃止。巻物スキルが無ければ発動スキルなし */
 }
 function abAllyCombatant(unitIdx, back) {
   var u = S.units[unitIdx];
@@ -5463,7 +5673,7 @@ function abLaunch(cfg) {
     u.atk = Math.round(u.atk * (1 + aAtk)); u.def = Math.round(u.def * (1 + aDef));
     u.agi = Math.max(1, Math.round(u.agi * (1 + aSpd)));
   });
-  cfg.allies.forEach(function (u) { u.cd = u.skill.cd; u.agiBase = u.agi; u.stun = 0; u.status = {}; if (u.person && !u.skillList) attachUniqueCombat(u); });
+  cfg.allies.forEach(function (u) { u.cd = u.skill ? u.skill.cd : 999; u.agiBase = u.agi; u.stun = 0; u.status = {}; if (u.person && !u.skillList) attachUniqueCombat(u); });
   cfg.enemies.forEach(function (u) { u.cd = u.skill.cd; u.agiBase = u.agi; u.stun = 0; if (!u.status) u.status = {}; });
   AB = {
     mode: cfg.mode, clan: cfg.clan || "", quest: cfg.quest || null,
@@ -5519,7 +5729,7 @@ function abRenderUnits() {
     u.el.classList.toggle("dead", !u.alive);
     if (u._hpEl) u._hpEl.style.width = Math.max(0, u.troops / u.max * 100) + "%";
     if (u._numEl) u._numEl.textContent = "兵 " + fmt(Math.max(0, Math.round(u.troops))) + "／" + fmt(u.max);
-    if (u._statEl) u._statEl.innerHTML = "俊敏" + Math.round(abEffAgi(u)) + "・" + esc(u.wtype) + (u.alive ? ' <span class="ab-cd">' + esc(u.skill.name) + (u.cd > 0 ? " あと" + u.cd : " 発動可") + "</span>" + abStatusHTML(u) : "");
+    if (u._statEl) u._statEl.innerHTML = "俊敏" + Math.round(abEffAgi(u)) + "・" + esc(u.wtype) + (u.alive ? (u.skill ? ' <span class="ab-cd">' + esc(u.skill.name) + (u.cd > 0 ? " あと" + u.cd : " 発動可") + "</span>" : "") + abStatusHTML(u) : "");
   });
 }
 function abRenderOrder() {
@@ -5783,7 +5993,7 @@ function abSkillAct(u) {
     var dealt = 0, chased = false;
     function hitOne(tgt, mult, label) {
       var dmg = Math.round(abDamage(u, tgt) * mult);
-      abLog(u.name + "の" + (sk.tactic ? "戦法" : "スキル") + "「" + sk.name + "」！ " + tgt.name + "に −" + fmt(dmg) + "。" + (label || ""));
+      abLog(u.name + "のスキル「" + sk.name + "」！ " + tgt.name + "に −" + fmt(dmg) + "。" + (label || ""));
       var d = abDealDamage(u, tgt, dmg) || 0;
       dealt += d;
       if (tgt.alive) {
@@ -6048,19 +6258,19 @@ function abSettleQuest(win, headline) {
     var loot = Math.round(AB.enMax * 0.25);
     S.gold = Math.min(goldCap(), S.gold + loot);
     if (q.fame) S.fame += q.fame;
-    if (q.mat && q.lineage === "monP") S.items.breakMat = (S.items.breakMat || 0) + q.mat;
-    if (q.mat && q.lineage === "monW") S.items.breakMatW = (S.items.breakMatW || 0) + q.mat;
+    if (q.mat && q.lineage === "monP") addBreak("breakMat", questMatGrade(q), q.mat);
+    if (q.mat && q.lineage === "monW") addBreak("breakMatW", questMatGrade(q), q.mat);
     var xpTxt = [];
     AB.units.forEach(function (u) {
       if (u.side !== "ally" || !u.captainId) return;
       var cap = personById(u.captainId);
-      var qxp = Math.round(q.xp * (1 + (cap ? (personSkillSum(cap).questXpPct || 0) : 0)));
+      var qxp = Math.round(q.xp * (1 + (cap ? ((personSkillSum(cap).questXpPct || 0) + (traitSum(cap).questXpPct || 0)) : 0)));
       if (cap) { gainXp(cap, qxp); xpTxt.push(cap.name + " +" + qxp); }
       (u.viceIds || []).forEach(function (vid) { if (vid) gainXp(personById(vid), Math.round(qxp * 0.7)); });
     });
-    html += "<p>鹵獲：金 +" + fmt(loot) + (q.fame ? "／名声 +" + q.fame : "") + (q.mat && q.lineage === "monP" ? "／限界突破素材 ×" + q.mat : "") + (q.mat && q.lineage === "monW" ? "／武器限界突破素材 ×" + q.mat : "") + "</p>";
+    html += "<p>鹵獲：金 +" + fmt(loot) + (q.fame ? "／名声 +" + q.fame : "") + (q.mat && q.lineage === "monP" ? "／限界突破素材（キャラ用・" + questMatGrade(q) + "等級）×" + q.mat : "") + (q.mat && q.lineage === "monW" ? "／武器限界突破素材（武器用・" + questMatGrade(q) + "等級）×" + q.mat : "") + "</p>";
     html += "<p>経験値：" + xpTxt.join("、") + "</p>";
-    addLog("クエスト「" + q.name + "」に勝利。鹵獲 金" + fmt(loot) + (q.fame ? "・名声+" + q.fame : "") + (q.mat && q.lineage === "monP" ? "・限界突破素材×" + q.mat : "") + (q.mat && q.lineage === "monW" ? "・武器限界突破素材×" + q.mat : "") + "、兵の損害 −" + fmt(myLoss) + "。");
+    addLog("クエスト「" + q.name + "」に勝利。鹵獲 金" + fmt(loot) + (q.fame ? "・名声+" + q.fame : "") + (q.mat && q.lineage === "monP" ? "・限界突破素材（キャラ用・" + questMatGrade(q) + "等級）×" + q.mat : "") + (q.mat && q.lineage === "monW" ? "・武器限界突破素材（武器用・" + questMatGrade(q) + "等級）×" + q.mat : "") + "、兵の損害 −" + fmt(myLoss) + "。");
     if (Math.random() < 0.25) { var sd2 = grantScrollRandom("討伐クエストの戦利品"); html += "<p>戦利品：スキルの巻物「" + esc(sd2.name) + "」×1 も得た。</p>"; }
     /* v3.8：ティア追加戦利品。t4＝3種から等確率で1つ追加抽選、t5＝3種から等確率で1つ確定付与 */
     if (q.bonus === "t4" || q.bonus === "t5") {
