@@ -548,6 +548,7 @@
       .event-box { background: #fff3c4; border: 2px solid #c07f13; border-radius: 8px; padding: 11px; margin-top: 10px; box-shadow: var(--shadow); }
       .badge-special { background: #b3371f; color: #fff; border-radius: 4px; padding: 1px 7px; font-size: 11.5px; font-weight: 700; }
       .uq-lv { background: #7a5b12; color: #ffe9a8; border-radius: 4px; padding: 1px 6px; font-size: 11px; font-weight: 700; }
+      .uq-ex { background: #8c2b1d; color: #ffd9a8; border: 1px solid #d98a4a; border-radius: 4px; padding: 0 6px; font-size: 11px; font-weight: 700; }
       .uq-lock { background: #4a4a4a; color: #ddd; border-radius: 4px; padding: 1px 6px; font-size: 11px; font-weight: 700; }
       .ab-status-chip { display: inline-block; background: #5b2333; color: #ffd7de; border-radius: 4px; padding: 0 5px; margin-left: 4px; font-size: 11px; font-weight: 700; }
       .ab-status-chip.buff { background: #1f4d2e; color: #c9f2d4; }
@@ -751,7 +752,7 @@
     <div class="resbar">
       <div class="resbar-inner">
         <div class="masthead">
-          <span><span class="game-name">領国経営クリッカー</span> <span class="ver">v5.1</span> <span class="ver" id="seasonTxt"></span></span>
+          <span><span class="game-name">領国経営クリッカー</span> <span class="ver">v5.2</span> <span class="ver" id="seasonTxt"></span></span>
           <span class="month" id="raidClock">次の襲撃まで ―</span>
         </div>
         <div class="res-grid">
@@ -788,7 +789,7 @@
           <li>セーブはこのアドレス（ドメイン）のブラウザ内に保存されるため、公開アドレスが変わると自動では引き継がれない。画面最下部の「セーブの引き継ぎ」で引き継ぎコードを書き出しておき、移行先で読み込めば続きから遊べる（機種変更の際も同じ手順）。</li>
           <li>各部隊には、兵力込みの実戦力「戦力」がある。戦力＝兵力×（1＋武勇×0.01＋統率×0.004）＋武器の攻撃力で、副将の能力は4割を加算する。クエスト・軍議・偵察の総戦力と勝算は全てこの同じ物差しで出る。個人の能力値だけの強さは、武将詳細の「個人戦力」（武勇＋知略×0.5＋統率×0.5＋武器攻撃力）で見られる。兵力（＝合戦でのHP）は城レベルで大きく伸びていく。</li>
           <li>クエストは4系統×8ティア。討伐（主報酬：経験値）／遠征（主報酬：名声）／魔物・人員（主報酬：限界突破素材）／魔物・武器（主報酬：武器限界突破素材）で、ティアごとに敵のレベル帯が分かれ、城レベルが上がると上位ティアが解放される（Tier2＝城4／Tier3＝城6／Tier4＝城11／Tier5＝城17／Tier6＝城22／Tier7＝城27／Tier8＝城32）。城レベルは最大40まで上げられる。敵の総兵力はティアごとに決まった絶対値（解放時点の領地規模が基準）で、自分の領地の育ち具合では変わらない。出撃にはスタミナ（上限100・1分に1回復・オフラインでも回復／消費はティアごとに10〜24）と米を消費する。推奨戦力は敵総戦力の9割で、勝算は自軍総戦力と敵総戦力の比から判定される。限界突破素材には等級と名前があり（魔物クエストのティアと対応：T1＝8等級…T8＝1等級。キャラ用は玉の欠片→八尺瓊勾玉、武器用は砂鉄→神代の鋼）、人物のレベルゲートと武器の鍛錬ゲートの突破に使う。</li>
-          <li>家臣はそれぞれ4つの「固有スキル」を持つ（剣豪6人は専用セット、他は決まったパターンから抽選され、生成時に固定される）。人物レベル（Lv1／20／50／100）で順に解放され、人物レベルの到達（Lv30／60／90）でLv4まで強化できる。武将詳細のスキルタブで、現在の効果・次のレベルの効果・解放と強化の条件が全部見られる。固有スキルは全30種。合戦では攻撃低下・防御低下・火傷・毒といった状態異常のほか、防御上昇や再生といった良い状態が付くことがあり、部隊の横にアイコンと残りターンで表示される。</li>
+          <li>家臣はそれぞれ4つの「固有スキル」を持つ（剣豪6人は固定のセットで、うちスロット1はその人だけの「専用スキル」。他は決まったパターンから抽選され、生成時に固定される）。人物レベル（Lv1／20／50／100）で順に解放され、人物レベルの到達（Lv30／60／90）でLv4まで強化できる。武将詳細のスキルタブで、現在の効果・次のレベルの効果・解放と強化の条件が全部見られる。固有スキルは汎用30種＋剣豪専用6種。合戦では攻撃低下・防御低下・火傷・毒といった状態異常のほか、防御上昇や再生といった良い状態が付くことがあり、部隊の横にアイコンと残りターンで表示される。</li>
           <li>人物のレベルは Lv30／60／90／120／150／180 の手前で止まる（レベルゲート）。対応する等級の限界突破素材（キャラ用）で突破でき、貯まっていた経験値は突破後にそのまま反映される。武器の鍛錬（+値）にも +30 ごとのゲートがあり、武器限界突破素材（武器用）で鍛錬上限を上げられる。性格ごとに「性格特性」という小さな常時パッシブがあり、武将詳細のプロフィールで確認できる。</li>
           <li>人材探索では、顔とは別に「全体絵」も指定できる（全体絵だけの指定も可）。全体絵を登録した者は、合戦のスキル発動カットインで全体絵が表示され、人材カードからも全体絵を見られる。画像は取り込み時に自動で縮小・圧縮される。</li>
           <li>人材には性別があり、顔・全体絵・名前・声は性別で一貫する。女性の家臣には女武者／内政の女性の肖像と全体絵が付き、声も女性の声だけになる。人材探索では「探す人の性別」を選べ、声の選択肢もその性別に合うものだけが並ぶ。家臣の顔をタップすると武将詳細が開き、全体絵とスキル効果をまとめて見られる。</li>
@@ -799,6 +800,11 @@
           <li><b>v5.0：コレクション。</b>人材タブの「家臣図鑑・実績／称号」から、出会った家臣の一覧（家臣図鑑）と、条件を満たすと解放される称号が見られる。称号は1つだけ装備でき、生産・部隊戦力・施し・クエストの名声・ガチャの限定確率などに効果がある。武器には品質と鍛錬から決まる「銘」が付き、武器庫と武器図鑑に表示される。</li>
           <li><b>v5.0：名馬「松風」とクエスト限定武器。</b>魔物クエストのTier7以上で初めて勝利すると名馬「松風」が手に入る。駆らせるのは1人だけ（人物カードや武将詳細から付け替え）で、駆っている家臣が大将の部隊は俊敏+25%。クエスト限定武器は全4本（遠征T6／魔物・人員T7／魔物・武器T8／遠征T8の初勝利で各1本、品質5）。武器図鑑のコンプリート率はこの4本を含めた100本が分母になる。</li>
           <li><b>v5.0：季節と領地の見た目。</b>実時間の季節で生産に補正が付く（春＝金+10%／夏＝兵+10%／秋＝米+15%／冬＝米−10%）。画面上部の領地の風景は城レベルで育ち（田畑と小屋→町家と蔵→小城と櫓→城下町と天守→大天守）、季節で色調が変わる。</li>
+        </ol>
+        <div class="howto-sub">v5.2 更新ログ</div>
+        <ol>
+          <li>剣豪6人に、それぞれ本人だけの専用スキルを持たせた（塚原卜伝＝一之太刀／上泉信綱＝無刀取り／宮本武蔵＝二天一流／佐々木小次郎＝燕返し／柳生宗矩＝活人剣／伊藤一刀斎＝払捨刀）。各人のスロット1が専用スキルに替わり、従来のスキル1つと入れ替わった。専用スキルは一般の家臣には付かず、武将詳細で「専用」バッジ付きで表示される。</li>
+          <li>燕返しは「必中」：相手の回避・見切りを無効化して必ず命中する。無刀取りは命中した相手に攻撃低下と確率で行動不能を付ける。活人剣は味方全体の防御を上げつつ、状態異常を全て解除する。払捨刀は自兵を15%削る大技で、仕留めると削った兵の半分が戻る。</li>
         </ol>
         <div class="howto-sub">v5.1 更新ログ</div>
         <ol>
@@ -2654,7 +2660,7 @@ function genEnemy(month, clv, capOverride) {
 }
 function defaultState() {
   var st = {
-    version: 41, icGuideSeen: false, howtoSeen: false,
+    version: 42, icGuideSeen: false, howtoSeen: false,
     fx: { gachaBias: false, qualityPlus: false, enemyWeak: false, prodBuffUntil: 0, ikkiUntil: 0 }, /* v5.0：保持効果 */
     bonds: {}, /* v5.0：絆（人物ペアの同部隊出撃回数 "idA|idB" → 回数） */
     personDex: {}, /* v5.0：家臣図鑑（人物名 → {name, gender, personality, special, count}） */
@@ -2807,6 +2813,7 @@ function migrate() {
   var wasV36 = (S.version || 36) < 39;
   var wasV39 = (S.version || 39) < 40;
   var wasV40 = (S.version || 40) < 41;
+  var wasV41 = (S.version || 41) < 42;
   /* v3.9：新フィールドの補完（練兵場レベル／タップカウンタ／商い強化） */
   if (typeof S.drillLv !== "number") S.drillLv = 0;
   if (typeof S.tapCount !== "number") S.tapCount = 0;
@@ -2954,9 +2961,24 @@ function migrate() {
     if (S.candidate) dexPerson(S.candidate);
     addLog("v5.0へ更新：クリックイベントを全7種に刷新（保持効果つき）、希少アイテム5種（温泉の素／金印／古地図／大茶器／秘伝書）、絆、家臣図鑑、実績・称号（8種）、武器の銘、名馬「松風」、クエスト限定武器4本、季節補正と領地の風景を追加。限界突破素材には正式名称が付いた。部隊・人材・武器・資源はそのまま引き継ぎ。");
   }
+  if (wasV41) {
+    /* v5.2：剣豪6人のセットを専用スキル入りの新構成へ付け替える（v4.9の洗い直しと同じ方式で監査する。
+       同じスキルIDのレベルは ensureUnique が引き継ぐ。専用スキルは新規付与のため Lv1 から） */
+    var swordFixed52 = 0;
+    var washTargets52 = S.personnel.slice();
+    if (S.candidate) washTargets52.push(S.candidate);
+    washTargets52.forEach(function (p) {
+      var fixed = swordsmanFixedSet(p.name);
+      if (!fixed) return;
+      var cur = Array.isArray(p.unique) ? p.unique : [];
+      var isFixed = cur.length === 4 && fixed.every(function (id, i) { return cur[i] && cur[i].id === id; });
+      if (!isFixed) { ensureUnique(p); swordFixed52++; }
+    });
+    addLog("v5.2へ更新：剣豪6人に、それぞれ本人だけの専用スキルを持たせた（塚原卜伝＝一之太刀／上泉信綱＝無刀取り／宮本武蔵＝二天一流／佐々木小次郎＝燕返し／柳生宗矩＝活人剣／伊藤一刀斎＝払捨刀）。各人のスロット1が専用スキルに替わり、従来のスキル1つと入れ替わった（残りのスキルのレベルはそのまま引き継ぎ）。専用スキルは武将詳細で「専用」バッジ付きで表示される。一般の家臣が専用スキルを持つことはない。部隊・人材・武器・資源はそのまま引き継ぎ。" + (swordFixed52 > 0 ? "（今回 " + swordFixed52 + " 名の剣豪のセットを付け替えた）" : ""));
+  }
   /* 常時処理：現在の家臣と候補を家臣図鑑へ登録する（未登録の場合のみ） */
   registerDexCurrent();
-  S.version = 41;
+  S.version = 42;
  clampAlloc();
 }
 function addLog(msg) {
@@ -3613,6 +3635,7 @@ function openPersonDetail(pid) {
     var d = uniqueSkillDef(e.id); if (!d) return;
     var unl = p.lv >= UNIQUE_UNLOCK[slot];
     var badge = unl ? '<span class="uq-lv">Lv' + e.lv + '</span>' : '<span class="uq-lock">🔒 解放Lv' + UNIQUE_UNLOCK[slot] + '</span>';
+    if (uniqueIsExclusive(d)) badge += ' <span class="uq-ex">専用</span>'; /* v5.2：剣豪専用スキル */
     skHtml += '<div class="pd-skill-chip" data-skt="1"><span class="sk-ico">' + esc(d.name.charAt(0)) + '</span>' +
       '<span class="pd-chip-main"><span class="pd-chip-name">' + esc(d.name) + ' ' + badge + '</span><span class="pd-chip-sum">' + esc(unl ? uniqueEffectText(d, e.lv).join("／") : '未解放（人物Lv' + UNIQUE_UNLOCK[slot] + 'で解放）') + '</span></span><span class="sk-caret">▾</span></div>' +
       '<div class="sk-detail" hidden>' + uniqueDetailHTML(p, slot) + '</div>';
@@ -5728,19 +5751,31 @@ var UNIQUE_SKILLS = [
   { id: "saiseijin", name: "再生陣", kind: "support", cdMax: 4, cd0: 3, desc: "味方全体に再生の陣を張る", p: [{ buffKey: "regen", buffPct: 0.03, buffTurns: 3 }, { buffKey: "regen", buffPct: 0.04, buffTurns: 3 }, { buffKey: "regen", buffPct: 0.05, buffTurns: 3 }, { buffKey: "regen", buffPct: 0.06, buffTurns: 4 }], tx: function (q) { return ["味方全体に再生：毎ターン最大兵力の" + pctS(q.buffPct) + "%回復（" + q.buffTurns + "ターン）"]; } },
   { id: "renda", name: "連撃", kind: "passive", desc: "通常攻撃が確率でもう1回攻撃する", p: [{ extraHitChance: 0.15 }, { extraHitChance: 0.2 }, { extraHitChance: 0.25 }, { extraHitChance: 0.3 }], tx: function (q) { return ["通常攻撃が" + pctS(q.extraHitChance) + "%の確率でもう1回攻撃する"]; } },
   { id: "mikiri", name: "見切り", kind: "passive", desc: "大きめの一撃を見切って無効化する", p: [{ mikiriPct: 0.3 }, { mikiriPct: 0.4 }, { mikiriPct: 0.5 }, { mikiriPct: 0.6 }], tx: function (q) { return ["最大兵力の10%以上の単発ダメージを" + pctS(q.mikiriPct) + "%の確率で無効化（ダメージ1）"]; } },
-  { id: "kyushu", name: "吸収", kind: "passive", desc: "通常攻撃で与えたダメージの一部を兵に還す", p: [{ drainPct: 0.1 }, { drainPct: 0.13 }, { drainPct: 0.16 }, { drainPct: 0.2 }], tx: function (q) { return ["通常攻撃で与えたダメージの" + pctS(q.drainPct) + "%を自部隊の兵として回復"]; } }
+  { id: "kyushu", name: "吸収", kind: "passive", desc: "通常攻撃で与えたダメージの一部を兵に還す", p: [{ drainPct: 0.1 }, { drainPct: 0.13 }, { drainPct: 0.16 }, { drainPct: 0.2 }], tx: function (q) { return ["通常攻撃で与えたダメージの" + pctS(q.drainPct) + "%を自部隊の兵として回復"]; } },
+  /* v5.2：剣豪6人の専用スキル（only＝その人物だけが持てる。一般家臣の汎用パターンには絶対に入れない） */
+  { id: "ichinotachi", name: "一之太刀", kind: "strike", only: "塚原卜伝", cdMax: 5, cd0: 3, desc: "専用（塚原卜伝）：単体へ渾身の一撃を放ち、守りを貫く", p: [{ mult: 2.8, ignoreDefPct: 0.5 }, { mult: 3.1, ignoreDefPct: 0.65 }, { mult: 3.4, ignoreDefPct: 0.8 }, { mult: 3.8, ignoreDefPct: 1.0 }], tx: function (q) { return ["威力×" + q.mult.toFixed(2) + "の単体攻撃／相手の防御を" + pctS(q.ignoreDefPct) + "%無視"]; } },
+  { id: "mutodori", name: "無刀取り", kind: "strike", only: "上泉信綱", cdMax: 4, cd0: 3, desc: "専用（上泉信綱）：相手の刀を取り上げ、攻め手と動きを封じる", p: [{ mult: 1.2, atkDownPct: 0.2, atkDownTurns: 3, stunChance: 0.4 }, { mult: 1.35, atkDownPct: 0.25, atkDownTurns: 3, stunChance: 0.5 }, { mult: 1.5, atkDownPct: 0.3, atkDownTurns: 3, stunChance: 0.6 }, { mult: 1.6, atkDownPct: 0.35, atkDownTurns: 3, stunChance: 0.7 }], tx: function (q) { return ["威力×" + q.mult.toFixed(2) + "の単体攻撃", "命中した相手に攻撃低下" + pctS(q.atkDownPct) + "%（" + q.atkDownTurns + "ターン）", pctS(q.stunChance) + "%の確率で、命中した相手を1回行動不能にする"]; } },
+  { id: "niten", name: "二天一流", kind: "strike", only: "宮本武蔵", cdMax: 3, cd0: 3, desc: "専用（宮本武蔵）：二刀で矢継ぎ早に斬りかかり、守りを貫く", p: [{ mult: 1.15, hits: 2, ignoreDefPct: 0.3 }, { mult: 1.3, hits: 2, ignoreDefPct: 0.3 }, { mult: 1.45, hits: 2, ignoreDefPct: 0.4 }, { mult: 1.6, hits: 2, ignoreDefPct: 0.5 }], tx: function (q) { return ["威力×" + q.mult.toFixed(2) + "で" + q.hits + "回攻撃／各一撃が相手の防御を" + pctS(q.ignoreDefPct) + "%無視"]; } },
+  { id: "tsubame", name: "燕返し", kind: "strike", only: "佐々木小次郎", cdMax: 3, cd0: 3, desc: "専用（佐々木小次郎）：燕をも斬る必中の一閃。回避も見切りも通用しない", p: [{ mult: 2.0, sureHit: true }, { mult: 2.3, sureHit: true }, { mult: 2.6, sureHit: true }, { mult: 2.9, sureHit: true }], tx: function (q) { return ["威力×" + q.mult.toFixed(2) + "の単体攻撃", "必中：相手の回避・見切りを無効化する"]; } },
+  { id: "katsujinken", name: "活人剣", kind: "support", only: "柳生宗矩", cdMax: 4, cd0: 3, desc: "専用（柳生宗矩）：味方全体の守りを固め、心身の乱れを正す", p: [{ buffKey: "defUp", buffPct: 0.15, buffTurns: 3, cleanseAll: true }, { buffKey: "defUp", buffPct: 0.19, buffTurns: 3, cleanseAll: true }, { buffKey: "defUp", buffPct: 0.22, buffTurns: 3, cleanseAll: true }, { buffKey: "defUp", buffPct: 0.25, buffTurns: 3, cleanseAll: true }], tx: function (q) { return ["味方全体に活人剣：防御+" + pctS(q.buffPct) + "%（" + q.buffTurns + "ターン）", "味方全体の状態異常を全て解除"]; } },
+  { id: "haraisute", name: "払捨刀", kind: "strike", only: "伊藤一刀斎", cdMax: 4, cd0: 3, desc: "専用（伊藤一刀斎）：自らの兵を大きく削る捨て身の大技。仕留めれば削った兵の半分が戻る", p: [{ mult: 3.2, selfDmgPct: 0.15, selfHealOnKillPct: 0.5 }, { mult: 3.6, selfDmgPct: 0.15, selfHealOnKillPct: 0.5 }, { mult: 4.0, selfDmgPct: 0.15, selfHealOnKillPct: 0.5 }, { mult: 4.4, selfDmgPct: 0.15, selfHealOnKillPct: 0.5 }], tx: function (q) { return ["自分の兵を最大の" + pctS(q.selfDmgPct) + "%削り、威力×" + q.mult.toFixed(2) + "の単体攻撃", "この一撃で敵を撃破すると、削った兵の" + pctS(q.selfHealOnKillPct) + "%を回復"]; } }
 ];
 function uniqueSkillDef(id) { for (var i = 0; i < UNIQUE_SKILLS.length; i++) if (UNIQUE_SKILLS[i].id === id) return UNIQUE_SKILLS[i]; return null; }
 function uniqueParams(d, lv) { return d.p[Math.max(1, Math.min(4, lv)) - 1] || {}; }
 function uniqueEffectText(d, lv) { return d.tx(uniqueParams(d, lv)); }
+/* v5.2：スロット1は各人だけの専用スキルに差し替えた（卜伝＝一之太刀／信綱＝無刀取り／
+   武蔵＝二天一流／小次郎＝燕返し／宗矩＝活人剣／一刀斎＝払捨刀） */
 var SWORDSMAN_UNIQUE = {
-  "塚原卜伝": ["issen", "sente", "tesshin", "rengeki"],
-  "上泉信綱": ["nagiharai", "hangeki", "sente", "teppeki"],
-  "宮本武蔵": ["rengeki", "kyusho", "fukutsu", "shikku"],
-  "佐々木小次郎": ["shippu", "kyusho", "sente", "kaihi"],
-  "柳生宗矩": ["issen", "tesshin", "sanbo", "teppeki"],
-  "伊藤一刀斎": ["issen", "sutemi", "kijin", "fukutsu"]
+  "塚原卜伝": ["ichinotachi", "sente", "tesshin", "rengeki"],
+  "上泉信綱": ["mutodori", "nagiharai", "hangeki", "teppeki"],
+  "宮本武蔵": ["niten", "kyusho", "fukutsu", "shikku"],
+  "佐々木小次郎": ["tsubame", "kyusho", "sente", "kaihi"],
+  "柳生宗矩": ["katsujinken", "issen", "tesshin", "teppeki"],
+  "伊藤一刀斎": ["haraisute", "sutemi", "kijin", "fukutsu"]
 };
+/* v5.2：専用スキルIDの一覧（汎用パターン抽選からの混入チェック用） */
+var EXCLUSIVE_UNIQUE_IDS = UNIQUE_SKILLS.filter(function (d) { return !!d.only; }).map(function (d) { return d.id; });
+function uniqueIsExclusive(d) { return !!d && !!d.only; }
 var UNIQUE_PATTERNS = [
   ["rengeki", "teppeki", "hangeki", "shikku"], ["issen", "kijin", "sente", "teppeki"],
   ["nagiharai", "sanbo", "teppeki", "rensen"], ["kyusho", "shikku", "kaihi", "sente"],
@@ -5786,7 +5821,8 @@ function ensureUnique(p) {
     p.unique = fixed.map(function (id) { return { id: id, lv: (id in lvById) ? lvById[id] : 1 }; });
     return;
   }
-  if (Array.isArray(p.unique) && p.unique.length === 4 && p.unique.every(function (e) { return e && uniqueSkillDef(e.id); })) return;
+  /* v5.2：一般家臣が専用スキルを持っている場合は不正な保持として抽選し直す（専用は剣豪6人だけ） */
+  if (Array.isArray(p.unique) && p.unique.length === 4 && p.unique.every(function (e) { return e && uniqueSkillDef(e.id) && EXCLUSIVE_UNIQUE_IDS.indexOf(e.id) < 0; })) return;
   var rng = seededRng(((p.seed || 1) * 7 + 13) % 2147483646 + 1);
   var set = UNIQUE_PATTERNS[Math.floor(rng() * UNIQUE_PATTERNS.length)];
   var old = Array.isArray(p.unique) ? p.unique : [];
@@ -5841,7 +5877,9 @@ function buildUniqueSkillList(cap) {
       poisonChance: q.poisonChance || 0, poisonPct: q.poisonPct || 0, poisonTurns: q.poisonTurns || 0,
       killAtkDownPct: q.killAtkDownPct || 0, killAtkDownTurns: q.killAtkDownTurns || 0,
       power: q.power || 0, cleanse: !!q.cleanse, buffKey: q.buffKey || null, buffPct: q.buffPct || 0, buffTurns: q.buffTurns || 0,
-      chainCount: q.chainCount || 0, chainPct: q.chainPct || 0, desperationCoef: q.desperationCoef || 0 });
+      chainCount: q.chainCount || 0, chainPct: q.chainPct || 0, desperationCoef: q.desperationCoef || 0,
+      atkDownPct: q.atkDownPct || 0, atkDownTurns: q.atkDownTurns || 0, stunChance: q.stunChance || 0,
+      sureHit: !!q.sureHit, cleanseAll: !!q.cleanseAll, selfHealOnKillPct: q.selfHealOnKillPct || 0 });
   });
   return out.length ? out : null;
 }
@@ -5866,7 +5904,7 @@ function uniqueDetailHTML(p, slot) {
   var d = uniqueSkillDef(e.id); if (!d) return "";
   var unl = uniqueUnlocked(p, slot);
   var kindName = d.kind === "strike" ? "アクティブ（攻撃）" : d.kind === "heal" ? "アクティブ（回復）" : d.kind === "support" ? "アクティブ（支援）" : "パッシブ";
-  var html = '<div class="skd-row"><span class="skd-lab">種別</span><span>' + kindName + ' ※固有スキル</span></div>' +
+  var html = '<div class="skd-row"><span class="skd-lab">種別</span><span>' + kindName + ' ※固有スキル' + (uniqueIsExclusive(d) ? '／<b>専用スキル</b>（' + esc(d.only) + 'だけが持てる）' : '') + '</span></div>' +
     '<div class="skd-row"><span class="skd-lab">説明</span><span>' + esc(d.desc) + '</span></div>' +
     '<div class="skd-head">現在の効果' + (unl ? '（Lv' + e.lv + '）' : '') + '</div>' +
     '<ul class="skd-list">' + (unl ? uniqueEffectText(d, e.lv) : ["未解放（人物Lv" + UNIQUE_UNLOCK[slot] + "で解放）"]).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ul>';
@@ -6448,14 +6486,16 @@ function abApplyAgiDown(u, val) {
 }
 function abDealDamage(att, def, dmg) {
   if (!def.alive) return;
+  /* v5.2：必中（燕返し）。攻撃側に _sureHit が立っている間は回避・見切りをどちらも無効化する */
+  var sureHit = !!(att && att._sureHit);
   /* v4.4：回避（魔物の水遁など）。反撃ダメージはこの関数を通らないため回避の対象外 */
-  if ((def.dodgePct || 0) > 0 && Math.random() < def.dodgePct) {
+  if (!sureHit && (def.dodgePct || 0) > 0 && Math.random() < def.dodgePct) {
     abFloat(def, "回避", false);
     abLog(def.name + "は攻撃を回避した！");
     return 0;
   }
   /* v5.1：見切り。最大兵力の10%以上の単発ダメージを確率で無効化し、ダメージを1にする */
-  if ((def.mikiriPct || 0) > 0 && dmg >= def.max * 0.1 && Math.random() < def.mikiriPct) {
+  if (!sureHit && (def.mikiriPct || 0) > 0 && dmg >= def.max * 0.1 && Math.random() < def.mikiriPct) {
     dmg = 1;
     abLog(def.name + "は見切りで大きな一撃を無効化した！");
   }
@@ -6531,6 +6571,8 @@ function abSkillAct(u) {
       /* 鼓舞・韋駄天・守護陣・再生陣：味方全体にバフ状態を付ける */
       AB.units.forEach(function (o) { if (o.side === u.side && o.alive) abApplyStatus(o, sk.buffKey, sk.buffPct, sk.buffTurns, u); });
       abLog(u.name + "のスキル「" + sk.name + "」！ 味方全体に「" + STATUS_DEFS[sk.buffKey].name + "」が付いた。");
+      /* v5.2：活人剣。バフに加えて味方全体の状態異常を全て解除する */
+      if (sk.cleanseAll) AB.units.forEach(function (o) { if (o.side === u.side && o.alive) abCleanse(o); });
     } else {
       /* 再起：最も傷ついた味方を大きく回復し、状態異常を解除する */
       var allies2 = AB.units.filter(function (x) { return x.side === u.side && x.alive; });
@@ -6547,12 +6589,14 @@ function abSkillAct(u) {
     var foes = AB.units.filter(function (x) { return x.side !== u.side && x.alive; });
     if (!foes.length) return;
     abCutin(u, sk.name);
-    /* 捨て身：発動時に自分の兵を削る（最低1は残る） */
+    /* 捨て身：発動時に自分の兵を削る（最低1は残る）。v5.2：払捨刀の撃破時回復のため、削った量を記録する */
+    var selfCutAmt = 0, selfHealDone = false;
     if ((sk.selfDmgPct || 0) > 0 && u.troops > 1) {
       var sd = Math.min(u.troops - 1, Math.round(u.max * sk.selfDmgPct));
-      if (sd > 0) { u.troops -= sd; abFloat(u, "−" + fmt(sd), false); abLog(u.name + "は捨て身で自ら " + fmt(sd) + " の兵を削った。"); }
+      if (sd > 0) { u.troops -= sd; selfCutAmt = sd; abFloat(u, "−" + fmt(sd), false); abLog(u.name + "は捨て身で自ら " + fmt(sd) + " の兵を削った。"); }
     }
     if (sk.ignoreDefPct) u._ignoreDef = sk.ignoreDefPct;
+    if (sk.sureHit) u._sureHit = true; /* v5.2：燕返しの必中。このスキルの全ヒットに適用し、処理後に戻す */
     /* v5.1：背水。残り兵割合が低いほど威力が上がる（倍率＝基礎倍率×(1＋(1−残兵割合)×係数)） */
     var multFactor = 1;
     if ((sk.desperationCoef || 0) > 0) {
@@ -6568,14 +6612,22 @@ function abSkillAct(u) {
       dealt += d;
       if (tgt.alive) {
         if ((sk.agiDown || 0) > 0) abApplyAgiDown(tgt, sk.agiDown);
+        /* v5.2：無刀取り。命中した相手に攻撃低下を付ける */
+        if ((sk.atkDownPct || 0) > 0) abApplyStatus(tgt, "atkDown", sk.atkDownPct, sk.atkDownTurns || 2, u);
         if ((sk.stunChance || 0) > 0 && Math.random() < sk.stunChance) {
           tgt.stun = Math.max(tgt.stun || 0, 1);
-          abLog(tgt.name + "は糸に縛られた！（次の行動ができない）");
+          abLog(sk.unique === "mutodori" ? tgt.name + "は刀を取り上げられた！（次の行動ができない）" : tgt.name + "は糸に縛られた！（次の行動ができない）");
         }
         if ((sk.defDownPct || 0) > 0) abApplyStatus(tgt, "defDown", sk.defDownPct, sk.defDownTurns || 2, u);
         if ((sk.burnPct || 0) > 0) abApplyStatus(tgt, "burn", sk.burnPct, sk.burnTurns || 2, u);
         if ((sk.poisonChance || 0) > 0 && Math.random() < sk.poisonChance) abApplyStatus(tgt, "poison", sk.poisonPct, sk.poisonTurns || 3, u);
       } else {
+        /* v5.2：払捨刀。撃破したら、発動時に削った自兵の半分を回復する（1回の発動で1回まで） */
+        if ((sk.selfHealOnKillPct || 0) > 0 && selfCutAmt > 0 && !selfHealDone && u.alive) {
+          selfHealDone = true;
+          var shAmt = Math.min(u.max - u.troops, Math.round(selfCutAmt * sk.selfHealOnKillPct));
+          if (shAmt > 0) { u.troops += shAmt; abFloat(u, "+" + fmt(shAmt), true); abLog(u.name + "は払捨刀で仕留め、削った兵の半分 " + fmt(shAmt) + " が戻った。"); }
+        }
         /* 撃破時：追撃（もう一撃）と威圧（敵全体の攻撃低下） */
         if ((sk.killAtkDownPct || 0) > 0) AB.units.forEach(function (o) { if (o.side !== u.side && o.alive) abApplyStatus(o, "atkDown", sk.killAtkDownPct, sk.killAtkDownTurns || 2, u); });
         if ((sk.chaseMult || 0) > 0 && !chased) {
@@ -6611,6 +6663,7 @@ function abSkillAct(u) {
       }
     }
     u._ignoreDef = 0;
+    u._sureHit = false; /* v5.2：必中フラグを戻す（通常攻撃へ持ち越さない） */
     /* 吸血：与えたダメージの一部を自分の兵に還す */
     if ((sk.vampPct || 0) > 0 && dealt > 0 && u.alive) {
       var vamp = Math.min(u.max - u.troops, Math.round(dealt * sk.vampPct));
@@ -6632,7 +6685,11 @@ function abAct(u) {
       if (e.cd > 0) continue;
       if (e.kind === "heal") { if (AB.units.some(function (x) { return x.side === u.side && x.alive && x.troops < x.max * 0.85; })) { pick = e; break; } }
       else if (e.kind === "support") {
-        if (e.buffKey) { if (!(u.status && u.status[e.buffKey])) { pick = e; break; } }
+        if (e.buffKey) {
+          /* v5.2：活人剣（cleanseAll）は、バフが付いていても味方に状態異常があれば解除のために選ぶ */
+          var needCleanse = !!e.cleanseAll && AB.units.some(function (x) { return x.side === u.side && x.alive && x.status && Object.keys(x.status).some(function (k) { return STATUS_DEFS[k] && STATUS_DEFS[k].bad; }); });
+          if (!(u.status && u.status[e.buffKey]) || needCleanse) { pick = e; break; }
+        }
         else if (AB.units.some(function (x) { return x.side === u.side && x.alive && x.troops < x.max * 0.6; })) { pick = e; break; }
       }
       else { pick = e; break; }
