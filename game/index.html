@@ -524,6 +524,9 @@
 
       /* v0.8：遊び方・音量設定・保存状態 */
       .howto { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 11px; margin-top: 10px; box-shadow: var(--shadow); font-size: 13.5px; }
+      .mailbox { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 11px; margin-top: 10px; box-shadow: var(--shadow); font-size: 13.5px; line-height: 1.7; }
+      .mailbox .mailbox-title { font-weight: 900; margin-right: 6px; }
+      .mailbox a { color: var(--accent, #b3541e); font-weight: 700; }
       .howto summary { font-weight: 900; cursor: pointer; min-height: 32px; }
       .howto ol { margin: 4px 0 2px; padding-left: 20px; line-height: 1.75; }
       .howto .howto-sub { font-weight: 900; margin-top: 4px; }
@@ -769,8 +772,10 @@
      <div class="main-col">
       <!-- v5.0：領地の風景（城レベルで育ち、季節で色調が変わる水墨シルエット） -->
       <div id="territoryView" class="terr season-spring" role="img" aria-label="領地の風景"></div>
-      <!-- 遊び方（v0.8） -->
-      <details class="howto" id="howtoBox" open>
+      <!-- お便り箱（v5.1.1） -->
+      <div class="mailbox"><span class="mailbox-title">📮 お便り箱</span>感想・ご要望・不具合の報告は <a href="mailto:muse-tsxg@muse.ai">muse-tsxg@muse.ai</a> へどうぞ。いただいたお便りは運営が確認します。</div>
+      <!-- 遊び方（v0.8／v5.1.1：初期状態は閉じる） -->
+      <details class="howto" id="howtoBox">
         <summary>遊び方</summary>
         <ol>
           <li>米と兵はタップで増える。施設を建てると自動でも増えていく。</li>
@@ -801,6 +806,7 @@
           <li>巻物スキルを「外付けパッシブ枠」に統一した。巻物は全て常時パッシブになり、合戦画面に巻物由来の発動待ち表示は出なくなった。合戦で発動するスキルは固有スキルだけになった。</li>
           <li>固有スキルを22種から30種に拡張した（毒牙／雷撃／背水／守護陣／再生陣／連撃／見切り／吸収を追加）。新しい防御上昇・再生の状態も合戦に追加。既存の家臣の固有スキルはそのままで、新しく加わる家臣から新しいスキルが混ざる。</li>
           <li>魔物（天狗／河童／大蜘蛛／鬼）に種族ごとの顔絵（水墨画）を追加した。魔物クエストの敵表示と合戦画面で、汎用の敵顔ではなく種族ごとの顔が出るようになった。</li>
+          <li>「遊び方」は最初は閉じた状態になった。遊び方の真上にお便り箱（感想・要望・不具合報告の窓口）を設置した。</li>
         </ol>
         <div class="howto-sub">v5.0 更新ログ</div>
         <ol>
