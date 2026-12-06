@@ -1,851 +1,792 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="description" content="ブラウザゲーム『領国経営クリッカー』のポータルサイト。ゲーム紹介、遊び方ガイド、武器図鑑、開発日記を掲載しています。" />
-    <meta property="og:title" content="領国経営クリッカーポータルサイト" />
-    <meta property="og:description" content="ブラウザゲーム『領国経営クリッカー』のポータルサイト。ゲーム紹介、遊び方ガイド、武器図鑑、開発日記を掲載しています。" />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://mee-mee-goat66.github.io/" />
-    <meta property="og:site_name" content="領国経営クリッカー" />
-    <meta name="twitter:card" content="summary" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>領国経営クリッカーポータルサイト</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700;900&display=swap" rel="stylesheet" />
-    <style>
-      :root{
-        --bg:#131009;
-        --bg-2:#1a150d;
-        --panel:#211a10;
-        --panel-2:#2a2113;
-        --line:#57482c;
-        --line-soft:#3d3320;
-        --kinari:#f0e7cf;
-        --kinari-dim:#cfc3a4;
-        --kinari-faint:#a99c7c;
-        --gold:#d9a92c;
-        --gold-deep:#9a7414;
-        --aka:#c0452c;
-        --ao:#4d7ba6;
-        --midori:#5d8563;
-        --murasaki:#7a5f9e;
-        --radius:10px;
-      }
-      *{ box-sizing:border-box; }
-      html{ scroll-behavior:smooth; }
-      body{
-        margin:0;
-        background:var(--bg);
-        color:var(--kinari);
-        font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
-        font-size:16px;
-        line-height:1.85;
-        -webkit-text-size-adjust:100%;
-      }
-      h1,h2,h3,.serif{ font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif; }
-      a{ color:var(--gold); }
-      a:hover{ text-decoration:none; }
-      button{ font:inherit; }
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ステータスメーカー試作 v0.2 ― 転生の間</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+    background: radial-gradient(ellipse at 50% 30%, #ffffff 0%, #fffdf4 55%, #f5efff 100%);
+    color: #4a3f55;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    padding: 10px 14px 4px;
+    text-align: center;
+  }
+  header h1 { font-size: 15px; font-weight: 700; letter-spacing: .08em; }
+  header p { font-size: 11px; opacity: .75; margin-top: 2px; }
+  #stage { flex: 1; position: relative; min-height: 150px; }
+  #stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #status {
+    position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+    background: rgba(255,255,255,.75); border-radius: 999px;
+    padding: 4px 14px; font-size: 11px; white-space: nowrap;
+    pointer-events: none; z-index: 2;
+  }
 
-      /* ---------- 共通ナビゲーション ---------- */
-      .site-nav{
-        position:sticky; top:0; z-index:50;
-        background:rgba(19,16,9,.96);
-        border-bottom:1px solid var(--line);
-      }
-      .site-nav-inner{
-        max-width:1180px; margin:0 auto; padding:0 16px;
-        display:flex; align-items:center; gap:4px; flex-wrap:wrap;
-      }
-      .site-nav .brand{
-        font-family:"Noto Serif JP",serif; font-weight:700; font-size:15px;
-        color:var(--kinari); padding:10px 10px 10px 0; white-space:nowrap;
-      }
-      .site-nav .brand small{ color:var(--kinari-faint); font-size:11px; margin-left:6px; }
-      .site-nav nav{ display:flex; flex-wrap:wrap; gap:2px; margin-left:auto; }
-      .site-nav nav a{
-        display:inline-flex; align-items:center; min-height:44px;
-        padding:6px 12px; color:var(--kinari-dim); text-decoration:none;
-        font-size:14px; font-weight:500; border-bottom:3px solid transparent;
-      }
-      .site-nav nav a:hover{ color:var(--kinari); }
-      .site-nav nav a.active{ color:var(--gold); border-bottom-color:var(--gold); }
+  /* ---------- 転生の間：光の柱＋足元の魔法陣（CSS描画・新規画像なし） ---------- */
+  .pillars { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .pillars i {
+    position: absolute; top: -8%; bottom: -8%; width: 34px;
+    background: linear-gradient(180deg, rgba(255,214,106,0), rgba(255,214,106,.5), rgba(255,214,106,0));
+    filter: blur(7px); animation: pillarGlow 5s ease-in-out infinite;
+  }
+  .pillars i:nth-child(1) { left: 10%; animation-delay: 0s; }
+  .pillars i:nth-child(2) { left: 28%; width: 22px; animation-delay: 1.2s; }
+  .pillars i:nth-child(3) { left: 48%; width: 44px; animation-delay: .6s; }
+  .pillars i:nth-child(4) { left: 68%; width: 22px; animation-delay: 1.8s; }
+  .pillars i:nth-child(5) { left: 86%; animation-delay: .3s; }
+  @keyframes pillarGlow { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+  .magic-circle {
+    position: absolute; left: 50%; bottom: -46px; transform: translateX(-50%);
+    width: 340px; height: 130px; border: 2px solid rgba(201,162,39,.55); border-radius: 50%;
+    pointer-events: none;
+  }
+  .magic-circle::before {
+    content: ""; position: absolute; inset: 12px 26px;
+    border: 1.5px dashed rgba(201,162,39,.7); border-radius: 50%;
+    animation: circleSpin 28s linear infinite;
+  }
+  .magic-circle::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 120px; height: 44px;
+    transform: translate(-50%,-50%);
+    background: radial-gradient(ellipse, rgba(255,214,106,.45), rgba(255,214,106,0) 70%);
+    border-radius: 50%;
+  }
+  @keyframes circleSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-      /* ---------- レイアウト ---------- */
-      .layout{
-        max-width:1180px; margin:0 auto; padding:24px 16px 8px;
-        display:grid; grid-template-columns:1fr; gap:28px;
-      }
-      @media (min-width:960px){
-        .layout{ grid-template-columns:minmax(0,1fr) 292px; padding:32px 24px 8px; }
-      }
-      .page[hidden]{ display:none; }
+  /* ---------- 会話ウィンドウ（VN風・ステージ下部に重ねる） ---------- */
+  #dlg {
+    position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 5;
+    background: rgba(255,255,255,.97); border: 2px solid #7c5cbf; border-radius: 14px;
+    padding: 24px 14px 10px; display: none; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(90,60,140,.25);
+  }
+  #dlgName {
+    position: absolute; top: -13px; left: 12px;
+    background: #7c5cbf; color: #fff; border-radius: 999px;
+    padding: 3px 14px; font-size: 12px; font-weight: 700;
+  }
+  #dlgSkip {
+    position: absolute; top: -13px; right: 12px;
+    background: #fff; color: #7c5cbf; border: 2px solid #7c5cbf; border-radius: 999px;
+    padding: 2px 12px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  #dlgText { font-size: 15px; line-height: 1.7; min-height: 3.4em; white-space: pre-wrap; }
+  #dlgNext { text-align: right; color: #7c5cbf; font-size: 12px; animation: dlgBlink 1s infinite; }
+  @keyframes dlgBlink { 0%,100% { opacity: 1; } 50% { opacity: .15; } }
 
-      /* ---------- サイドバー ---------- */
-      .side{ display:flex; flex-direction:column; gap:20px; }
-      @media (min-width:960px){ .side{ position:sticky; top:76px; align-self:start; } }
-      .side-box{
-        background:var(--bg-2); border:1px solid var(--line-soft);
-        border-radius:var(--radius); padding:18px 18px 14px;
-      }
-      .side-box h2{
-        font-size:16px; margin:0 0 10px; padding-bottom:8px;
-        border-bottom:1px solid var(--line-soft); color:var(--kinari);
-      }
-      .side-box ul{ margin:0; padding:0; list-style:none; }
-      .side-box li{ margin:2px 0; }
-      .side-box li a{
-        display:flex; align-items:center; min-height:40px; padding:4px 6px;
-        color:var(--kinari-dim); text-decoration:none; font-size:14.5px; border-radius:6px;
-      }
-      .side-box li a:hover{ background:var(--panel); color:var(--kinari); }
-      .side-box p{ font-size:13.5px; color:var(--kinari-dim); margin:0 0 8px; line-height:1.8; }
-      .side-box .mini{ font-size:12.5px; color:var(--kinari-faint); }
+  /* ---------- パネル（入力／結果） ---------- */
+  #panel {
+    padding: 10px 12px 12px;
+    background: rgba(255,255,255,.55);
+    max-height: 46%; overflow-y: auto;
+  }
+  #phaseInput label { font-size: 12px; font-weight: 700; color: #5b4a7a; display: block; margin-bottom: 6px; }
+  .inputRow { display: flex; gap: 8px; }
+  #nameInput {
+    flex: 1; min-width: 0; font-size: 16px; padding: 11px 12px;
+    border: 2px solid #c9b8e8; border-radius: 12px; background: #fff; color: #4a3f55;
+  }
+  .primaryBtn {
+    appearance: none; border: none; border-radius: 12px; cursor: pointer;
+    background: #7c5cbf; color: #fff; font-size: 14px; font-weight: 800;
+    padding: 11px 16px; white-space: nowrap;
+  }
+  .primaryBtn:disabled { opacity: .45; }
+  #inputNote { font-size: 11px; opacity: .7; margin-top: 6px; }
+  #inputError { font-size: 12px; color: #c0392b; font-weight: 700; margin-top: 6px; display: none; }
 
-      /* ---------- 見出し・本文 ---------- */
-      .page-head{ margin-bottom:8px; }
-      .page-head h1{ font-size:clamp(26px,5vw,38px); font-weight:900; margin:0 0 6px; line-height:1.35; }
-      .page-head .lead{ color:var(--kinari-dim); font-size:16.5px; margin:0; }
-      section.block{ margin:34px 0; }
-      section.block > h2{
-        font-size:clamp(20px,3.6vw,25px); font-weight:700; margin:0 0 14px;
-        padding-bottom:8px; border-bottom:2px solid var(--gold-deep);
-      }
-      section.block h3{ font-size:18px; margin:22px 0 8px; color:var(--kinari); }
-      section.block p{ margin:0 0 14px; color:#e7ddc2; }
-      section.block ul, section.block ol{ margin:0 0 14px; padding-left:1.4em; color:#e7ddc2; }
-      section.block li{ margin:5px 0; }
-      .note{ font-size:14px; color:var(--kinari-faint); }
-      strong{ color:var(--kinari); }
+  /* ---------- 転生許可証 ---------- */
+  #phaseResult { display: none; }
+  #cert {
+    position: relative; background: #fffdf6; border: 2px solid #c9a227; border-radius: 10px;
+    padding: 16px 14px 12px; box-shadow: 0 4px 14px rgba(120,90,20,.18);
+  }
+  .certTitle { text-align: center; font-size: 20px; font-weight: 900; letter-spacing: .35em; color: #7a6420; margin-bottom: 2px; }
+  .certCatch { text-align: center; font-size: 16px; font-weight: 800; color: #7c5cbf; margin-bottom: 8px; }
+  .certNameRow { display: flex; align-items: baseline; gap: 8px; border-bottom: 1px solid #e5d9ae; padding-bottom: 6px; }
+  .certNameRow .lbl, .certRow .lbl { font-size: 11px; color: #9a8a5f; white-space: nowrap; }
+  .certName { font-size: 18px; font-weight: 800; }
+  .stamp {
+    position: absolute; right: 10px; top: 30px; width: 62px; height: 62px;
+    border: 3px solid rgba(212,61,42,.8); border-radius: 50%; color: rgba(212,61,42,.9);
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    transform: rotate(-12deg); font-weight: 900; font-size: 12px; line-height: 1.25;
+    pointer-events: none;
+  }
+  .certSkill {
+    font-size: 30px; font-weight: 900; color: #d43d2a; text-align: center;
+    line-height: 1.25; margin: 12px 0 4px; word-break: break-all;
+  }
+  .certSkillLbl { text-align: center; font-size: 11px; color: #9a8a5f; }
+  .certRow { display: flex; gap: 8px; border-bottom: 1px dotted #d8cfae; padding: 7px 0; font-size: 13px; line-height: 1.5; }
+  .certRow .lbl { padding-top: 1px; }
+  .certRankRow { display: flex; align-items: center; gap: 10px; padding: 8px 0 2px; }
+  .certRank { font-size: 30px; font-weight: 900; color: #e9a400; line-height: 1; }
+  .bars { margin-top: 6px; }
+  .barRow { display: grid; grid-template-columns: 64px 1fr 26px; align-items: center; gap: 8px; font-size: 12px; margin: 7px 0; }
+  .gems { display: flex; gap: 7px; align-items: center; }
+  .gem { width: 15px; height: 15px; transform: rotate(45deg); border: 1.5px solid #b79ced; border-radius: 3px; background: rgba(183,156,237,.08); }
+  .gem.on { background: linear-gradient(135deg, #cdbcf5, #7c5cbf); box-shadow: 0 0 5px rgba(124,92,191,.55); }
+  .barRow.hiddenRow { border: 1.5px dashed #c9a227; border-radius: 8px; padding: 4px 6px; margin: 8px -6px 2px; background: #fff8e1; }
+  .barRow.hiddenRow .gem { border-color: #d9a92c; background: rgba(242,205,92,.10); }
+  .barRow.hiddenRow .gem.on { background: linear-gradient(135deg, #ffe9a8, #e9a400); box-shadow: 0 0 5px rgba(233,164,0,.55); }
+  .barRow .num { width: 23px; height: 23px; border: 1.5px solid #c9b8e8; border-radius: 50%; text-align: center; line-height: 21px; font-weight: 800; font-size: 11px; color: #5b4a7a; background: #fff; }
+  .barRow.hiddenRow .num { border-color: #d9a92c; color: #7a6420; }
+  .resultBtns { display: flex; gap: 8px; margin-top: 10px; }
+  .resultBtns button {
+    flex: 1; appearance: none; border-radius: 12px; padding: 11px 4px;
+    font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  #copyBtn { background: #7c5cbf; border: 2px solid #7c5cbf; color: #fff; }
+  #retryBtn { background: #fff; border: 2px solid #c9b8e8; color: #5b4a7a; }
+  #copyMsg { font-size: 12px; color: #2e7d32; font-weight: 700; margin-top: 6px; display: none; }
 
-      /* ---------- トップ：ヒーロー ---------- */
-      .hero{
-        background:var(--panel);
-        border:1px solid var(--line);
-        border-radius:var(--radius);
-        padding:28px 22px 26px;
-        background-image:radial-gradient(ellipse 90% 60% at 50% -10%, rgba(217,169,44,.13), transparent 70%);
-      }
-      @media (min-width:960px){ .hero{ padding:40px 40px 34px; } }
-      .hero h1{ font-size:clamp(30px,6vw,46px); font-weight:900; margin:0 0 4px; line-height:1.3; }
-      .hero .kari{ font-size:.55em; color:var(--kinari-dim); font-weight:600; }
-      .hero .tagline{ font-family:"Noto Serif JP",serif; font-size:clamp(16px,3vw,20px); color:var(--gold); margin:0 0 14px; }
-      .hero p{ color:#e7ddc2; margin:0 0 12px; max-width:44em; }
-      .hero .status{ font-size:13.5px; color:var(--kinari-faint); margin-top:14px; }
+  /* ---------- 発表演出 ---------- */
+  #reveal {
+    position: fixed; inset: 0; z-index: 50; display: none;
+    align-items: center; justify-content: center; overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, #fff8e1 0%, #f3e8ff 55%, #dbeafe 100%);
+    cursor: pointer;
+  }
+  #reveal .rays {
+    position: absolute; left: 50%; top: 42%; width: 160vmax; height: 160vmax;
+    transform: translate(-50%, -50%);
+    background: repeating-conic-gradient(from 0deg, rgba(255,199,44,.30) 0deg 9deg, rgba(255,199,44,0) 9deg 18deg);
+    animation: raySpin 16s linear infinite;
+  }
+  @keyframes raySpin { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }
+  #reveal .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  #reveal.show .flash { animation: flashAnim .55s ease-out; }
+  @keyframes flashAnim { 0% { opacity: 1; } 100% { opacity: 0; } }
+  .revealInner { position: relative; text-align: center; padding: 24px 18px; animation: revealPop .45s ease-out; }
+  @keyframes revealPop { 0% { transform: scale(.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .revealLbl { font-size: 13px; font-weight: 700; color: #7c5cbf; letter-spacing: .2em; }
+  .revealDest { font-size: 26px; font-weight: 900; color: #7a6420; line-height: 1.35; margin: 12px 0 4px; word-break: break-all; text-shadow: 0 2px 0 #fff; }
+  .revealDest small { display: block; font-size: 12px; font-weight: 700; color: #9a8a5f; letter-spacing: .2em; }
+  .revealSkillLbl { font-size: 11px; color: #9a8a5f; margin-top: 10px; }
+  .revealSkill { font-size: 38px; font-weight: 900; color: #d43d2a; line-height: 1.3; margin: 10px 0 6px; word-break: break-all; text-shadow: 0 2px 0 #fff; }
+  .revealRank { font-size: 20px; font-weight: 800; color: #4a3f55; }
+  .revealRank b { font-size: 44px; color: #e9a400; vertical-align: -6px; margin-left: 6px; }
+  .revealTap { margin-top: 18px; font-size: 12px; color: #7c5cbf; animation: dlgBlink 1.2s infinite; }
 
-      /* プレイボタン */
-      .play-slot{
-        margin:20px 0 6px; border:2px dashed var(--gold-deep); border-radius:var(--radius);
-        background:rgba(217,169,44,.06); padding:18px; text-align:center;
-      }
-      .play-slot .play-dummy{
-        display:inline-flex; align-items:center; justify-content:center; gap:10px;
-        min-height:56px; padding:10px 34px; border-radius:8px;
-        background:#3a3120; color:var(--kinari-faint);
-        font-family:"Noto Serif JP",serif; font-weight:700; font-size:19px;
-        border:1px solid var(--line); cursor:not-allowed; user-select:none;
-      }
-      .play-slot p{ margin:10px 0 0; font-size:13.5px; color:var(--kinari-dim); }
+  /* ---------- モデル切替・ポーズ（確認用） ---------- */
+  #versionbar {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    padding: 8px 10px 0;
+  }
+  #versionbar button {
+    appearance: none; border: 2px solid #d9c27a; background: #fffdf4;
+    border-radius: 999px; padding: 7px 2px; font-size: 12px; font-weight: 700;
+    color: #7a6420; cursor: pointer;
+  }
+  #versionbar button.active { background: #e9b949; border-color: #e9b949; color: #fff; }
+  nav {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+  }
+  nav button {
+    appearance: none; border: 2px solid #c9b8e8; background: #fff;
+    border-radius: 12px; padding: 8px 2px; font-size: 12px; font-weight: 700;
+    color: #5b4a7a; cursor: pointer; line-height: 1.3;
+  }
+  nav button small { display: block; font-size: 9px; font-weight: 400; opacity: .7; }
+  nav button.active { background: #7c5cbf; border-color: #7c5cbf; color: #fff; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+    "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3/lib/three-vrm.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<header>
+  <h1>転生の間（ステータスメーカー試作 v0.2）</h1>
+  <p>名前を申請すると、女神があなたの転生先を決めます。</p>
+</header>
+<div id="stage">
+  <div class="pillars"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="magic-circle"></div>
+  <div id="status">モデル読み込み中…</div>
+  <div id="dlg">
+    <div id="dlgName">女神</div>
+    <button id="dlgSkip" type="button">スキップ ≫</button>
+    <div id="dlgText"></div>
+    <div id="dlgNext">▼ タップで次へ</div>
+  </div>
+</div>
 
-      /* ---------- 資源タイル ---------- */
-      .resources{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:16px 0 6px; }
-      @media (min-width:700px){ .resources{ grid-template-columns:repeat(4,1fr); } }
-      .res{
-        background:var(--panel); border:1px solid var(--line-soft); border-radius:8px; padding:14px 14px 10px;
-      }
-      .res .mark{
-        display:inline-flex; align-items:center; justify-content:center;
-        width:30px; height:30px; border-radius:5px; font-weight:700; font-size:16px;
-        font-family:"Noto Serif JP",serif; color:#171208; background:var(--kinari);
-        margin-bottom:6px;
-      }
-      .res.gold .mark{ background:var(--gold); }
-      .res.aka .mark{ background:var(--aka); color:#fff5ea; }
-      .res .name{ font-family:"Noto Serif JP",serif; font-weight:700; font-size:17px; display:block; }
-      .res p{ font-size:13.5px; color:var(--kinari-dim); margin:4px 0 4px; line-height:1.7; }
-
-      /* ---------- 特徴リスト ---------- */
-      .features{ display:grid; grid-template-columns:1fr; gap:12px; margin-top:14px; }
-      @media (min-width:700px){ .features{ grid-template-columns:1fr 1fr; } }
-      .feature{
-        background:var(--bg-2); border:1px solid var(--line-soft); border-radius:var(--radius);
-        padding:16px 18px 10px;
-      }
-      .feature h3{ margin:0 0 6px; font-size:17px; }
-      .feature h3 .num{ color:var(--gold); margin-right:8px; font-size:14px; }
-      .feature p{ font-size:14.5px; color:var(--kinari-dim); margin:0 0 8px; line-height:1.8; }
-
-      /* ---------- テーブル ---------- */
-      .tbl-wrap{ overflow-x:auto; margin:12px 0 16px; border:1px solid var(--line-soft); border-radius:8px; }
-      table{ border-collapse:collapse; width:100%; min-width:520px; background:var(--bg-2); }
-      th,td{ padding:10px 14px; text-align:left; font-size:14.5px; border-bottom:1px solid var(--line-soft); vertical-align:top; }
-      th{ background:var(--panel-2); font-family:"Noto Serif JP",serif; color:var(--kinari); white-space:nowrap; }
-      tr:last-child td{ border-bottom:none; }
-      table.fit{ min-width:0; }
-      table.fit th{ white-space:normal; width:7.5em; }
-      td .limited{
-        display:inline-block; background:var(--aka); color:#fff5ea; font-size:11.5px; font-weight:700;
-        border-radius:4px; padding:1px 7px; margin-left:6px; vertical-align:2px;
-      }
-
-      /* ---------- 開発日記 ---------- */
-      .diary-index{ background:var(--bg-2); border:1px solid var(--line-soft); border-radius:var(--radius); padding:16px 20px 10px; }
-      .diary-index ul{ margin:0; padding-left:1.2em; }
-      article.diary{
-        margin:36px 0; padding-top:6px;
-      }
-      article.diary > h2{
-        font-size:clamp(20px,3.8vw,26px); font-weight:700; line-height:1.5; margin:0 0 4px;
-        padding-bottom:10px; border-bottom:2px solid var(--gold-deep);
-      }
-      article.diary .date{ color:var(--kinari-faint); font-size:13.5px; margin:0 0 14px; }
-      article.diary p{ color:#e7ddc2; margin:0 0 14px; }
-      article.diary h3{ font-size:17px; margin:20px 0 6px; }
-
-      /* ---------- 案内ボックス ---------- */
-      .placeholder-box{
-        border:2px dashed var(--line); border-radius:var(--radius);
-        background:var(--bg-2); padding:22px; margin:16px 0;
-      }
-      .placeholder-box p{ margin:0 0 10px; }
-      .placeholder-box p:last-child{ margin-bottom:0; }
-
-      /* ---------- フッター ---------- */
-      footer{
-        margin-top:48px; border-top:1px solid var(--line); background:var(--bg-2);
-      }
-      .footer-inner{ max-width:1180px; margin:0 auto; padding:26px 16px 34px; }
-      @media (min-width:960px){ .footer-inner{ padding:26px 24px 34px; } }
-      footer nav{ display:flex; flex-wrap:wrap; gap:4px 18px; margin-bottom:14px; }
-      footer nav a{
-        display:inline-flex; align-items:center; min-height:40px;
-        color:var(--kinari-dim); text-decoration:none; font-size:14px;
-      }
-      footer nav a:hover{ color:var(--gold); }
-      footer p{ font-size:13px; color:var(--kinari-faint); margin:4px 0; }
-
-      /* ---------- トップ：広告枠（画面上部） ---------- */
-      .ad-top{
-        display:flex; justify-content:center; align-items:flex-start;
-        min-height:50px; margin:0 0 20px; overflow:hidden;
-      }
-
-      .to-guide{
-        display:inline-flex; align-items:center; min-height:44px; padding:6px 4px;
-        font-weight:700;
-      }
-    </style>
-  </head>
-  <body>
-    <!-- 共通ナビゲーション -->
-    <header class="site-nav">
-      <div class="site-nav-inner">
-        <span class="brand">領国経営クリッカー<small>ポータル</small></span>
-        <nav aria-label="サイト内メニュー">
-          <a href="#/home" data-nav="home">トップ</a>
-          <a href="#/guide" data-nav="guide">遊び方ガイド</a>
-          <a href="#/weapons" data-nav="weapons">武器図鑑</a>
-          <a href="#/diary" data-nav="diary">開発日記</a>
-          <a href="#/privacy" data-nav="privacy">プライバシーポリシー</a>
-          <a href="#/contact" data-nav="contact">お問い合わせ</a>
-        </nav>
-      </div>
-    </header>
-
-    <div class="layout">
-      <main>
-        <!-- ================= トップ ================= -->
-        <section class="page" id="page-home">
-          <!-- 広告枠（画面上部 320×50）：忍者AdMax -->
-          <div class="ad-top" aria-label="広告">
-            <script src="https://adm.shinobi.jp/s/0a4b1aea0da775666d0b71bfcd4f1d8e"></script>
-          </div>
-
-          <div class="hero">
-            <h1>領国経営クリッカー</h1>
-            <p class="tagline">タップで領地を育て、襲撃に備える領国経営ゲーム</p>
-            <p>
-              『領国経営クリッカー』は、戦国時代の小さな領地を預かる領主となって、米を実らせ、兵を集め、城と施設を育てていくブラウザ向けクリッカーゲームです。
-              画面をタップ（クリック）する素朴な操作がすべての始まり。集めた資源で施設を建てれば、目を離している間も領地は少しずつ育っていきます。
-            </p>
-            <p>
-              そして領地が育てば、敵の襲撃も本格化します。襲撃は1日に最大3回。合戦は最大12部隊の全軍が出撃するオートバトルで、
-              武将たちが俊敏の順に動き、覚えたスキルを自動で放ちます。日暮れまでの15ラウンド、領地を守り切れるかどうかは、日頃の編成と軍備にかかっています。
-            </p>
-            <div class="play-slot" role="group" aria-label="ゲームプレイボタン">
-              <a class="play-dummy" href="game/">▶ ゲームで遊ぶ</a>
-              <p>『領国経営クリッカー』は、ブラウザでそのまま遊べるゲームです。</p>
-            </div>
-          </div>
-
-          <section class="block">
-            <h2>4つの資源</h2>
-            <p>領地の運営は、米・金・兵力・名声の4つの資源で回っています。どれかひとつに偏ると、どこかで行き詰まります。</p>
-            <div class="resources">
-              <div class="res">
-                <span class="mark">米</span>
-                <span class="name">米</span>
-                <p>領地の食糧。タップで増え、施設でも自動で実ります。兵の維持や両替、施しの元手になります。</p>
-              </div>
-              <div class="res gold">
-                <span class="mark">金</span>
-                <span class="name">金</span>
-                <p>施設の建設や強化、ガチャや雇用に使う資金。米を両替して得ることもできます。</p>
-              </div>
-              <div class="res">
-                <span class="mark">兵</span>
-                <span class="name">兵力</span>
-                <p>タップで集まる兵士たち。部隊に配れば合戦の力になり、米を食べて維持されます。</p>
-              </div>
-              <div class="res aka">
-                <span class="mark">名</span>
-                <span class="name">名声</span>
-                <p>領主としての評判。施しなどで高まり、城の発展の鍵になります。生産への後押しにもなります。</p>
-              </div>
-            </div>
-          </section>
-
-          <section class="block">
-            <h2>ゲームの特徴</h2>
-            <div class="features">
-              <div class="feature">
-                <h3><span class="num">一</span>タップで増える米と兵</h3>
-                <p>基本操作はタップだけ。年貢と徴兵で米と兵が増えていきます。まずはここから領地づくりが始まります。</p>
-              </div>
-              <div class="feature">
-                <h3><span class="num">二</span>施設の自動生産</h3>
-                <p>施設を建てると、タップしなくても資源が自動で増えていきます。担当者を付けると生産に倍率がかかり、領地の育ち方が変わります。</p>
-              </div>
-              <div class="feature">
-                <h3><span class="num">三</span>1日最大3回の襲撃</h3>
-                <p>敵の襲撃は1日に最大3回まで。襲撃が来たら、保有する全部隊で迎え撃ちます。日頃の備えがそのまま合戦の結果になります。</p>
-              </div>
-              <div class="feature">
-                <h3><span class="num">四</span>全軍出撃のオートバトル</h3>
-                <p>合戦は最大12部隊の全軍出撃。行動順は俊敏の高い順で、スキルは自動で発動します。敵を全滅させるか、日暮れ（15ラウンド）まで守り切れば勝利です。</p>
-              </div>
-              <div class="feature">
-                <h3><span class="num">五</span>武器ガチャと図鑑</h3>
-                <p>武器は全96種（汎用64種＋限定32種）。ガチャで集めて大将・副将に装備させ、図鑑で収集状況を確認できます。不要な武器は溶かして強化素材に変えることもできます。</p>
-              </div>
-              <div class="feature">
-                <h3><span class="num">六</span>スキル巻物30種</h3>
-                <p>スキルは巻物で覚える装備型。合戦向きと内政向きを合わせて全30種あり、部隊ごとに1つずつ付け替えて戦い方を作れます。</p>
-              </div>
-            </div>
-            <p style="margin-top:18px;">
-              <a class="to-guide" href="#/guide">→ 遊び方ガイドで詳しく読む</a><br />
-              <a class="to-guide" href="#/weapons">→ 武器図鑑のページへ</a><br />
-              <a class="to-guide" href="#/diary">→ 開発日記を読む</a>
-            </p>
-          </section>
-        </section>
-
-        <!-- ================= 遊び方ガイド ================= -->
-        <section class="page" id="page-guide" hidden>
-          <div class="page-head">
-            <h1>遊び方ガイド</h1>
-            <p class="lead">資源の集め方から編成、襲撃への出陣、合戦の見方、軍備の整え方までを順に説明します。</p>
-          </div>
-
-          <section class="block">
-            <h2>1. 米と兵はタップで増える</h2>
-            <p>
-              領地づくりの第一歩はタップです。画面の年貢・徴兵の操作で、<strong>米</strong>と<strong>兵</strong>がその場で増えていきます。
-              最初はこの手作業が領地のほぼ唯一の収入源です。米は兵を維持するための食糧でもあるので、兵だけを増やし続けると米が不足し、兵舎への補充が止まってしまいます。
-              米と兵のバランスを見ながらタップするのが、序盤の基本になります。
-            </p>
-            <p>
-              米が余ってきたら、相場で金に両替することもできます。金は施設の建設・強化やガチャ、雇用の資金になるので、
-              「米を貯める → 金に換える → 領地に投資する」という循環を作ることが、領地を大きくする近道です。
-            </p>
-          </section>
-
-          <section class="block">
-            <h2>2. 施設を建てると自動でも増えていく</h2>
-            <p>
-              資源が貯まってきたら、施設を建てましょう。施設が建つと、タップをしていない間も資源が自動で増えていきます。
-              ゲームを開いていない時間も領地は止まらないので、短い合間のプレイでも少しずつ前進している実感が得られます。
-            </p>
-            <p>
-              施設には担当者を付けることができ、担当者を付けると生産に倍率がかかります。
-              誰をどの施設に付けるかで領地の伸び方が変わるので、人材の配置も領地運営のうちです。
-              また、施設の強化を積み重ねていくと、後述する武器ガチャの<strong>等級</strong>が順に解放されていきます。
-            </p>
-          </section>
-
-          <section class="block">
-            <h2>3. 編成：大将・副将を置き、兵を部隊に配る</h2>
-            <p>
-              合戦に備えるのが「編成」タブです。各部隊に<strong>大将</strong>と<strong>副将</strong>を置き、集めた兵を部隊ごとに配分します。
-              合戦に出るのは、保有する<strong>全部隊（最大12部隊）</strong>です。出撃する部隊を選ぶのではなく、全軍で迎え撃つ形なので、
-              弱い部隊を1つ作ってしまうと、そこがそのまま軍全体の弱点になります。部隊は前衛と後衛に分かれて配置されます。
-            </p>
-            <p>
-              部隊の強さは、<strong>大将・副将・装備した武器・覚えたスキル</strong>の4つで決まります。
-              兵の数が同じでも、誰を大将に据え、どの武器を持たせ、どの巻物のスキルを覚えさせるかで、部隊の働きは大きく変わります。
-              スキルは巻物で覚える装備型で、合戦向きと内政向きを合わせて全30種。部隊ごとに付け替えられるので、相手や役割に合わせて組み替えることができます。
-            </p>
-          </section>
-
-          <section class="block">
-            <h2>4. 襲撃が来たら、まず軍議</h2>
-            <p>
-              敵の襲撃は1日に最大3回までやってきます。襲撃が来たら「出陣する」を選んで合戦に臨みますが、
-              いきなり戦闘が始まるわけではありません。まず<strong>軍議（出陣確認）</strong>の画面が開きます。
-            </p>
-            <p>
-              軍議では、味方と敵の<strong>総兵力・部隊数・平均の攻撃と防御</strong>を見比べることができます。
-              さらに各部隊の内訳（大将／副将／武器／スキル）まで確認できるので、「どの部隊がどの敵とぶつかるのか」「勝ち目はあるのか」を出陣前に判断できます。
-              兵力で劣っていても、武器やスキルの噛み合わせで覆せる場合があります。軍議で内訳まで読むことが、このゲームの合戦の第一歩です。
-            </p>
-          </section>
-
-          <section class="block">
-            <h2>5. 合戦は全自動（オートバトル）</h2>
-            <p>
-              出陣すると合戦が始まります。合戦は<strong>全自動</strong>で進み、プレイヤーが途中で操作することはありません。
-              部隊は俊敏の高い順に行動し、画面上部の行動順の表示で「いま誰の行動か」が分かります。
-              各部隊のスキルは、発動の間隔（クールターン）が明けると自動で発動し、大将のカットインが入ります。
-              合戦中にできる操作は、一時停止・速度切替（×1／×2／×3）・スキップだけです。止めて戦況を読みたいときは一時停止を使いましょう。
-            </p>
-            <p>
-              勝利条件は、<strong>敵を全滅させるか、日暮れ（15ラウンド）まで守り切るか</strong>のどちらかです。
-              攻め切れなくても、守り切れば勝利になります。兵力はそのまま部隊の体力でもあるため、兵が減るほど部隊の攻撃も弱まっていきます。
-              長引く合戦ほど、序盤にどれだけ兵を残せるかが効いてきます。
-            </p>
-            <p>
-              決着後は、<strong>部隊ごとの残兵と、精算の内訳</strong>が表示されます。どの部隊がどれだけ減り、何を得たのかをここで確認できます。
-              負けた部隊の立て直しも含めて、精算表を見ることが次の編成への一番の材料になります。
-            </p>
-          </section>
-
-          <section class="block">
-            <h2>6. 施しは1時間に1回</h2>
-            <p>
-              「施し」は、備蓄した米の25％を領民に分け与えて、名声を得る仕組みです。実行できるのは<strong>1時間に1回</strong>までで、
-              次に使えるまでの時間は現実の時間で数えます。名声は城の発展に必要なほか、生産の後押しにもなるので、定期的に回しておきたい行動です。
-            </p>
-            <p>
-              クールダウン中でも、広告を見ると<strong>残り時間を15分ずつ短縮</strong>できます。あと少しで使える、という場面で時間を進めたいときの手段です。
-              なお、広告を見るかどうかは任意で、待てば通常どおり時間で回復します。
-            </p>
-          </section>
-
-          <section class="block">
-            <h2>7. 軍備タブ：ガチャ／武器庫／図鑑</h2>
-            <p>
-              武器まわりは「軍備」タブにまとまっていて、<strong>ガチャ／武器庫／図鑑</strong>の3つに分かれています。
-            </p>
-            <h3>ガチャ</h3>
-            <p>
-              武器を入手する場所です。武器には8つの等級があり、施設の強化などの累積に応じて上の等級が解放されていきます。
-              解放は「入れ替わり」ではなく「追加」なので、下の等級はいつまでも引くことができます。
-            </p>
-            <h3>武器庫</h3>
-            <p>
-              手に入れた武器の一覧です。<strong>等級・種別で絞り込み</strong>ができるので、目当ての武器を探したり、装備の候補を比べたりするときに使います。
-              ここから武器の強化や、不要な武器の溶解も行えます。
-            </p>
-            <h3>図鑑</h3>
-            <p>
-              全96種（汎用64種＋限定32種）の武器の<strong>収集状況</strong>が分かる場所です。入手した武器は記録され、
-              たとえ後で溶かして手放しても、図鑑の入手記録は残ります。詳しくは<a href="#/weapons">武器図鑑のページ</a>をご覧ください。
-            </p>
-          </section>
-
-          <section class="block">
-            <h2>8. 不要な武器は溶かして素材に</h2>
-            <p>
-              ガチャを回していると、使わない武器も増えてきます。不要な武器は<strong>溶かす</strong>ことができ、
-              溶かすと確率で強化素材である<strong>希少物資</strong>が得られます。確率は武器の<strong>等級が高いほど上がります</strong>。
-              上位の等級の武器ほど素材になりやすいので、「使わないからすぐ溶かす」か「素材化に期待して残す」かも判断のうちです。
-            </p>
-            <p class="note">※ 装備中の武器は溶かせません。溶かしたい場合は、先に装備を外してください。</p>
-          </section>
-        </section>
-
-        <!-- ================= 武器図鑑 ================= -->
-        <section class="page" id="page-weapons" hidden>
-          <div class="page-head">
-            <h1>武器図鑑</h1>
-            <p class="lead">全96種の武器の仕組み――等級・品質・必要レベル・種別と、溶解の仕組みを解説します。</p>
-          </div>
-
-          <section class="block">
-            <h2>武器は全96種</h2>
-            <p>
-              本作の武器は全部で<strong>96種</strong>です。内訳は、どの等級でも手に入る<strong>汎用武器64種</strong>と、
-              限られた枠で現れる<strong>限定武器32種</strong>。名前の重複はなく、96種すべてが異なる武器として用意されています。
-            </p>
-            <p>
-              武器の入手状況はゲーム内の図鑑で管理され、全体の収集数（n／96）と、限定武器だけの収集数（n／32）が分かります。
-              一度入手した武器は、後で溶かして手放しても図鑑の記録に残ります。
-            </p>
-            <p><strong>全96種の一覧はゲーム内の図鑑で確認できます。</strong>このページでは、仕組みの説明と、代表的な武器の実例を紹介します。</p>
-          </section>
-
-          <section class="block">
-            <h2>8つの等級</h2>
-            <p>
-              武器には<strong>8つの等級</strong>があります。等級は最初からすべて開いているわけではなく、
-              施設の強化などを積み重ねていくことで、上の等級が順に解放されていきます。
-              解放されても下の等級が消えることはなく、<strong>下の等級はいつまでも引けます</strong>。
-              領地が育つほど、ガチャで狙える武器の幅が広がっていく仕組みです。
-            </p>
-            <p>
-              限定武器は<strong>各等級に4種ずつ</strong>あり、8等級×4種で合計32種になります。
-              汎用武器は各等級8種で、8等級×8種の64種です。図鑑を埋めるうえでは、限定武器の32種が収集の本命になります。
-            </p>
-          </section>
-
-          <section class="block">
-            <h2>品質と必要レベルは独立した要素</h2>
-            <p>
-              同じ名前の武器でも、個体ごとに性能の条件が異なります。見るべき数字は<strong>品質</strong>と<strong>必要レベル</strong>の2つです。
-            </p>
-            <ul>
-              <li><strong>品質</strong>：1〜6の6段階。武器そのものの出来の良さを示します。</li>
-              <li><strong>必要レベル</strong>：その武器を装備するために必要なレベルで、最大で180。装備する武将のレベルが足りないと持たせられません。</li>
-            </ul>
-            <p>
-              この2つは<strong>独立した要素</strong>です。品質が高い武器でも必要レベルが低いことがあり、逆に品質が並でも必要レベルが高い武器もあります。
-              「強いけれど今はまだ装備できない武器」を先に手に入れることもあるので、武器庫で個体ごとの数字を見比べることが大切です。
-              また、同じ武器を重ねて手に入れた場合は鍛錬によって強化されていきます。
-            </p>
-          </section>
-
-          <section class="block">
-            <h2>武器の種別</h2>
-            <p>武器には種別があり、部隊の戦い方や俊敏にも関わってきます。主な種別は次のとおりです。</p>
-            <div class="tbl-wrap">
-              <table>
-                <thead><tr><th>種別</th><th>説明</th></tr></thead>
-                <tbody>
-                  <tr><td>刀</td><td>武将の基本となる武器。名刀と呼ばれる固有の武器も多い種別です。</td></tr>
-                  <tr><td>槍</td><td>戦場の主力。日本号のような著名な槍もここに含まれます。</td></tr>
-                  <tr><td>薙刀</td><td>長い柄で薙ぐ武器。岩融はこちらに分類されます。</td></tr>
-                  <tr><td>弓</td><td>遠くから射る武器。後衛の部隊と相性がよい種別です。</td></tr>
-                  <tr><td>鉄砲</td><td>火縄銃の種別。戦国後期の戦を象徴する武器です。</td></tr>
-                  <tr><td>長巻</td><td>長い柄に刀身を付けた武器。各地の地名を冠したものが多くあります。</td></tr>
-                  <tr><td>雑刀</td><td>分類しきれない実用の刀の総称。序盤から手に入りやすい種別です。</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section class="block">
-            <h2>武器の実例</h2>
-            <p>96種の中から、代表的な武器を紹介します。地名を冠した汎用武器と、固有の名を持つ限定武器があります。</p>
-            <div class="tbl-wrap">
-              <table>
-                <thead><tr><th>武器名</th><th>種別</th><th>備考</th></tr></thead>
-                <tbody>
-                  <tr><td>村正</td><td>刀</td><td>固有の名を持つ武器</td></tr>
-                  <tr><td>日本号<span class="limited">限定</span></td><td>槍</td><td>固有の名を持つ限定武器</td></tr>
-                  <tr><td>岩融<span class="limited">限定</span></td><td>薙刀</td><td>固有の名を持つ限定武器</td></tr>
-                  <tr><td>薩摩の長巻</td><td>長巻</td><td>地名を冠した汎用武器</td></tr>
-                  <tr><td>筑前の長巻</td><td>長巻</td><td>地名を冠した汎用武器</td></tr>
-                  <tr><td>越前の刀</td><td>刀</td><td>地名を冠した汎用武器</td></tr>
-                  <tr><td>美濃の薙刀</td><td>薙刀</td><td>地名を冠した汎用武器</td></tr>
-                  <tr><td>尾張の槍</td><td>槍</td><td>地名を冠した汎用武器</td></tr>
-                  <tr><td>大和の鉄砲</td><td>鉄砲</td><td>地名を冠した汎用武器</td></tr>
-                  <tr><td>備前の刀</td><td>刀</td><td>地名を冠した汎用武器</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <p class="note">※ ここに挙げたのは実例の一部です。全96種の一覧はゲーム内の図鑑で確認できます。</p>
-          </section>
-
-          <section class="block">
-            <h2>溶解の仕組み</h2>
-            <p>
-              不要な武器は武器庫で<strong>溶かす</strong>ことができます。溶かすと、その武器は失われる代わりに、
-              確率で武器の強化素材である<strong>希少物資</strong>が得られます。
-            </p>
-            <p>
-              希少物資が得られる確率は、武器の<strong>等級が高いほど上がります</strong>。下の等級の武器は素材になりにくく、
-              上の等級の武器ほど「溶かせば素材が返ってきやすい」設計です。等級を指定して、未装備の武器をまとめて溶かすこともできます。
-              装備中の武器は溶かせないので、大事な武器を誤って失う心配はありません。
-            </p>
-            <p>
-              また、溶かした武器でも<strong>図鑑の入手記録は残ります</strong>。図鑑のコンプリートを目指しながら、
-              余った武器は素材に回す――という遊び方ができるようになっています。
-            </p>
-          </section>
-        </section>
-
-        <!-- ================= 開発日記 ================= -->
-        <section class="page" id="page-diary" hidden>
-          <div class="page-head">
-            <h1>開発日記</h1>
-            <p class="lead">『領国経営クリッカー』が形になるまでの記録です。</p>
-          </div>
-
-          <div class="diary-index">
-            <ul>
-              <li><a href="#diary-1">はじまり：クッキークリッカーの襲撃案から領国経営クリッカーへ</a></li>
-              <li><a href="#diary-2">会戦システムの転換：リアルタイムの野戦をやめ、メメントモリ式のオートバトルへ</a></li>
-              <li><a href="#diary-3">武器図鑑とUIの作り替え：96種の武器と読みやすい画面</a></li>
-            </ul>
-          </div>
-
-          <article class="diary" id="diary-1">
-            <h2>はじまり：クッキークリッカーの襲撃案から領国経営クリッカーへ</h2>
-            <p class="date">2026年12月3日</p>
-            <p>
-              このゲームの出発点は、クッキークリッカーに「襲撃」の要素を足したらどうなるか、という思いつきでした。
-              タップして増やして、施設を建てて自動で増える。そこへ敵が攻めてくる緊張感を足すと、ただの数字増やしではなく「守るもののあるクリッカー」になるのではないか。
-              題材は、米と兵と城が自然に噛み合う戦国時代に決まりました。
-            </p>
-            <p>
-              資源は米・金・兵力・名声の4つに絞りました。米を食わせて兵を維持し、余った米を金に換えて施設を育て、施しで名声を高めて城を発展させる。
-              この循環が回り始めると、タップの単純さの向こうに領地経営の手触りが出てきます。
-            </p>
-            <p>
-              実際の開発は、2026年12月2日の夜から3日にかけて一気に進みました。思いつきの勢いそのままに、
-              クリッカーの核、施設、編成、合戦までを一晩と少しで組み上げたのがこのゲームです。
-              勢いで作った分、途中で大きな方向転換もありました。それが次の記事の話です。
-            </p>
-          </article>
-
-          <article class="diary" id="diary-2">
-            <h2>会戦システムの転換：リアルタイムの野戦をやめ、メメントモリ式のオートバトルへ</h2>
-            <p class="date">2026年12月3日</p>
-            <p>
-              最初、合戦はリアルタイムで部隊が動き回る野戦として作っていました。ところが、作り込んでいくほどに、
-              動きの気持ちよさも見た目の説得力も、自分が納得できるクオリティに届かないことがはっきりしてきました。
-              中途半端な合戦なら、ない方がいい。そう判断して、リアルタイムの野戦は廃案にし、関連する仕様ごと保管庫にしまいました。
-            </p>
-            <p>
-              代わりに採用したのが、メメントモリ式のオートバトルです。部隊は俊敏の順に行動し、スキルは自動で発動する。
-              プレイヤーの仕事は合戦中の操作ではなく、出陣前の編成と軍議に寄せました。眺める合戦なら、速度切替（×1／×2／×3）とスキップを用意して、
-              じっくり見たいときと結果だけ見たいときの両方に応えます。
-            </p>
-            <p>
-              出撃する部隊も、当初は一部の部隊だけを選ぶ想定でしたが、「全軍出撃」に変えました。保有する全部隊、最大12部隊がそのまま戦力になる。
-              弱い部隊を放置できない分、育成の手応えが軍全体に返ってきます。
-            </p>
-            <p>
-              バランスについては、強さの異なる4つの帯で実際に戦わせて勝率を計測し、全帯で50〜60％に収まることを目標に調整しています。
-              強すぎて作業にも、弱すぎて理不尽にもならない、その中間に落とすのが狙いです。
-            </p>
-          </article>
-
-          <article class="diary" id="diary-3">
-            <h2>武器図鑑とUIの作り替え：96種の武器と読みやすい画面</h2>
-            <p class="date">2026年12月3日</p>
-            <p>
-              武器は全部で96種あります。汎用64種と限定32種、8つの等級に分かれていて、名前の重複はありません。
-              実装の前に全件を照合して、重複がないことを確認してから図鑑の母集団を96種に固定しました。
-              図鑑は「集めきれる夢が見える」数であることが大事だと思っていて、96種はその落としどころです。
-            </p>
-            <p>
-              一方で、武器を管理する画面には問題がありました。武器庫が画面のずっと下に埋もれていて、
-              武器の一覧も分類も絞り込みもなく、狭くて見づらい。せっかくの96種が、画面の都合で埋もれてしまっていました。
-            </p>
-            <p>
-              そこで軍備まわりのUIを作り替えました。軍備タブをガチャ／武器庫／図鑑の3つに分け、
-              武器庫はカード形式の一覧に等級・種別の絞り込みと並び替えを付け、図鑑では全体（n／96）と限定（n／32）の収集状況が見えるようにしました。
-              画面の幅に合わせてレイアウトが変わるレスポンシブな作りにして、スマホでもPCでも読みやすい形を目指しています。
-            </p>
-            <p>
-              不要な武器を溶かすと確率で強化素材が得られる仕組みも、この作り替えの流れで入れました。
-              溶かしても図鑑の記録は残るので、「集める」と「使い回す」が喧嘩しない設計になっています。
-            </p>
-          </article>
-        </section>
-
-        <!-- ================= プライバシーポリシー ================= -->
-        <section class="page" id="page-privacy" hidden>
-          <div class="page-head">
-            <h1>プライバシーポリシー</h1>
-            <p class="lead">本サイトおよびゲームにおける、個人情報と広告・アクセス解析の取り扱いについて定めます。</p>
-          </div>
-          <section class="block">
-            <h2>運営者情報</h2>
-            <p>サイト名：領国経営クリッカーポータルサイト</p>
-            <p>運営者：メエメエ</p>
-            <p>連絡先：お問い合わせは Muse Mail のお便り箱で受け付けています。</p>
-          </section>
-
-          <section class="block">
-            <h2>個人情報の取り扱い</h2>
-            <p>
-              本サイトでは、お問い合わせの際に、名前やメールアドレスなどの個人情報をご入力いただく場合があります。
-              取得した個人情報は、お問い合わせへの回答や必要な連絡のためにのみ利用し、あらかじめご本人の同意を得ることなく、
-              利用目的の範囲を超えて取り扱うことはありません。
-            </p>
-            <p>
-              取得した個人情報は適切に管理し、法令に基づく場合を除いて、第三者に開示することはありません。
-              また、ご本人からの個人情報の開示・訂正・削除のご希望には、ご本人であることを確認したうえで対応いたします。
-            </p>
-          </section>
-
-          <section class="block">
-            <h2>広告の配信について</h2>
-            <p>
-              本サイトでは、第三者配信の広告サービス（Google AdSense 等）を利用する場合があります。
-              広告配信事業者は、ユーザーの興味に応じた広告を表示するために Cookie を使用することがあります。
-              Cookie を使用することで、ユーザーが本サイトや他のサイトへ過去にアクセスした際の情報に基づいて広告が配信されます。
-            </p>
-            <p>
-              ユーザーは、Google の広告設定からパーソナライズ広告を無効にすることができます。
-              また、使用しているブラウザの設定で Cookie を無効にすることも可能です。Cookie を無効にした場合、本サイトの一部機能が利用できなくなることがあります。
-            </p>
-            <p class="note">※ 実際に利用する広告サービスについては、導入状況に応じて本ページの記載を更新します。</p>
-          </section>
-
-          <section class="block">
-            <h2>アクセス解析ツールについて</h2>
-            <p>
-              本サイトでは、サイトの利用状況を把握するためにアクセス解析ツールを利用する場合があります。
-              アクセス解析ツールはトラフィックデータの収集のために Cookie を使用しますが、収集されるデータは匿名であり、個人を特定するものではありません。
-              この機能は Cookie を無効にすることで収集を拒否できます。
-            </p>
-          </section>
-
-          <section class="block">
-            <h2>免責事項</h2>
-            <p>
-              本サイトに掲載する情報については、正確な情報を提供するよう努めますが、その正確性や安全性を保証するものではありません。
-              本サイトの情報を利用したことによって生じた損害等について、運営者は一切の責任を負いかねます。
-              また、本サイトからリンクやバナーによって他のサイトへ移動された場合、移動先サイトで提供される情報・サービス等についても責任を負いません。
-            </p>
-          </section>
-
-          <section class="block">
-            <h2>プライバシーポリシーの変更</h2>
-            <p>
-              本ポリシーの内容は、法令の変更やサイト運営上の必要に応じて、事前の予告なく変更することがあります。
-              変更後のプライバシーポリシーは、本ページに掲載した時点から効力を生じるものとします。
-            </p>
-            <p>制定日：2026年12月3日</p>
-          </section>
-        </section>
-
-        <!-- ================= お問い合わせ・運営者情報 ================= -->
-        <section class="page" id="page-contact" hidden>
-          <div class="page-head">
-            <h1>お問い合わせ・運営者情報</h1>
-            <p class="lead">本サイトの運営者情報と、お問い合わせについてのご案内です。</p>
-          </div>
-
-          <section class="block">
-            <h2>運営者情報</h2>
-            <div class="tbl-wrap">
-              <table class="fit">
-                <tbody>
-                  <tr><th>サイト名</th><td>領国経営クリッカーポータルサイト</td></tr>
-                  <tr><th>運営者</th><td>メエメエ</td></tr>
-                  <tr><th>連絡先</th><td>お問い合わせは Muse Mail のお便り箱で受け付けています</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section class="block">
-            <h2>お問い合わせについて</h2>
-            <div class="placeholder-box">
-              <p><strong>お問い合わせは Muse Mail のお便り箱で受け付けています。</strong></p>
-              <p>
-                ゲームへのご意見・ご感想、不具合のご報告などがありましたら、Muse Mail のお便り箱へお寄せください。
-                内容を確認のうえ、必要に応じてご返信いたします。
-              </p>
-            </div>
-            <p>
-              ゲームの遊び方については<a href="#/guide">遊び方ガイド</a>、武器については<a href="#/weapons">武器図鑑</a>のページにまとめています。
-              そちらもあわせてご確認ください。
-            </p>
-          </section>
-        </section>
-      </main>
-
-      <!-- サイドバー -->
-      <aside class="side">
-        <div class="side-box">
-          <h2>サイトメニュー</h2>
-          <ul>
-            <li><a href="#/home">トップ</a></li>
-            <li><a href="#/guide">遊び方ガイド</a></li>
-            <li><a href="#/weapons">武器図鑑</a></li>
-            <li><a href="#/diary">開発日記</a></li>
-            <li><a href="#/privacy">プライバシーポリシー</a></li>
-            <li><a href="#/contact">お問い合わせ・運営者情報</a></li>
-          </ul>
-        </div>
-        <div class="side-box">
-          <h2>このゲームについて</h2>
-          <p>
-            『領国経営クリッカー』は、戦国時代の領地を育てるブラウザ向けクリッカーゲームです。
-            タップで米と兵を集め、施設で自動生産し、最大12部隊の全軍出撃オートバトルで襲撃を迎え撃ちます。
-          </p>
-          <p class="mini">資源：米・金・兵力・名声／武器：全96種／スキル巻物：全30種</p>
-        </div>
-        <div class="side-box">
-          <h2>開発日記・新着</h2>
-          <ul>
-            <li><a href="#/diary">はじまり：クッキークリッカーの襲撃案から</a></li>
-            <li><a href="#/diary">会戦システムの転換：オートバトルへ</a></li>
-            <li><a href="#/diary">武器図鑑とUIの作り替え</a></li>
-          </ul>
-        </div>
-      </aside>
+<div id="panel">
+  <div id="phaseInput">
+    <label for="nameInput">転生申請書 ― お名前</label>
+    <div class="inputRow">
+      <input id="nameInput" type="text" maxlength="30" placeholder="名前を入力" autocomplete="off">
+      <button id="startBtn" class="primaryBtn" type="button">転生許可を申請する</button>
     </div>
+    <div id="inputError">名前を入力してください（女神が呆れています）</div>
+    <div id="inputNote">同じ名前なら、いつも同じ結果になります。</div>
+  </div>
 
-    <!-- 共通フッター -->
-    <footer>
-      <div class="footer-inner">
-        <nav aria-label="フッターメニュー">
-          <a href="#/home">トップ</a>
-          <a href="#/guide">遊び方ガイド</a>
-          <a href="#/weapons">武器図鑑</a>
-          <a href="#/diary">開発日記</a>
-          <a href="#/privacy">プライバシーポリシー</a>
-          <a href="#/contact">お問い合わせ・運営者情報</a>
-        </nav>
-        <p>領国経営クリッカーポータルサイト。ゲーム紹介、遊び方ガイド、武器図鑑、開発日記を掲載しています。</p>
-        <p>運営者：メエメエ</p>
-        <p>© 領国経営クリッカーポータル</p>
-      </div>
-    </footer>
+  <div id="phaseResult">
+    <div id="cert"></div>
+    <div class="resultBtns">
+      <button id="copyBtn" type="button">結果をコピー（X投稿用）</button>
+      <button id="retryBtn" type="button">もう一度</button>
+    </div>
+    <div id="copyMsg">コピーしました。そのままXに貼れます。</div>
+  </div>
+</div>
 
-    <script>
-      (function () {
-        var PAGES = ["home", "guide", "weapons", "diary", "privacy", "contact"];
-        function parseHash() {
-          var raw = location.hash.replace(/^#/, "");
-          if (raw.charAt(0) === "/") {
-            var p = raw.slice(1);
-            return { page: PAGES.indexOf(p) >= 0 ? p : "home", anchor: null };
-          }
-          if (/^diary-\d+$/.test(raw)) return { page: "diary", anchor: raw };
-          return { page: "home", anchor: null };
-        }
-        function render() {
-          var r = parseHash();
-          PAGES.forEach(function (id) {
-            var el = document.getElementById("page-" + id);
-            if (el) el.hidden = id !== r.page;
-          });
-          var links = document.querySelectorAll("[data-nav]");
-          for (var i = 0; i < links.length; i++) {
-            links[i].classList.toggle("active", links[i].getAttribute("data-nav") === r.page);
-          }
-          if (r.anchor) {
-            var target = document.getElementById(r.anchor);
-            if (target) { target.scrollIntoView(); return; }
-          }
-          window.scrollTo(0, 0);
-        }
-        window.addEventListener("hashchange", render);
-        render();
-      })();
-    </script>
-    <!--shinobi1--><script type="text/javascript" src="//xa.shinobi.jp/ufo/192401000"></script><noscript><a href="//xa.shinobi.jp/bin/gg?192401000" target="_blank"><img src="//xa.shinobi.jp/bin/ll?192401000" border="0"></a><br><span style="font-size:9px"><img style="margin:0;vertical-align:text-bottom;" src="//img.shinobi.jp/tadaima/fj.gif" width="19" height="11"> </span></noscript><!--shinobi2-->
-  </body>
+<div id="reveal">
+  <div class="rays"></div>
+  <div class="flash"></div>
+  <div class="revealInner">
+    <div class="revealLbl">― 転生先が決定しました ―</div>
+    <div class="revealDest" id="revealDest"></div>
+    <div class="revealSkillLbl">授かった転生特典</div>
+    <div class="revealSkill" id="revealSkill"></div>
+    <div class="revealRank">魂の格<b id="revealRank"></b></div>
+    <div class="revealTap">タップで転生許可証を見る</div>
+  </div>
+</div>
+
+<div id="versionbar">
+  <button data-version="normal">通常版（テスト配置では省略）</button>
+  <button data-version="goddess" class="active">女神版（白＋金＋後光）</button>
+</div>
+<nav>
+  <button data-pose="normal">通常<small>ふつうに立つ</small></button>
+  <button data-pose="worship">拝む<small>両手を上げて</small></button>
+  <button data-pose="demure">清楚<small>手を合わせる</small></button>
+  <button data-pose="haughty" class="active">高慢<small>見下ろす</small></button>
+</nav>
+
+<script src="./gen.js"></script>
+<script src="./modeldata-1.js"></script><script src="./modeldata-2.js"></script><script src="./modeldata-3.js"></script><script src="./modeldata-4.js"></script><script src="./modeldata-5.js"></script><script src="./modeldata-6.js"></script><script src="./modeldata-7.js"></script><script src="./modeldata-8.js"></script><script src="./modeldata-9.js"></script><script src="./modeldata-10.js"></script><script src="./modeldata-11.js"></script><script src="./modeldata-12.js"></script><script src="./modeldata-13.js"></script><script src="./modeldata-14.js"></script><script src="./modeldata-15.js"></script><script src="./modeldata-16.js"></script><script src="./modeldata-17.js"></script><script src="./modeldata-18.js"></script><script src="./modeldata-19.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { VRM, VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+
+const stage = document.getElementById('stage');
+const statusEl = document.getElementById('status');
+const setStatus = (t) => { statusEl.textContent = t; };
+
+// ---------- renderer / scene / camera ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 50);
+camera.position.set(0, 1.28, 2.7);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.02, 0);
+controls.enablePan = false;
+controls.minDistance = 1.2;
+controls.maxDistance = 5;
+controls.minPolarAngle = 0.6;
+controls.maxPolarAngle = 1.75;
+controls.enableDamping = true;
+
+// 天界っぽい柔らかい光
+scene.add(new THREE.AmbientLight(0xfff4e0, 1.15));
+const key = new THREE.DirectionalLight(0xffffff, 1.6);
+key.position.set(1.5, 3, 2.5);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xcfe4ff, 0.9);
+rim.position.set(-2, 2, -2);
+scene.add(rim);
+
+// 床代わりの淡い円盤（ pedestal ）
+const pedestal = new THREE.Mesh(
+  new THREE.CircleGeometry(0.85, 48),
+  new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 })
+);
+pedestal.rotation.x = -Math.PI / 2;
+pedestal.position.y = 0.001;
+scene.add(pedestal);
+
+// 女神版専用：頭上に浮かぶ金の後光（コード描画。女神版のときだけ表示）
+const halo = new THREE.Group();
+const haloRing = new THREE.Mesh(
+  new THREE.TorusGeometry(0.17, 0.014, 12, 48),
+  new THREE.MeshBasicMaterial({ color: 0xffd76a })
+);
+halo.add(haloRing);
+const haloGlow = new THREE.Mesh(
+  new THREE.TorusGeometry(0.17, 0.03, 12, 48),
+  new THREE.MeshBasicMaterial({
+    color: 0xffe9a8, transparent: true, opacity: 0.35,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  })
+);
+halo.add(haloGlow);
+halo.visible = false;
+scene.add(halo);
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ---------- poses ----------
+// three-vrm の normalized bone に対する回転 (x, y, z) [rad]
+// ※ 実機未検証のため、角度の符号・量は要調整
+const D = Math.PI / 180;
+const POSES = {
+  normal: {
+    label: '通常',
+    bones: {
+      leftUpperArm:  { x: -5 * D,  y: 0, z: -68 * D },
+      rightUpperArm: { x: -5 * D,  y: 0, z:  68 * D },
+      leftLowerArm:  { x: -8 * D,  y: 0, z: -10 * D },
+      rightLowerArm: { x: -8 * D,  y: 0, z:  10 * D },
+      leftHand:      { x: 0, y: 0, z: -5 * D },
+      rightHand:     { x: 0, y: 0, z:  5 * D },
+      head:          { x: 0, y: 0, z: 0 },
+      neck:          { x: 0, y: 0, z: 0 },
+      chest:         { x: 0, y: 0, z: 0 },
+    },
+    expressions: { joy: 0, angry: 0, surprised: 0 },
+  },
+  worship: { // 両手を上げて拝む
+    label: '拝む',
+    bones: {
+      leftUpperArm:  { x: -10 * D, y: 0, z: 138 * D },
+      rightUpperArm: { x: -10 * D, y: 0, z: -138 * D },
+      leftLowerArm:  { x: -12 * D, y: 0, z: 18 * D },
+      rightLowerArm: { x: -12 * D, y: 0, z: -18 * D },
+      leftHand:      { x: -20 * D, y: 0, z: 0 },
+      rightHand:     { x: -20 * D, y: 0, z: 0 },
+      head:          { x: 16 * D, y: 0, z: 0 },
+      neck:          { x: 8 * D,  y: 0, z: 0 },
+      chest:         { x: 6 * D,  y: 0, z: 0 },
+    },
+    expressions: { joy: 0.35, angry: 0, surprised: 0.55 },
+  },
+  demure: { // 清楚に手を合わせる（高ステータス相手への掌返し）
+    label: '清楚',
+    bones: {
+      leftUpperArm:  { x: -22 * D, y: 0, z: -34 * D },
+      rightUpperArm: { x: -22 * D, y: 0, z:  34 * D },
+      leftLowerArm:  { x: -18 * D, y: 0, z: -128 * D },
+      rightLowerArm: { x: -18 * D, y: 0, z:  128 * D },
+      leftHand:      { x: -10 * D, y: 0, z: -18 * D },
+      rightHand:     { x: -10 * D, y: 0, z:  18 * D },
+      head:          { x: 9 * D, y: 0, z: 4 * D },
+      neck:          { x: 4 * D, y: 0, z: 2 * D },
+      chest:         { x: 3 * D, y: 0, z: 0 },
+    },
+    expressions: { joy: 0.75, angry: 0, surprised: 0 },
+  },
+  haughty: { // 見下ろして高慢（腕組み気味＋顎を上げる）
+    label: '高慢',
+    bones: {
+      leftUpperArm:  { x: -16 * D, y: 0, z: -52 * D },
+      rightUpperArm: { x: -16 * D, y: 0, z:  52 * D },
+      leftLowerArm:  { x: -30 * D, y: 0, z: -82 * D },
+      rightLowerArm: { x: -38 * D, y: 0, z:  88 * D },
+      leftHand:      { x: 0, y: 0, z: 0 },
+      rightHand:     { x: 0, y: 0, z: 0 },
+      head:          { x: -13 * D, y: 10 * D, z: 7 * D },
+      neck:          { x: -6 * D,  y: 5 * D,  z: 3 * D },
+      chest:         { x: -4 * D,  y: 0, z: 0 },
+    },
+    expressions: { joy: 0, angry: 0.35, surprised: 0 },
+  },
+};
+
+// ---------- VRM load ----------
+let vrm = null;
+let blinkName = null; // モデル側の実表情名（'Blink' 等）を保持する
+const boneNodes = {};       // boneName -> normalized bone node
+const currentPose = {};     // boneName -> {x,y,z}（補間用）
+let targetPose = POSES.haughty; // 待機中は高慢ポーズ
+const exprCurrent = { joy: 0, angry: 0, surprised: 0 };
+const exprNames = {};       // 論理名 -> モデル側の実際の表情名
+
+function findExpressionName(manager, candidates) {
+  if (!manager) return null;
+  const all = (manager.expressions || []).map((e) => e.expressionName || e.name);
+  for (const c of candidates) {
+    const hit = all.find((n) => n && n.toLowerCase() === c.toLowerCase());
+    if (hit) return hit;
+  }
+  return null;
+}
+
+const loader = new GLTFLoader();
+loader.register((parser) => new VRMLoaderPlugin(parser));
+
+let modelVersion = 'goddess'; // v0.2 も女神版が主役
+
+function disposeCurrentModel() {
+  if (!vrm) return;
+  scene.remove(vrm.scene);
+  if (VRMUtils.deepDispose) VRMUtils.deepDispose(vrm.scene);
+  vrm = null;
+  blinkName = null;
+  for (const k of Object.keys(boneNodes)) delete boneNodes[k];
+  for (const k of Object.keys(currentPose)) delete currentPose[k];
+  for (const k of Object.keys(exprNames)) delete exprNames[k];
+  halo.visible = false;
+}
+
+let _modelUrl = null;
+function getModelUrl() {
+  if (_modelUrl) return _modelUrl;
+  const b64 = window.MODEL_PARTS.join('');
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  _modelUrl = URL.createObjectURL(new Blob([bytes], { type: 'model/gltf-binary' }));
+  return _modelUrl;
+}
+
+function loadModel(file) {
+  disposeCurrentModel();
+  setStatus('モデル読み込み中…');
+  loader.load(
+  file,
+  (gltf) => {
+    vrm = gltf.userData.vrm;
+    // VRM 0.x は向きの補正が必要な場合がある
+    if (vrm.meta && vrm.meta.metaVersion === '0') {
+      VRMUtils.rotateVRM0(vrm);
+    }
+    VRMUtils.removeUnnecessaryVertices(gltf.scene);
+    VRMUtils.combineSkeletons(gltf.scene);
+    scene.add(vrm.scene);
+
+    const boneNames = [
+      'leftUpperArm', 'rightUpperArm', 'leftLowerArm', 'rightLowerArm',
+      'leftHand', 'rightHand', 'head', 'neck', 'chest',
+    ];
+    for (const name of boneNames) {
+      const node = vrm.humanoid.getNormalizedBoneNode(name);
+      if (node) {
+        boneNodes[name] = node;
+        currentPose[name] = { x: 0, y: 0, z: 0 };
+      }
+    }
+    // 初期ポーズ（待機＝高慢）を即時適用
+    applyPoseImmediate(targetPose);
+
+    // 表情名の解決（VRM0.x は 'Blink'/'Joy' 等の表記ゆれがあるため実名を探す）
+    const em = vrm.expressionManager;
+    blinkName = findExpressionName(em, ['blink', 'Blink', 'まばたき']);
+    exprNames.joy = findExpressionName(em, ['joy', 'Joy', 'fun', 'Fun']);
+    exprNames.angry = findExpressionName(em, ['angry', 'Angry']);
+    exprNames.surprised = findExpressionName(em, ['surprised', 'Surprised', 'surprise']);
+
+    halo.visible = (modelVersion === 'goddess');
+    setStatus('女神が待機中（ドラッグで回転できます）');
+  },
+  (progress) => {
+    if (progress.total > 0) {
+      setStatus('モデル読み込み中… ' + Math.round((progress.loaded / progress.total) * 100) + '%');
+    }
+  },
+  (error) => {
+    console.error(error);
+    setStatus('モデルの読み込みに失敗しました（モデルファイルを同じフォルダに置いてください）');
+  }
+  );
+}
+
+// ---------- version switching ----------
+const versionButtons = document.querySelectorAll('#versionbar button[data-version]');
+versionButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (btn.dataset.version === modelVersion) return;
+    versionButtons.forEach((b) => b.classList.toggle('active', b === btn));
+    modelVersion = btn.dataset.version;
+    if (modelVersion === 'normal') { setStatus('テスト配置では通常版モデルは省略しています（女神版のみ配信中）'); return; }
+    loadModel(getModelUrl());
+  });
+});
+loadModel(getModelUrl());
+
+function applyPoseImmediate(pose) {
+  for (const [name, rot] of Object.entries(pose.bones)) {
+    const node = boneNodes[name];
+    if (!node) continue;
+    node.rotation.set(rot.x, rot.y, rot.z);
+    currentPose[name] = { ...rot };
+  }
+}
+
+// ---------- pose switching（ボタン＆フロー共通） ----------
+const poseButtons = document.querySelectorAll('nav button[data-pose]');
+function setPose(poseKey) {
+  targetPose = POSES[poseKey] || POSES.normal;
+  poseButtons.forEach((b) => b.classList.toggle('active', b.dataset.pose === poseKey));
+}
+poseButtons.forEach((btn) => {
+  btn.addEventListener('click', () => setPose(btn.dataset.pose));
+});
+
+// ---------- blink ----------
+let blinkValue = 0;
+let nextBlinkAt = performance.now() + 1800;
+let blinkStart = -1;
+function updateBlink(now) {
+  if (!vrm || !blinkName) return;
+  if (blinkStart < 0 && now >= nextBlinkAt) blinkStart = now;
+  if (blinkStart >= 0) {
+    const t = (now - blinkStart) / 220; // 220ms で開閉
+    if (t >= 1) {
+      blinkValue = 0;
+      blinkStart = -1;
+      nextBlinkAt = now + 1600 + Math.random() * 3200;
+    } else {
+      blinkValue = Math.sin(Math.min(t, 1) * Math.PI);
+    }
+  }
+  vrm.expressionManager.setValue(blinkName, blinkValue);
+}
+
+// ---------- main loop ----------
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const delta = clock.getDelta();
+  const now = performance.now();
+
+  if (vrm) {
+    // ポーズ補間
+    const k = 1 - Math.exp(-7 * delta);
+    for (const [name, target] of Object.entries(targetPose.bones)) {
+      const node = boneNodes[name];
+      const cur = currentPose[name];
+      if (!node || !cur) continue;
+      cur.x += (target.x - cur.x) * k;
+      cur.y += (target.y - cur.y) * k;
+      cur.z += (target.z - cur.z) * k;
+      node.rotation.set(cur.x, cur.y, cur.z);
+    }
+    // 表情補間
+    const em = vrm.expressionManager;
+    if (em) {
+      for (const key of Object.keys(exprCurrent)) {
+        const target = (targetPose.expressions && targetPose.expressions[key]) || 0;
+        exprCurrent[key] += (target - exprCurrent[key]) * k;
+        const realName = exprNames[key];
+        if (realName) em.setValue(realName, THREE.MathUtils.clamp(exprCurrent[key], 0, 1));
+      }
+    }
+    updateBlink(now);
+    vrm.update(delta);
+
+    // 後光を頭ボーンに追随させる（女神版のみ表示）
+    if (halo.visible && boneNodes.head) {
+      const headPos = new THREE.Vector3();
+      boneNodes.head.getWorldPosition(headPos);
+      halo.position.set(headPos.x, headPos.y + 0.30, headPos.z);
+      halo.rotation.set(1.15, now * 0.0006, 0); // 少し傾けてゆっくり回す
+      const s = 1 + Math.sin(now * 0.002) * 0.05; // ほのかな脈動
+      halo.scale.setScalar(s);
+    }
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+// ============================================================
+// 転生許可フロー（申請 → 会話 → 発表 → 転生許可証）
+// 生成は gen.js の StatusGen（名前ハッシュで決定的・実行時AIなし）
+// ============================================================
+const $ = (id) => document.getElementById(id);
+const nameInput = $('nameInput');
+const startBtn = $('startBtn');
+const inputError = $('inputError');
+const phaseInput = $('phaseInput');
+const phaseResult = $('phaseResult');
+const dlg = $('dlg');
+const dlgText = $('dlgText');
+const dlgSkip = $('dlgSkip');
+const reveal = $('reveal');
+let currentResult = null;
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+
+// ---------- タイプライター会話 ----------
+const talk = { lines: [], idx: 0, timer: null, typing: false, onDone: null };
+
+function talkShowLine() {
+  const line = talk.lines[talk.idx];
+  if (!line) { talkFinish(); return; }
+  setPose(line.pose || 'normal');
+  talk.typing = true;
+  dlgText.textContent = '';
+  let i = 0;
+  clearInterval(talk.timer);
+  talk.timer = setInterval(() => {
+    i++;
+    dlgText.textContent = line.text.slice(0, i);
+    if (i >= line.text.length) {
+      clearInterval(talk.timer);
+      talk.typing = false;
+    }
+  }, 28);
+}
+function talkNext() {
+  const line = talk.lines[talk.idx];
+  if (talk.typing) { // タイピング中タップ＝全文表示
+    clearInterval(talk.timer);
+    talk.typing = false;
+    dlgText.textContent = line.text;
+    return;
+  }
+  talk.idx++;
+  if (talk.idx >= talk.lines.length) talkFinish();
+  else talkShowLine();
+}
+function talkFinish() {
+  clearInterval(talk.timer);
+  talk.typing = false;
+  dlg.style.display = 'none';
+  const cb = talk.onDone;
+  talk.onDone = null;
+  if (cb) cb();
+}
+function talkStart(lines, onDone) {
+  talk.lines = lines;
+  talk.idx = 0;
+  talk.onDone = onDone;
+  dlg.style.display = 'block';
+  talkShowLine();
+}
+dlg.addEventListener('click', talkNext);
+dlgSkip.addEventListener('click', (e) => { e.stopPropagation(); talkFinish(); });
+
+// ---------- 発表演出 ----------
+function showReveal(result) {
+  $('revealDest').innerHTML = '<small>転生先</small>' + escapeHtml(result.world) + ' × ' + escapeHtml(result.form);
+  $('revealSkill').textContent = result.skillName;
+  $('revealRank').textContent = result.rank;
+  setPose(result.rank === 'SS' ? 'worship' : (result.rank === 'S' ? 'demure' : 'normal'));
+  reveal.classList.remove('show');
+  reveal.style.display = 'flex';
+  void reveal.offsetWidth; // アニメーション再発火
+  reveal.classList.add('show');
+}
+reveal.addEventListener('click', () => {
+  reveal.style.display = 'none';
+  showCertificate(currentResult);
+});
+
+// ---------- 転生許可証 ----------
+function barRow(label, value, hidden) {
+  let gems = '';
+  for (let i = 0; i < 5; i++) gems += '<span class="gem' + (i < value ? ' on' : '') + '"></span>';
+  return '<div class="barRow' + (hidden ? ' hiddenRow' : '') + '">'
+    + '<div>' + escapeHtml(label) + '</div>'
+    + '<div class="gems">' + gems + '</div>'
+    + '<div class="num">' + value + '</div></div>';
+}
+function showCertificate(r) {
+  if (!r) return;
+  const defs = window.StatusGen.STAT_DEFS;
+  let bars = defs.map((d) => barRow(d.label, r.stats[d.key], false)).join('');
+  if (r.hidden) bars += barRow(r.hidden.label, r.hidden.value, true);
+  $('cert').innerHTML =
+    '<div class="certTitle">転生許可証</div>'
+    + '<div class="certCatch">' + escapeHtml(r.catchCopy) + '</div>'
+    + '<div class="stamp">転生<br>許可</div>'
+    + '<div class="certNameRow"><span class="lbl">転生者名</span><span class="certName">' + escapeHtml(r.name) + '</span></div>'
+    + '<div class="certRow"><span class="lbl">転生先</span><span>' + escapeHtml(r.world) + ' × ' + escapeHtml(r.form) + '</span></div>'
+    + '<div class="certSkillLbl">転生特典</div>'
+    + '<div class="certSkill">' + escapeHtml(r.skillName) + '</div>'
+    + '<div class="certRow"><span class="lbl">効果</span><span>' + escapeHtml(r.abilityText) + '</span></div>'
+    + '<div class="certRow"><span class="lbl">追加特典</span><span>' + escapeHtml(r.perk) + '</span></div>'
+    + '<div class="certRow"><span class="lbl">前世の死因</span><span>' + escapeHtml(r.deathCause) + '</span></div>'
+    + '<div class="certRow"><span class="lbl">肩書き</span><span>' + escapeHtml(r.role) + '</span></div>'
+    + '<div class="certRow"><span class="lbl">特徴</span><span>' + escapeHtml(r.trait) + '</span></div>'
+    + '<div class="certRow"><span class="lbl">女神の加護</span><span>' + escapeHtml(r.blessing) + '</span></div>'
+    + '<div class="certRankRow"><span class="lbl">魂の格</span><span class="certRank">' + escapeHtml(r.rank) + '</span></div>'
+    + '<div class="bars">' + bars + '</div>';
+  phaseInput.style.display = 'none';
+  phaseResult.style.display = 'block';
+  $('copyMsg').style.display = 'none';
+  setPose(r.isAllLow || r.rank === 'SS' || r.rank === 'S' ? 'demure' : 'normal');
+  setStatus('転生許可証を発行しました');
+}
+
+// ---------- フロー制御 ----------
+function startAssessment() {
+  const name = nameInput.value.trim();
+  if (!name) {
+    inputError.style.display = 'block';
+    setPose('haughty');
+    return;
+  }
+  inputError.style.display = 'none';
+  currentResult = window.StatusGen.generate(name);
+  startBtn.disabled = true;
+  phaseResult.style.display = 'none';
+  phaseInput.style.display = 'block';
+  setStatus('転生先を選定中…');
+  talkStart(currentResult.dialogue, () => {
+    startBtn.disabled = false;
+    showReveal(currentResult);
+  });
+}
+startBtn.addEventListener('click', startAssessment);
+nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') startAssessment(); });
+
+$('copyBtn').addEventListener('click', async () => {
+  if (!currentResult) return;
+  const text = currentResult.shareText;
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    ok = true;
+  } catch (e) {
+    // フォールバック（古いブラウザ・権限なし環境向け）
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    document.body.removeChild(ta);
+  }
+  $('copyMsg').style.display = 'block';
+  $('copyMsg').textContent = ok ? 'コピーしました。そのままXに貼れます。' : 'コピーに失敗しました：' + text;
+});
+$('retryBtn').addEventListener('click', () => {
+  phaseResult.style.display = 'none';
+  phaseInput.style.display = 'block';
+  currentResult = null;
+  setPose('haughty');
+  setStatus('女神が待機中');
+  nameInput.focus();
+});
+</script>
+</body>
 </html>
