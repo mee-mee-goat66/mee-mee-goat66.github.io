@@ -101,6 +101,7 @@
       .res.gold .kanji { background: var(--gold); color: #fff8e2; }
       .res.fame .kanji { background: var(--accent); color: var(--accent-ink); }
       .res .val { font-family: "Shippori Mincho B1", serif; font-weight: 800; font-size: 19px; line-height: 1.15; }
+      .res .val .cap { font-size: 11px; color: var(--ink-dim); font-weight: 400; }
       .res .rate { font-size: 10.5px; color: var(--ink-dim); white-space: nowrap; }
       .res .rate.neg { color: var(--bad); font-weight: 700; }
 
@@ -223,6 +224,17 @@
       .q-monface { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--ink-dim); }
       .q-monface .q-mf-img { width: 36px; height: 36px; flex: none; border-radius: 5px; overflow: hidden; border: 1px solid var(--line); background: #e8dcbb; display: inline-block; }
       .q-monface .q-mf-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      .q-monface.main .q-mf-img.big { width: 56px; height: 56px; }
+      .q-monface.sub .q-mf-img.small { width: 28px; height: 28px; }
+      .q-monface .q-mf-lab { line-height: 1.35; }
+      .q-mixnote { font-size: 11.5px; color: var(--ink-dim); margin-top: 2px; }
+      .qcard-monP { border-left: 4px solid #7d9b4e; }
+      .qcard-monW { border-left: 4px solid #b3541e; }
+      .shortcut-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+      .shortcut-btn { border: 1px solid var(--gold); background: var(--gold-bg); color: var(--ink); border-radius: 6px; font-weight: 900; padding: 8px 14px; min-height: 40px; font-size: 13px; cursor: pointer; }
+      .shortcut-btn .sc-sub { font-size: 11px; font-weight: 400; color: var(--ink-dim); margin-left: 6px; }
+      .qlin-flash { animation: qlinFlash 1.6s ease; }
+      @keyframes qlinFlash { 0%, 60% { background: rgba(179, 84, 30, .35); } 100% { background: transparent; } }
 
       /* ---------- 人材 ---------- */
       .cand, .person {
@@ -752,7 +764,7 @@
     <div class="resbar">
       <div class="resbar-inner">
         <div class="masthead">
-          <span><span class="game-name">領国経営クリッカー</span> <span class="ver">v5.2</span> <span class="ver" id="seasonTxt"></span></span>
+          <span><span class="game-name">領国経営クリッカー</span> <span class="ver">v5.3</span> <span class="ver" id="seasonTxt"></span></span>
           <span class="month" id="raidClock">次の襲撃まで ―</span>
         </div>
         <div class="res-grid">
@@ -779,7 +791,7 @@
       <details class="howto" id="howtoBox">
         <summary>遊び方</summary>
         <ol>
-          <li>米と兵はタップで増える。施設を建てると自動でも増えていく。</li>
+          <li>米と兵はタップで増える。施設を建てると自動でも増えていく。増えた兵はまず「予備兵力」に溜まり、部隊への配属や合戦後の補充に回る（合戦に出られるのは配属枠まで）。米・金の備蓄上限は「備蓄拡張」（内政・施設タブ）で繰り返し広げられる。</li>
           <li>「編成」タブで大将・副将を置き、兵を部隊に配ろう。合戦に出るのは保有する全部隊（最大12部隊・前衛／後衛）だ。各部隊の強さは大将・副将・装備武器・覚えたスキルで決まる。</li>
           <li>襲撃が来たら「出陣する」。まず軍議（出陣確認）で味方と敵の総兵力・部隊数・平均の攻守と、各部隊の内訳（大将／副将／武器／スキル）を見比べてから出陣できる。合戦は全自動（オートバトル）で、敵を全滅させるか、日暮れ（15ラウンド）まで守り切れば勝利。決着後は部隊ごとの残兵と精算の内訳が表示される。</li>
           <li>施しは1時間に1回。クールダウン中は「おまけ」で残り時間を15分短縮できる。おまけは雇用枠・ガチャ枠の拡張と共通で1時間に1回まで（広告連携はアップデートで追加予定）。</li>
@@ -788,7 +800,7 @@
           <li>表示は画面幅で自動的に切り替わる。画面最下部の設定「表示：自動／スマホ／PC」で手動で固定もできる。</li>
           <li>セーブはこのアドレス（ドメイン）のブラウザ内に保存されるため、公開アドレスが変わると自動では引き継がれない。画面最下部の「セーブの引き継ぎ」で引き継ぎコードを書き出しておき、移行先で読み込めば続きから遊べる（機種変更の際も同じ手順）。</li>
           <li>各部隊には、兵力込みの実戦力「戦力」がある。戦力＝兵力×（1＋武勇×0.01＋統率×0.004）＋武器の攻撃力で、副将の能力は4割を加算する。クエスト・軍議・偵察の総戦力と勝算は全てこの同じ物差しで出る。個人の能力値だけの強さは、武将詳細の「個人戦力」（武勇＋知略×0.5＋統率×0.5＋武器攻撃力）で見られる。兵力（＝合戦でのHP）は城レベルで大きく伸びていく。</li>
-          <li>クエストは4系統×8ティア。討伐（主報酬：経験値）／遠征（主報酬：名声）／魔物・人員（主報酬：限界突破素材）／魔物・武器（主報酬：武器限界突破素材）で、ティアごとに敵のレベル帯が分かれ、城レベルが上がると上位ティアが解放される（Tier2＝城4／Tier3＝城6／Tier4＝城11／Tier5＝城17／Tier6＝城22／Tier7＝城27／Tier8＝城32）。城レベルは最大40まで上げられる。敵の総兵力はティアごとに決まった絶対値（解放時点の領地規模が基準）で、自分の領地の育ち具合では変わらない。出撃にはスタミナ（上限100・1分に1回復・オフラインでも回復／消費はティアごとに10〜24）と米を消費する。推奨戦力は敵総戦力の9割で、勝算は自軍総戦力と敵総戦力の比から判定される。限界突破素材には等級と名前があり（魔物クエストのティアと対応：T1＝8等級…T8＝1等級。キャラ用は玉の欠片→八尺瓊勾玉、武器用は砂鉄→神代の鋼）、人物のレベルゲートと武器の鍛錬ゲートの突破に使う。</li>
+          <li>クエストは4系統×8ティア。討伐（主報酬：経験値）／遠征（主報酬：名声）／魔物・人員（主報酬：限界突破素材）／魔物・武器（主報酬：武器限界突破素材）で、魔物クエストはクエストごとに主種族と編成比が違い、ティアごとに敵のレベル帯が分かれ、城レベルが上がると上位ティアが解放される（Tier2＝城4／Tier3＝城6／Tier4＝城11／Tier5＝城17／Tier6＝城22／Tier7＝城27／Tier8＝城32）。城レベルは最大40まで上げられる。敵の総兵力はティアごとに決まった絶対値（解放時点の領地規模が基準）で、自分の領地の育ち具合では変わらない。出撃にはスタミナ（上限100・1分に1回復・オフラインでも回復／消費はティアごとに10〜24）と米を消費する。推奨戦力は敵総戦力の9割で、勝算は自軍総戦力と敵総戦力の比から判定される。限界突破素材には等級と名前があり（魔物クエストのティアと対応：T1＝8等級…T8＝1等級。キャラ用は玉の欠片→八尺瓊勾玉、武器用は砂鉄→神代の鋼）、人物のレベルゲートと武器の鍛錬ゲートの突破に使う。</li>
           <li>家臣はそれぞれ4つの「固有スキル」を持つ（剣豪6人は固定のセットで、うちスロット1はその人だけの「専用スキル」。他は決まったパターンから抽選され、生成時に固定される）。人物レベル（Lv1／20／50／100）で順に解放され、人物レベルの到達（Lv30／60／90）でLv4まで強化できる。武将詳細のスキルタブで、現在の効果・次のレベルの効果・解放と強化の条件が全部見られる。固有スキルは汎用30種＋剣豪専用6種。合戦では攻撃低下・防御低下・火傷・毒といった状態異常のほか、防御上昇や再生といった良い状態が付くことがあり、部隊の横にアイコンと残りターンで表示される。</li>
           <li>人物のレベルは Lv30／60／90／120／150／180 の手前で止まる（レベルゲート）。対応する等級の限界突破素材（キャラ用）で突破でき、貯まっていた経験値は突破後にそのまま反映される。武器の鍛錬（+値）にも +30 ごとのゲートがあり、武器限界突破素材（武器用）で鍛錬上限を上げられる。性格ごとに「性格特性」という小さな常時パッシブがあり、武将詳細のプロフィールで確認できる。</li>
           <li>人材探索では、顔とは別に「全体絵」も指定できる（全体絵だけの指定も可）。全体絵を登録した者は、合戦のスキル発動カットインで全体絵が表示され、人材カードからも全体絵を見られる。画像は取り込み時に自動で縮小・圧縮される。</li>
@@ -800,6 +812,13 @@
           <li><b>v5.0：コレクション。</b>人材タブの「家臣図鑑・実績／称号」から、出会った家臣の一覧（家臣図鑑）と、条件を満たすと解放される称号が見られる。称号は1つだけ装備でき、生産・部隊戦力・施し・クエストの名声・ガチャの限定確率などに効果がある。武器には品質と鍛錬から決まる「銘」が付き、武器庫と武器図鑑に表示される。</li>
           <li><b>v5.0：名馬「松風」とクエスト限定武器。</b>魔物クエストのTier7以上で初めて勝利すると名馬「松風」が手に入る。駆らせるのは1人だけ（人物カードや武将詳細から付け替え）で、駆っている家臣が大将の部隊は俊敏+25%。クエスト限定武器は全4本（遠征T6／魔物・人員T7／魔物・武器T8／遠征T8の初勝利で各1本、品質5）。武器図鑑のコンプリート率はこの4本を含めた100本が分母になる。</li>
           <li><b>v5.0：季節と領地の見た目。</b>実時間の季節で生産に補正が付く（春＝金+10%／夏＝兵+10%／秋＝米+15%／冬＝米−10%）。画面上部の領地の風景は城レベルで育ち（田畑と小屋→町家と蔵→小城と櫓→城下町と天守→大天守）、季節で色調が変わる。</li>
+        </ol>
+        <div class="howto-sub">v5.3 更新ログ</div>
+        <ol>
+          <li>米・金の備蓄上限を基礎から10倍に広げた。さらに「備蓄拡張」（内政・施設タブ）で、米・金・予備兵力の上限を1回+10%ずつ何度でも広げられる（コストは領地規模と拡張回数で上がる）。ガチャ・雇用・探索・クエストの米・施しなどの価格は従来の物差しのままなので、価格体系は変わらない。</li>
+          <li>兵力を「配属枠」と「予備兵力」の2層に分けた。徴兵・兵舎の生産で増えた兵はまず予備兵力に溜まり、部隊への配属や合戦後の自動補充は予備から回る。合戦に参加できる配属枠の上限は従来どおり。合戦で生き残った部隊は、予備が尽きるまで合戦前の配属数まで自動で補充される。これまでの未配属の兵は予備兵力へ移した。</li>
+          <li>魔物クエストの編成をクエストごとに変えた（主種族と混ざる割合がクエストで異なる）。カードには主種族の顔が大きく表示され、編成比も分かる。魔物・人員と魔物・武器はカードの色分けでも区別できる。</li>
+          <li>タブ列の下にショートカット行を追加し、「遠征クエスト」ボタンを置いた（押すと遠征クエストの位置まで移動してハイライトする）。</li>
         </ol>
         <div class="howto-sub">v5.2 更新ログ</div>
         <ol>
@@ -871,6 +890,10 @@
         <button class="tab-btn" data-tab="policy">諸策</button>
         <button class="tab-btn" data-tab="arms">軍備・武器</button>
       </div>
+      <!-- v5.3：ショートカット行（タブ列の2段目。今後のアップデートでボタンを足せる横並びの行） -->
+      <div class="shortcut-row" id="shortcutRow">
+        <button class="shortcut-btn" id="btnGoEnsei" type="button">遠征クエスト<span class="sc-sub">名声を稼ぐ</span></button>
+      </div>
 
       <!-- 内政 -->
       <section class="panel" id="tab-domestic">
@@ -882,6 +905,7 @@
 <div id="clickUpBox"></div>
 <div id="facList"></div>
 <div id="drillBox"></div>
+        <div id="storageBox"></div>
         <h2 class="sec-title" style="margin-top:18px;">討伐クエスト <span class="note">いつでも出撃可／米を消費し、参加した大将・副将に経験値（レベリングの本線）</span></h2>
         <div id="questList"></div>
         <h2 class="sec-title" style="margin-top:18px;">戦況の記録</h2>
@@ -1420,7 +1444,7 @@ var TIERS = [
   { tier: 1, need: 210, cost: 10000000, ratio: 3.00 }
 ];
 /* v0.5：ガチャ費用は max(固定表, 金備蓄上限×等級別割合)。領地が育つほど実質価格が上がり形骸化しない */
-function gachaCost(td) { return Math.max(td.cost, Math.round(goldCap() * (td.ratio || 0))); }
+function gachaCost(td) { return Math.max(td.cost, Math.round(goldCapBase() * (td.ratio || 0))); } /* v5.3：価格は領地規模（従来の上限）の物差しで据え置き */
 function tierDef(t) { for (var i = 0; i < TIERS.length; i++) if (TIERS[i].tier === t) return TIERS[i]; return null; }
 /* v0.6：汎用武器も等級ごとに固有名リストを持つ（等級が上がるほど名の格も上がる）。地域名テンプレートは廃止 */
 var GENERIC_WEAPONS = {
@@ -2649,7 +2673,7 @@ function genPersonFromFace(hash, faceImg, voice, baseLv, gender) {
     quote: ""
   };
 }
-function hireCost(p) { var t = p.stats.bu + p.stats.tou + p.stats.chi + p.stats.nai; return 50 + Math.round(t * 0.9) + Math.round(goldCap() * 0.04); }
+function hireCost(p) { var t = p.stats.bu + p.stats.tou + p.stats.chi + p.stats.nai; return 50 + Math.round(t * 0.9) + Math.round(goldCapBase() * 0.04); }
 function genEnemy(month, clv, capOverride) {
   var cap = capOverride || troopCap();
   var weak = (typeof S !== "undefined" && S.weakStreak) ? Math.pow(0.7, S.weakStreak) : 1;
@@ -2660,7 +2684,7 @@ function genEnemy(month, clv, capOverride) {
 }
 function defaultState() {
   var st = {
-    version: 42, icGuideSeen: false, howtoSeen: false,
+    version: 43, icGuideSeen: false, howtoSeen: false,
     fx: { gachaBias: false, qualityPlus: false, enemyWeak: false, prodBuffUntil: 0, ikkiUntil: 0 }, /* v5.0：保持効果 */
     bonds: {}, /* v5.0：絆（人物ペアの同部隊出撃回数 "idA|idB" → 回数） */
     personDex: {}, /* v5.0：家臣図鑑（人物名 → {name, gender, personality, special, count}） */
@@ -2673,7 +2697,8 @@ function defaultState() {
     formation: defaultFormation(),
  clickUp: { rice: 0, draft: 0, trade: 0 },
  facUp: { field: 0, shop: 0, barracks: 0, wall: 0, mine: 0},
-    rice: 120, gold: 60, troops: 12, fame: 0,
+    rice: 120, gold: 60, troops: 12, reserve: 0, fame: 0,
+    storage: { rice: 0, gold: 0, reserve: 0 }, /* v5.3：備蓄拡張の購入回数 */
     castleLv: 1,
     drillLv: 0, /* v3.9：練兵場レベル（v4.7：兵力上限の基礎に +5%×Lv） */
     tapCount: 0, /* v3.9：タップイベント用カウンタ */
@@ -2814,6 +2839,7 @@ function migrate() {
   var wasV39 = (S.version || 39) < 40;
   var wasV40 = (S.version || 40) < 41;
   var wasV41 = (S.version || 41) < 42;
+  var wasV42 = (S.version || 42) < 43;
   /* v3.9：新フィールドの補完（練兵場レベル／タップカウンタ／商い強化） */
   if (typeof S.drillLv !== "number") S.drillLv = 0;
   if (typeof S.tapCount !== "number") S.tapCount = 0;
@@ -2976,9 +3002,20 @@ function migrate() {
     });
     addLog("v5.2へ更新：剣豪6人に、それぞれ本人だけの専用スキルを持たせた（塚原卜伝＝一之太刀／上泉信綱＝無刀取り／宮本武蔵＝二天一流／佐々木小次郎＝燕返し／柳生宗矩＝活人剣／伊藤一刀斎＝払捨刀）。各人のスロット1が専用スキルに替わり、従来のスキル1つと入れ替わった（残りのスキルのレベルはそのまま引き継ぎ）。専用スキルは武将詳細で「専用」バッジ付きで表示される。一般の家臣が専用スキルを持つことはない。部隊・人材・武器・資源はそのまま引き継ぎ。" + (swordFixed52 > 0 ? "（今回 " + swordFixed52 + " 名の剣豪のセットを付け替えた）" : ""));
   }
+  if (!S.storage || typeof S.storage !== "object") S.storage = { rice: 0, gold: 0, reserve: 0 };
+  ["rice", "gold", "reserve"].forEach(function (k) { if (typeof S.storage[k] !== "number" || !(S.storage[k] >= 0)) S.storage[k] = 0; });
+  if (wasV42) {
+    /* v5.3：兵力を「配属枠＋予備兵力」の2層に分離する。未配属だった兵は全て予備兵力へ移し、
+       配属済みの兵はそのまま残す。移行の前後で兵の総量は変わらない */
+    var allocNow53 = allocTotal();
+    S.reserve = Math.max(0, (S.troops || 0) - allocNow53);
+    S.troops = allocNow53;
+    addLog("v5.3へ更新：米・金の備蓄上限を基礎10倍に広げ、「備蓄拡張」（内政・施設タブ）で米・金・予備兵力の上限を繰り返し広げられるようにした。兵力は「配属枠」と「予備兵力」の2層になり、徴兵・生産で増えた兵は予備に溜まる（これまでの未配属の兵は予備兵力へ移した）。合戦で生き残った部隊は予備から合戦前の配属数まで自動補充される。魔物クエストはクエストごとに主種族と編成比が変わり、タブ列の下に「遠征クエスト」ショートカットを追加した。部隊・人材・武器・資源はそのまま引き継ぎ。");
+  }
+  if (typeof S.reserve !== "number" || !(S.reserve >= 0)) S.reserve = 0;
   /* 常時処理：現在の家臣と候補を家臣図鑑へ登録する（未登録の場合のみ） */
   registerDexCurrent();
-  S.version = 42;
+  S.version = 43;
  clampAlloc();
 }
 function addLog(msg) {
@@ -2998,8 +3035,26 @@ function troopScale() { return Math.pow(2.3, (S.castleLv - 1) * 15 / 39); }
 function capScale() { return Math.pow(1.45, (S.castleLv - 1) * 15 / 39); }
 function troopCap() { var base = 200 * troopScale(); return Math.round(base * (1 + 0.05 * (S.drillLv || 0))); }
 function drillUpCost() { return Math.round(150 * Math.pow(2.2, S.drillLv || 0)); }
-function riceCap() { return Math.round(3000 * capScale()); }
-function goldCap() { return Math.round(1500 * capScale()); }
+/* v5.3：米・金の備蓄上限は基礎を従来の10倍に引き上げ、さらに備蓄拡張（S.storage）の回数ぶん ×1.1/回 が乗る。
+   価格・費用の導出（ガチャ／雇用／探索／クエストの米／施し／イベント／大茶器）は「領地規模」の物差しとして
+   従来の上限（riceCapBase／goldCapBase）を使い続け、広がるのは備蓄だけ（価格体系は壊さない） */
+var CAP_BASE_MUL = 10;
+function storageMul(kind) { var n = (S.storage && S.storage[kind]) || 0; return Math.pow(1.1, n); }
+function riceCapBase() { return Math.round(3000 * capScale()); }
+function goldCapBase() { return Math.round(1500 * capScale()); }
+function riceCap() { return Math.round(riceCapBase() * CAP_BASE_MUL * storageMul("rice")); }
+function goldCap() { return Math.round(goldCapBase() * CAP_BASE_MUL * storageMul("gold")); }
+/* v5.3：予備兵力（溜め込み専用の器）。基礎上限は配属枠（troopCap）の10倍で、備蓄拡張でも ×1.1/回 伸びる */
+function reserveCap() { return Math.round(troopCap() * 10 * storageMul("reserve")); }
+function stockReserve() { return Math.max(0, Math.floor(S.reserve || 0)); }
+/* v5.3：備蓄拡張のコスト。領地規模（基礎上限）に連動し、拡張回数で ×1.12/回 ずつ上がる */
+function storageCost(kind) {
+  var n = (S.storage && S.storage[kind]) || 0;
+  var grow = Math.pow(1.12, n);
+  if (kind === "rice") return { gold: Math.round(riceCapBase() * 0.9 * grow) };
+  if (kind === "gold") return { rice: Math.round(goldCapBase() * 1.2 * grow) };
+  return { rice: Math.round(riceCapBase() * 0.9 * grow) };
+}
 /* v4.9差し替え：部隊数は城Lv40段に沿った段階解放（Lv1=4／Lv6=5／Lv11=6／Lv16=7／Lv21=8／
    Lv26=9／Lv31=10／Lv36=11／Lv40=12）。旧式（実効旧レベル換算）では新Lv40でも9部隊止まりで、
    設計上の最大12部隊に到達できなかったため、専用ラダーに改めた */
@@ -3017,7 +3072,7 @@ function nextUnitsUnlock() {
 function policySlots() { return castleEff() >= 8 ? 3 : castleEff() >= 4 ? 2 : 1; }
 function castleUpCost() { return { gold: Math.round(250 * capScale() * 15 / 39), fame: Math.round(3 * castleEff()) }; }
 function searchCost() {
-  var c = Math.max(120, Math.round(goldCap() * 0.08));
+  var c = Math.max(120, Math.round(goldCapBase() * 0.08));
   /* 初回だけは開始所持金（金60）でも届く額に抑える。以後は領地規模連動のまま */
   if (!S.searchRuns) return Math.min(c, 50);
   return c;
@@ -3187,6 +3242,47 @@ function weaponById(id) { for (var i = 0; i < S.weapons.length; i++) if (S.weapo
 function weaponAtk(w) { return Math.round(w.baseAtk * (1 + w.plus * 0.08)); }
 function allocTotal() { var t = 0; S.units.forEach(function (u) { t += u.troops; }); return t; }
 function reserveTroops() { return Math.max(0, Math.floor(S.troops) - allocTotal()); }
+/* v5.3：配属に使える兵の総量（未配属＋予備兵力） */
+function allocAvail() { return reserveTroops() + stockReserve(); }
+/* v5.3：予備兵力から配属枠（S.troops）へ n だけ移す。配属枠の空きが上限。戻り値は実際に移せた量 */
+function pullReserve(n) {
+  var want = Math.max(0, Math.floor(n));
+  var room = Math.max(0, troopCap() - Math.floor(S.troops));
+  var m = Math.min(want, stockReserve(), room);
+  if (m > 0) { S.reserve = Math.max(0, (S.reserve || 0) - m); S.troops += m; }
+  return m;
+}
+/* v5.3：兵の増加はまず予備兵力へ（上限 reserveCap）。溢れた分は配属枠へ（上限 troopCap）。戻り値は実際に増えた量 */
+function gainTroops(n) {
+  if (!(n > 0)) return 0;
+  var added = 0;
+  var toR = Math.min(n, Math.max(0, reserveCap() - (S.reserve || 0)));
+  if (toR > 0) { S.reserve = (S.reserve || 0) + toR; added += toR; n -= toR; }
+  if (n > 0) {
+    var toP = Math.min(n, Math.max(0, troopCap() - S.troops));
+    if (toP > 0) { S.troops += toP; added += toP; }
+  }
+  return added;
+}
+/* v5.3：合戦後の自動補充。生き残った部隊を合戦前の配属数まで、未配属→予備兵力の順に補う。
+   予備が尽きれば補充はそこで止まる。戻り値は補充した総量 */
+function replenishAfterBattle(abUnits) {
+  var total = 0;
+  (abUnits || []).forEach(function (u) {
+    if (u.side !== "ally" || u.unitIdx === undefined || !u.alive) return;
+    var su = S.units[u.unitIdx]; if (!su) return;
+    var need = Math.max(0, Math.floor(u.max || 0) - Math.floor(su.troops || 0));
+    if (need <= 0) return;
+    var fromPool = Math.min(need, reserveTroops());
+    if (fromPool > 0) { su.troops += fromPool; need -= fromPool; total += fromPool; }
+    if (need > 0) {
+      var fromRes = Math.min(need, stockReserve());
+      if (fromRes > 0) { S.reserve -= fromRes; S.troops += fromRes; su.troops += fromRes; total += fromRes; }
+    }
+  });
+  if (total > 0) clampAlloc();
+  return total;
+}
 function clampAlloc(){
 var capT = Math.floor(Math.min(S.troops, troopCap()));
 S.units.forEach(function(u){ u.troops = Math.max(0, Math.floor(u.troops||0));});
@@ -3210,16 +3306,16 @@ function renderRes() {
   var pr = production();
   setTxt($("#resRice"), fmt(S.rice));
   setTxt($("#resGold"), fmt(S.gold));
-  setTxt($("#resTroops"), fmt(S.troops));
+  setHtml($("#resTroops"), fmt(allocTotal()) + '<span class="cap">／枠 ' + fmt(troopCap()) + '</span>'); /* v5.3：配属済み／配属枠を表示し、予備兵力は rate 側に併記 */
   setTxt($("#resFame"), fmt(S.fame));
   var rr = $("#rateRice");
   setTxt(rr, fmtRate(pr.riceNet) + "（維持費込）");
   var rrCls = "rate" + (pr.riceNet < 0 ? " neg" : ""); if (rr.className !== rrCls) rr.className = rrCls;
   setTxt($("#rateGold"), fmtRate(pr.gold));
   var rt = $("#rateTroops"), rtTxt, rtCls;
-  if (S.troops >= troopCap()) { rtTxt = "上限 " + fmt(troopCap()); rtCls = "rate neg"; }
-  else if (S.rice <= 0 && S.facilities.barracks > 0) { rtTxt = "米不足で停止"; rtCls = "rate neg"; }
-  else { rtTxt = fmtRate(pr.troops); rtCls = "rate"; }
+  if (stockReserve() >= reserveCap() && S.troops >= troopCap()) { rtTxt = "予備 " + fmt(stockReserve()) + "（上限）"; rtCls = "rate neg"; }
+  else if (S.rice <= 0 && S.facilities.barracks > 0) { rtTxt = "米不足で補充停止（予備 " + fmt(stockReserve()) + "）"; rtCls = "rate neg"; }
+  else { rtTxt = "予備 " + fmt(stockReserve()) + "／" + fmt(reserveCap()) + (pr.troops > 0 ? " " + fmtRate(pr.troops) : ""); rtCls = "rate"; }
   setTxt(rt, rtTxt); if (rt.className !== rtCls) rt.className = rtCls;
   setTxt($("#rateFame"), "生産 +" + Math.round((fameMul() - 1) * 100) + "%");
   syncRaidDay();
@@ -3284,7 +3380,7 @@ function renderCastle() {
   $("#castleCard").innerHTML =
     '<div class="castle-card"><div class="c-head"><span class="c-name">城レベル ' + S.castleLv + '</span>' +
     '<span class="ver">襲撃の規模も城に連動</span></div>' +
-    '<div class="c-caps">兵力上限 <b>' + fmt(troopCap()) + '</b>／米の備蓄上限 <b>' + fmt(riceCap()) + '</b>／金の備蓄上限 <b>' + fmt(goldCap()) + '</b><br />' +
+    '<div class="c-caps">配属枠 <b>' + fmt(troopCap()) + '</b>／予備兵力上限 <b>' + fmt(reserveCap()) + '</b>／米の備蓄上限 <b>' + fmt(riceCap()) + '</b>／金の備蓄上限 <b>' + fmt(goldCap()) + '</b><br />' +
     '部隊数 上限 <b>' + unitsMax() + '</b>／領内諸策の枠 <b>' + policySlots() + '</b></div>' +
     (atMax
       ? '<div class="c-up"><span class="req">城レベルは最大レベル（' + CASTLE_MAX + '）に到達しています</span></div></div>'
@@ -3301,7 +3397,7 @@ function levelUpCastle() {
   S.fame -= up.fame; /* v0.5：名声は消費型（城上げで差し引く） */
   S.castleLv++;
   ensureUnits();
-  var msg = "城レベルが " + S.castleLv + " に上がった！ 兵力上限 " + fmt(troopCap()) + "、備蓄上限も増加。";
+  var msg = "城レベルが " + S.castleLv + " に上がった！ 配属枠 " + fmt(troopCap()) + "、備蓄上限も増加。";
   if (unitsMax() > beforeUnits) msg += " 部隊数が " + unitsMax() + " に増えた。";
   if (policySlots() > beforeSlots) msg += " 諸策の枠が " + policySlots() + " に増えた。";
   addLog("城レベルが" + S.castleLv + "に上がった。");
@@ -3358,7 +3454,7 @@ function renderDrill() {
   var lv = S.drillLv || 0;
   el.innerHTML = '<div class="fac"><div class="f-top"><div class="f-icon">練</div>' +
     '<div class="f-main"><div class="f-name">練兵場 <span class="own">Lv.' + lv + '</span></div>' +
-    '<div class="f-desc">生産はしない別枠の建築。兵力の上限だけを広げる（現在 基礎の+' + (5 * lv) + '% ＝ 5%×Lv）<br><button class="btn btn-small btn-gold" id="btnDrillUp">練兵場を強化（金' + fmt(drillUpCost()) + '）→ 上限+5%</button></div></div></div></div>';
+    '<div class="f-desc">生産はしない別枠の建築。配属枠（兵力の上限）だけを広げる（現在 基礎の+' + (5 * lv) + '% ＝ 5%×Lv）<br><button class="btn btn-small btn-gold" id="btnDrillUp">練兵場を強化（金' + fmt(drillUpCost()) + '）→ 上限+5%</button></div></div></div></div>';
   var b = $("#btnDrillUp"); if (b) b.addEventListener("click", buyDrillUp);
 }
 function buyDrillUp() {
@@ -3366,7 +3462,41 @@ function buyDrillUp() {
   if (S.gold < c) { toast("金が足りない"); return; }
   S.gold -= c;
   S.drillLv = (S.drillLv || 0) + 1;
-  toast("練兵場 Lv." + S.drillLv + "（兵力上限 基礎の+" + (5 * S.drillLv) + "%）");
+  toast("練兵場 Lv." + S.drillLv + "（配属枠 基礎の+" + (5 * S.drillLv) + "%）");
+  renderAll(); save();
+}
+/* v5.3：備蓄拡張（米・金・予備兵力の上限を1回+10%ずつ、何度でも広げる繰り返し投資） */
+function renderStorage() {
+  var el = $("#storageBox"); if (!el) return;
+  function row(kind, name, capNow, capNext, cost) {
+    var pay = cost.gold !== undefined ? "金" + fmt(cost.gold) : "米" + fmt(cost.rice);
+    var can = cost.gold !== undefined ? S.gold >= cost.gold : S.rice >= cost.rice;
+    var n = (S.storage && S.storage[kind]) || 0;
+    return '<div class="fac"><div class="f-top"><div class="f-icon">蔵</div>' +
+      '<div class="f-main"><div class="f-name">' + name + ' <span class="own">拡張 ' + n + ' 回</span></div>' +
+      '<div class="f-desc">上限 ' + fmt(capNow) + ' → ' + fmt(capNext) + '（1回で上限+10%／何度でも拡張できる。コストは領地規模と拡張回数で上がる）</div></div>' +
+      '<div class="f-buy"><button class="btn btn-small" data-storage="' + kind + '"' + (can ? "" : " disabled") + '>拡張</button>' +
+      '<span class="f-cost">' + pay + '</span></div></div></div>';
+  }
+  el.innerHTML = '<h2 class="sec-title" style="margin-top:18px;">備蓄拡張 <span class="note">米・金・予備兵力の上限を繰り返し広げる投資</span></h2>' +
+    row("rice", "米蔵拡張", riceCap(), Math.round(riceCapBase() * CAP_BASE_MUL * Math.pow(1.1, ((S.storage && S.storage.rice) || 0) + 1)), storageCost("rice")) +
+    row("gold", "金蔵拡張", goldCap(), Math.round(goldCapBase() * CAP_BASE_MUL * Math.pow(1.1, ((S.storage && S.storage.gold) || 0) + 1)), storageCost("gold")) +
+    row("reserve", "予備兵舎拡張", reserveCap(), Math.round(troopCap() * 10 * Math.pow(1.1, ((S.storage && S.storage.reserve) || 0) + 1)), storageCost("reserve"));
+  var bs = el.querySelectorAll("[data-storage]");
+  for (var i = 0; i < bs.length; i++) bs[i].addEventListener("click", function () { buyStorage(this.getAttribute("data-storage")); });
+}
+function buyStorage(kind) {
+  var cost = storageCost(kind);
+  if (cost.gold !== undefined && S.gold < cost.gold) { toast("金が足りない"); return; }
+  if (cost.rice !== undefined && S.rice < cost.rice) { toast("米が足りない"); return; }
+  if (cost.gold !== undefined) S.gold -= cost.gold;
+  if (cost.rice !== undefined) S.rice -= cost.rice;
+  if (!S.storage) S.storage = { rice: 0, gold: 0, reserve: 0 };
+  S.storage[kind] = (S.storage[kind] || 0) + 1;
+  var nm = kind === "rice" ? "米の備蓄上限" : kind === "gold" ? "金の備蓄上限" : "予備兵力の上限";
+  var cap = kind === "rice" ? riceCap() : kind === "gold" ? goldCap() : reserveCap();
+  toast("備蓄拡張：" + nm + "が " + fmt(cap) + " になった（拡張" + S.storage[kind] + "回目）");
+  addLog("備蓄拡張を行った：" + nm + " → " + fmt(cap) + "。");
   renderAll(); save();
 }
 function setFacilityAssign(fid, pid) {
@@ -3859,7 +3989,7 @@ function useKinin() {
 function sellChaki() {
   if ((S.items.chaki || 0) <= 0) { toast("大茶器がない"); return; }
   S.items.chaki--;
-  var g = Math.round(goldCap() * 0.15);
+  var g = Math.round(goldCapBase() * 0.15); /* v5.3：大茶器の売却額は領地規模の物差しで据え置き */
   S.gold = Math.min(goldCap(), S.gold + g);
   addLog("大茶器を売却し、金+" + fmt(g) + "を得た。");
   toast("大茶器を売却：金 +" + fmt(g));
@@ -4202,7 +4332,7 @@ function renderGacha() {
   var gb = document.querySelectorAll("[data-gacha]");
   for (var i = 0; i < gb.length; i++) gb[i].addEventListener("click", function () { doGacha(Number(this.getAttribute("data-gacha"))); });
 }
-function renderAll() { renderRes(); renderTerritory(); renderCastle(); renderRiceActions(); renderFacilities(); renderDrill(); renderQuests(); renderLog(); renderPeople(); renderForm(); renderPolicyTab(); renderWeapons(); renderDevVisibility(); renderBonusStates(); }
+function renderAll() { renderRes(); renderTerritory(); renderCastle(); renderRiceActions(); renderFacilities(); renderDrill(); renderStorage(); renderQuests(); renderLog(); renderPeople(); renderForm(); renderPolicyTab(); renderWeapons(); renderDevVisibility(); renderBonusStates(); }
 
 /* ================= 描画：部隊編成・領内諸策 ================= */
 function memberOptions(currentPid, kind) {
@@ -4219,7 +4349,7 @@ function memberOptions(currentPid, kind) {
 /* v0.5：配分の刻みは領地規模に連動（上限が大きいほど100／1000単位） */
 function allocStep() { var c = troopCap(); return c >= 50000 ? 1000 : c >= 5000 ? 100 : 10; }
 function renderUnits() {
-  clampAlloc(); $("#unitNote").textContent = "予備兵 " + fmt(reserveTroops()) + "／配分済み " + fmt(allocTotal()) + "／総兵力 " + fmt(Math.floor(S.troops)) + "／兵力上限 " + fmt(troopCap());
+  clampAlloc(); $("#unitNote").textContent = "配属済み " + fmt(allocTotal()) + "／配属枠 " + fmt(troopCap()) + "／未配属 " + fmt(reserveTroops()) + "／予備兵力 " + fmt(stockReserve()) + "（上限 " + fmt(reserveCap()) + "）";
   var capNote = $("#unitCapNote");
   if (capNote) {
     var nu = nextUnitsUnlock();
@@ -4250,8 +4380,8 @@ function renderUnits() {
       '<div class="stepper">' +
       '<button class="btn" data-ustep="' + i + ':-' + step + '">−' + fmt(step) + '</button>' +
       '<button class="btn" data-ustep="' + i + ':' + step + '">+' + fmt(step) + '</button>' +
-      '<button class="btn" data-upct="' + i + ':25">予備の25%</button>' +
-      '<button class="btn" data-upct="' + i + ':50">予備の50%</button>' +
+      '<button class="btn" data-upct="' + i + ':25">残り兵の25%</button>' +
+      '<button class="btn" data-upct="' + i + ':50">残り兵の50%</button>' +
       '<button class="btn" data-ustep="' + i + ':all">全て配る</button></div>' +
       '<div class="u-row"><span class="u-lab">兵数</span><input type="number" class="sel" min="0" step="' + step + '" value="' + u.troops + '" data-uinput="' + i + '" style="flex:1;" /><span class="s-note" style="font-size:12px;color:var(--ink-dim);">直接入力して確定</span></div></div>';
   });
@@ -4285,7 +4415,9 @@ function pctUnitTroops(idx, pct) {
   var u = S.units[idx];
   if (!u) return;
   clampAlloc();
-  u.troops += Math.floor(reserveTroops() * pct / 100);
+  var add = Math.floor(allocAvail() * pct / 100); /* v5.3：未配属＋予備兵力が対象 */
+  if (add > reserveTroops()) pullReserve(add - reserveTroops());
+  u.troops += Math.min(add, reserveTroops());
   clampAlloc();
   renderForm(); renderRes(); save();
 }
@@ -4293,13 +4425,16 @@ function setUnitTroopsDirect(idx, val) {
   var u = S.units[idx];
   if (!u || isNaN(val)) { renderForm(); return; }
   clampAlloc();
-  var max = u.troops + reserveTroops();
-  u.troops = Math.max(0, Math.min(Math.floor(val), max));
+  var max = u.troops + allocAvail(); /* v5.3：予備兵力からも回せる */
+  var target = Math.max(0, Math.min(Math.floor(val), max));
+  if (target > u.troops) { var need = target - u.troops; if (need > reserveTroops()) pullReserve(need - reserveTroops()); target = Math.min(target, u.troops + reserveTroops()); }
+  u.troops = target;
   clampAlloc();
   renderForm(); renderRes(); save();
 }
 function equalAlloc() {
   clampAlloc();
+  pullReserve(allocAvail()); /* v5.3：予備兵力も配属枠へ回してから均等に分ける */
   var targets = [];
   S.units.forEach(function (u, i) { if (u.captainId) targets.push(i); });
   if (!targets.length) targets = S.units.map(function (u, i) { return i; });
@@ -4328,10 +4463,10 @@ function stepUnitTroops(idx, d) {
   var u = S.units[idx];
   if (!u) return;
   clampAlloc();
-  if (d === "all") { u.troops += reserveTroops(); clampAlloc(); }
+  if (d === "all") { pullReserve(allocAvail()); u.troops += reserveTroops(); clampAlloc(); }
   else {
     var delta = Number(d);
-    if (delta > 0) delta = Math.min(delta, reserveTroops());
+    if (delta > 0) { delta = Math.min(delta, allocAvail()); if (delta > reserveTroops()) pullReserve(delta - reserveTroops()); delta = Math.min(delta, reserveTroops()); }
     if (delta < 0) delta = -Math.min(-delta, u.troops);
     u.troops += delta;
   }
@@ -4639,7 +4774,7 @@ function buyFacUp(fid) { var c = facUpCost(fid); if (S.gold < c) { toast("金が
    v3.0：クールダウン中は「おまけ」（下記）1回で残りを15分短縮できる */
 var CHARITY_CD_MS = 1 * 3600 * 1000;
 var CHARITY_AD_CUT_MS = 15 * 60 * 1000;
-function charityCost() { return Math.round(riceCap() * 0.25); }
+function charityCost() { return Math.round(riceCapBase() * 0.25); } /* v5.3：施しの量は領地規模の物差し（従来の備蓄上限の25%相当）で据え置き */
 function charityFame() {
   var v = (2 + castleEff() * 0.5) * (1 + (domainSkillSum().charityPct || 0));
   if ((S.items && S.items.chaki || 0) > 0) v *= 1.5; /* v5.0：大茶器の受動効果 */
@@ -4650,7 +4785,7 @@ function charityLeftMs() { return Math.max(0, CHARITY_CD_MS - (Date.now() - (S.c
 function doCharity() {
   var cost = charityCost();
   if (charityLeftMs() > 0) { toast("施しはまだ準備中（あと" + fmtDur(charityLeftMs() / 1000) + "）"); return; }
-  if (S.rice < cost) { toast("米が足りない（施しには米" + fmt(cost) + "＝備蓄上限の25%が必要）"); return; }
+  if (S.rice < cost) { toast("米が足りない（施しには米" + fmt(cost) + "が必要）"); return; }
   S.rice -= cost;
   var g = charityFame();
   S.fame += g;
@@ -4724,17 +4859,17 @@ function renderRiceActions() {
   var el = $("#riceActions"); if (!el) return;
   var cc = charityCost(), cd = charityLeftMs();
   el.innerHTML = '<div class="rice-actions"><b>米の使い道</b><div class="empty-note">維持費は緩和済み（兵が増えても、米の消費は領地の規模に応じて抑えられる）。米が0でも兵は死なず、兵舎の補充が止まるだけ。</div><div class="upgrade-row"><button class="btn btn-small btn-gold" id="btnSellRice">米相場：米100 → 金35で両替</button><span class="empty-note">余った米をガチャ・雇用資金に</span></div>' +
-    '<div class="upgrade-row"><button class="btn btn-small btn-gold" id="btnCharity"' + (cd > 0 || S.rice < cc ? " disabled" : "") + '>施し（米' + fmt(cc) + '＝備蓄上限の25% → 名声+' + charityFame() + '）</button><span class="empty-note">' + (cd > 0 ? "次はあと " + fmtDur(cd / 1000) : "余った米を民に配って名声に変える（1時間に1回）") + '</span>' + (cd > 0 ? '<button class="btn btn-small" id="btnCharityAd">おまけでクールダウン−15分</button><span class="empty-note">広告連携はアップデートで追加予定。今は1時間に1回</span>' : "") + '</div></div>';
+    '<div class="upgrade-row"><button class="btn btn-small btn-gold" id="btnCharity"' + (cd > 0 || S.rice < cc ? " disabled" : "") + '>施し（米' + fmt(cc) + ' → 名声+' + charityFame() + '）</button><span class="empty-note">' + (cd > 0 ? "次はあと " + fmtDur(cd / 1000) : "余った米を民に配って名声に変える（1時間に1回）") + '</span>' + (cd > 0 ? '<button class="btn btn-small" id="btnCharityAd">おまけでクールダウン−15分</button><span class="empty-note">広告連携はアップデートで追加予定。今は1時間に1回</span>' : "") + '</div></div>';
   var b = $("#btnSellRice"); if (b) b.addEventListener("click", function () { if (S.rice < 100) { toast("米が足りない（100必要）"); return; } S.rice -= 100; S.gold = Math.min(goldCap(), S.gold + 35); toast("米100を金35に両替した"); renderAll(); save(); });
   var cb = $("#btnCharity"); if (cb) cb.addEventListener("click", doCharity);
   var ab2 = $("#btnCharityAd"); if (ab2) ab2.addEventListener("click", useCharityBonus);
   var cu = $("#clickUpBox"); if (cu) { cu.innerHTML = '<div class="rice-actions"><b>クリック強化</b><div class="empty-note">タップは10%で会心（年貢・商いは×5／徴兵は×3）。</div><div class="upgrade-row"><button class="btn btn-small" id="btnUpRice">年貢強化 Lv.' + S.clickUp.rice + ' → 次 金' + fmt(clickUpCost("rice")) + '</button><button class="btn btn-small" id="btnUpDraft">徴兵強化 Lv.' + S.clickUp.draft + ' → 次 金' + fmt(clickUpCost("draft")) + '</button><button class="btn btn-small" id="btnUpTrade">商い強化 Lv.' + (S.clickUp.trade || 0) + ' → 次 金' + fmt(clickUpCost("trade")) + '</button></div></div>'; $("#btnUpRice").addEventListener("click", function () { var c = clickUpCost("rice"); if (S.gold < c) { toast("金が足りない"); return; } S.gold -= c; S.clickUp.rice++; toast("年貢強化 Lv." + S.clickUp.rice); renderAll(); save(); }); $("#btnUpDraft").addEventListener("click", function () { var c = clickUpCost("draft"); if (S.gold < c) { toast("金が足りない"); return; } S.gold -= c; S.clickUp.draft++; toast("徴兵強化 Lv." + S.clickUp.draft); renderAll(); save(); }); $("#btnUpTrade").addEventListener("click", function () { var c = clickUpCost("trade"); if (S.gold < c) { toast("金が足りない"); return; } S.gold -= c; S.clickUp.trade = (S.clickUp.trade || 0) + 1; toast("商い強化 Lv." + S.clickUp.trade); renderAll(); save(); }); }
 }
 function clickDraft() {
-  if (S.troops >= troopCap()) { toast("兵力上限（" + fmt(troopCap()) + "）に達している。城レベル・練兵場で増える"); return; }
+  if (stockReserve() >= reserveCap() && S.troops >= troopCap()) { toast("予備兵力も配属枠も上限に達している。備蓄拡張・城レベルで増える"); return; }
   if (S.rice < 3) { toast("米が足りない（徴兵には米3）"); return; }
   var g = clickDraftGain(); var crit = Math.random() < 0.10; if (crit) g *= 3;
-  S.rice -= 3; S.troops = Math.min(troopCap(), S.troops + g); clampAlloc();
+  S.rice -= 3; gainTroops(g); clampAlloc();
   floatNum($("#btnDraft"), (crit ? "大当たり！ +" : "+") + g + " 兵");
   if (crit) toast("大当たり！ 志願兵が集まった");
   countTap();
@@ -4890,22 +5025,22 @@ var QUESTS = [
   { id: "ensei6", lineage: "fame", name: "上洛護衛の遠征",   desc: "上洛の行列を忍び衆の襲撃から守り抜く",     pow: 0.80, xp: 105, rice: 0.22, tier: 6, tierName: "極級",   bonus: null, fame: 22, lvMin: 110, lvMax: 160, unlock: 22 },
   { id: "ensei7", lineage: "fame", name: "諸国巡見の遠征",   desc: "諸国を巡見し、各地の侵攻軍を退けて名を轟かせる", pow: 0.85, xp: 145, rice: 0.27, tier: 7, tierName: "覇級", bonus: null, fame: 30, lvMin: 140, lvMax: 190, unlock: 27 },
   { id: "ensei8", lineage: "fame", name: "天下への威信遠征", desc: "天下に威信を示す大遠征。決戦軍を退け、その名を轟かせる", pow: 0.90, xp: 200, rice: 0.33, tier: 8, tierName: "天覇級", bonus: null, fame: 40, lvMin: 170, lvMax: 220, unlock: 32 },
-  { id: "monp1", lineage: "monP", name: "河童の悪戯退治",   desc: "川辺で悪戯を続ける河童の群れを退治する",   pow: 0.06, xp: 11,  rice: 0.03, tier: 1, tierName: "初級",   bonus: null, mat: 1, lvMin: 1,   lvMax: 15,  unlock: 1 },
-  { id: "monp2", lineage: "monP", name: "天狗の峰荒らし",   desc: "峰を荒らす天狗の群れを鎮める",             pow: 0.18, xp: 24,  rice: 0.06, tier: 2, tierName: "中級",   bonus: null, mat: 1, lvMin: 12,  lvMax: 30,  unlock: 4 },
-  { id: "monp3", lineage: "monP", name: "大蜘蛛の巣窟",     desc: "街道近くに巣食う大蜘蛛の巣窟を焼き払う",   pow: 0.35, xp: 45,  rice: 0.09, tier: 3, tierName: "上級",   bonus: null, mat: 2, fame: 1, lvMin: 28,  lvMax: 55,  unlock: 6 },
-  { id: "monp4", lineage: "monP", name: "鬼の里攻め",       desc: "山里を脅かす鬼の里へ攻め入る",             pow: 0.55, xp: 78,  rice: 0.13, tier: 4, tierName: "特級",   bonus: null, mat: 2, fame: 1, lvMin: 50,  lvMax: 90,  unlock: 11 },
-  { id: "monp5", lineage: "monP", name: "魔物の大群討伐",   desc: "領境に押し寄せる魔物の大群を討ち果たす",   pow: 0.75, xp: 126, rice: 0.18, tier: 5, tierName: "裏討伐", bonus: null, mat: 3, fame: 2, lvMin: 85,  lvMax: 140, unlock: 17 },
-  { id: "monp6", lineage: "monP", name: "古天狗の大峰",     desc: "大峰に君臨する古天狗とその眷属を討つ",     pow: 0.80, xp: 180, rice: 0.22, tier: 6, tierName: "極級",   bonus: null, mat: 4, fame: 2, lvMin: 110, lvMax: 160, unlock: 22 },
-  { id: "monp7", lineage: "monP", name: "鬼神の眷属討伐",   desc: "鬼神の眷属と呼ばれる魔物どもを討ち果たす", pow: 0.85, xp: 252, rice: 0.27, tier: 7, tierName: "覇級",   bonus: null, mat: 5, fame: 3, lvMin: 140, lvMax: 190, unlock: 27 },
-  { id: "monp8", lineage: "monP", name: "大魔縁の討伐",     desc: "古の戦場に顕れた大魔縁を討ち、素材を手に入れる", pow: 0.90, xp: 348, rice: 0.33, tier: 8, tierName: "天覇級", bonus: null, mat: 7, fame: 3, lvMin: 170, lvMax: 220, unlock: 32 },
-  { id: "monw1", lineage: "monW", name: "河童の棲む淵",     desc: "河童の棲む淵で、武器に使える硬い甲羅を狙う", pow: 0.06, xp: 11,  rice: 0.03, tier: 1, tierName: "初級",   bonus: null, mat: 1, lvMin: 1,   lvMax: 15,  unlock: 1 },
-  { id: "monw2", lineage: "monW", name: "天狗の落ち羽根",   desc: "天狗の落ち羽根と爪を求めて峰へ入る",       pow: 0.18, xp: 24,  rice: 0.06, tier: 2, tierName: "中級",   bonus: null, mat: 1, lvMin: 12,  lvMax: 30,  unlock: 4 },
-  { id: "monw3", lineage: "monW", name: "大蜘蛛の毒糸",     desc: "大蜘蛛の毒糸と甲殻を武器素材に集める",     pow: 0.35, xp: 45,  rice: 0.09, tier: 3, tierName: "上級",   bonus: null, mat: 2, fame: 1, lvMin: 28,  lvMax: 55,  unlock: 6 },
-  { id: "monw4", lineage: "monW", name: "鬼の金棒",         desc: "鬼の持つ金棒を奪い、武器素材に打ち直す",   pow: 0.55, xp: 78,  rice: 0.13, tier: 4, tierName: "特級",   bonus: null, mat: 2, fame: 1, lvMin: 50,  lvMax: 90,  unlock: 11 },
-  { id: "monw5", lineage: "monW", name: "魔物の牙集め",     desc: "魔物の大群から硬い牙と骨を集める",         pow: 0.75, xp: 126, rice: 0.18, tier: 5, tierName: "裏討伐", bonus: null, mat: 3, fame: 2, lvMin: 85,  lvMax: 140, unlock: 17 },
-  { id: "monw6", lineage: "monW", name: "古天狗の羽根団扇", desc: "古天狗の羽根団扇を巡る争奪戦に勝ち抜く",   pow: 0.80, xp: 180, rice: 0.22, tier: 6, tierName: "極級",   bonus: null, mat: 4, fame: 2, lvMin: 110, lvMax: 160, unlock: 22 },
-  { id: "monw7", lineage: "monW", name: "鬼神の角",         desc: "鬼神の眷属の角を折り、武器素材に持ち帰る", pow: 0.85, xp: 252, rice: 0.27, tier: 7, tierName: "覇級",   bonus: null, mat: 5, fame: 3, lvMin: 140, lvMax: 190, unlock: 27 },
-  { id: "monw8", lineage: "monW", name: "大魔縁の心核",     desc: "大魔縁の心核を砕き、最上の武器素材を手に入れる", pow: 0.90, xp: 348, rice: 0.33, tier: 8, tierName: "天覇級", bonus: null, mat: 7, fame: 3, lvMin: 170, lvMax: 220, unlock: 32 }
+  { id: "monp1", lineage: "monP", main: "kappa", mainShare: 0.65, name: "河童の悪戯退治",   desc: "川辺で悪戯を続ける河童の群れを退治する",   pow: 0.06, xp: 11,  rice: 0.03, tier: 1, tierName: "初級",   bonus: null, mat: 1, lvMin: 1,   lvMax: 15,  unlock: 1 },
+  { id: "monp2", lineage: "monP", main: "tengu", mainShare: 0.65, name: "天狗の峰荒らし",   desc: "峰を荒らす天狗の群れを鎮める",             pow: 0.18, xp: 24,  rice: 0.06, tier: 2, tierName: "中級",   bonus: null, mat: 1, lvMin: 12,  lvMax: 30,  unlock: 4 },
+  { id: "monp3", lineage: "monP", main: "spider", mainShare: 0.65, name: "大蜘蛛の巣窟",     desc: "街道近くに巣食う大蜘蛛の巣窟を焼き払う",   pow: 0.35, xp: 45,  rice: 0.09, tier: 3, tierName: "上級",   bonus: null, mat: 2, fame: 1, lvMin: 28,  lvMax: 55,  unlock: 6 },
+  { id: "monp4", lineage: "monP", main: "oni", mainShare: 0.65, name: "鬼の里攻め",       desc: "山里を脅かす鬼の里へ攻め入る",             pow: 0.55, xp: 78,  rice: 0.13, tier: 4, tierName: "特級",   bonus: null, mat: 2, fame: 1, lvMin: 50,  lvMax: 90,  unlock: 11 },
+  { id: "monp5", lineage: "monP", main: "oni", mainShare: 0.35, name: "魔物の大群討伐",   desc: "領境に押し寄せる魔物の大群を討ち果たす（鬼を中心に四種が入り乱れる）",   pow: 0.75, xp: 126, rice: 0.18, tier: 5, tierName: "裏討伐", bonus: null, mat: 3, fame: 2, lvMin: 85,  lvMax: 140, unlock: 17 },
+  { id: "monp6", lineage: "monP", main: "tengu", mainShare: 0.60, name: "古天狗の大峰",     desc: "大峰に君臨する古天狗とその眷属を討つ",     pow: 0.80, xp: 180, rice: 0.22, tier: 6, tierName: "極級",   bonus: null, mat: 4, fame: 2, lvMin: 110, lvMax: 160, unlock: 22 },
+  { id: "monp7", lineage: "monP", main: "oni", mainShare: 0.50, name: "鬼神の眷属討伐",   desc: "鬼神の眷属と呼ばれる魔物ども（鬼を中核に眷属が従う）を討ち果たす", pow: 0.85, xp: 252, rice: 0.27, tier: 7, tierName: "覇級",   bonus: null, mat: 5, fame: 3, lvMin: 140, lvMax: 190, unlock: 27 },
+  { id: "monp8", lineage: "monP", main: "spider", mainShare: 0.45, name: "大魔縁の討伐",     desc: "古の戦場に顕れた大魔縁（大蜘蛛の眷属が巣を張る）を討ち、素材を手に入れる", pow: 0.90, xp: 348, rice: 0.33, tier: 8, tierName: "天覇級", bonus: null, mat: 7, fame: 3, lvMin: 170, lvMax: 220, unlock: 32 },
+  { id: "monw1", lineage: "monW", main: "kappa", mainShare: 0.65, name: "河童の棲む淵",     desc: "河童の棲む淵で、武器に使える硬い甲羅を狙う", pow: 0.06, xp: 11,  rice: 0.03, tier: 1, tierName: "初級",   bonus: null, mat: 1, lvMin: 1,   lvMax: 15,  unlock: 1 },
+  { id: "monw2", lineage: "monW", main: "tengu", mainShare: 0.65, name: "天狗の落ち羽根",   desc: "天狗の落ち羽根と爪を求めて峰へ入る",       pow: 0.18, xp: 24,  rice: 0.06, tier: 2, tierName: "中級",   bonus: null, mat: 1, lvMin: 12,  lvMax: 30,  unlock: 4 },
+  { id: "monw3", lineage: "monW", main: "spider", mainShare: 0.65, name: "大蜘蛛の毒糸",     desc: "大蜘蛛の毒糸と甲殻を武器素材に集める",     pow: 0.35, xp: 45,  rice: 0.09, tier: 3, tierName: "上級",   bonus: null, mat: 2, fame: 1, lvMin: 28,  lvMax: 55,  unlock: 6 },
+  { id: "monw4", lineage: "monW", main: "oni", mainShare: 0.65, name: "鬼の金棒",         desc: "鬼の持つ金棒を奪い、武器素材に打ち直す",   pow: 0.55, xp: 78,  rice: 0.13, tier: 4, tierName: "特級",   bonus: null, mat: 2, fame: 1, lvMin: 50,  lvMax: 90,  unlock: 11 },
+  { id: "monw5", lineage: "monW", main: "kappa", mainShare: 0.35, name: "魔物の牙集め",     desc: "魔物の大群（河童の群れが幅を利かせる）から硬い牙と骨を集める",         pow: 0.75, xp: 126, rice: 0.18, tier: 5, tierName: "裏討伐", bonus: null, mat: 3, fame: 2, lvMin: 85,  lvMax: 140, unlock: 17 },
+  { id: "monw6", lineage: "monW", main: "tengu", mainShare: 0.60, name: "古天狗の羽根団扇", desc: "古天狗の羽根団扇を巡る争奪戦に勝ち抜く",   pow: 0.80, xp: 180, rice: 0.22, tier: 6, tierName: "極級",   bonus: null, mat: 4, fame: 2, lvMin: 110, lvMax: 160, unlock: 22 },
+  { id: "monw7", lineage: "monW", main: "oni", mainShare: 0.55, name: "鬼神の角",         desc: "鬼神の眷属（鬼が中核）の角を折り、武器素材に持ち帰る", pow: 0.85, xp: 252, rice: 0.27, tier: 7, tierName: "覇級",   bonus: null, mat: 5, fame: 3, lvMin: 140, lvMax: 190, unlock: 27 },
+  { id: "monw8", lineage: "monW", main: "spider", mainShare: 0.45, name: "大魔縁の心核",     desc: "大魔縁（大蜘蛛の眷属が守る）の心核を砕き、最上の武器素材を手に入れる", pow: 0.90, xp: 348, rice: 0.33, tier: 8, tierName: "天覇級", bonus: null, mat: 7, fame: 3, lvMin: 170, lvMax: 220, unlock: 32 }
 ];
 var QUEST_LINEAGES = [
   { id: "exp",  name: "討伐クエスト",       reward: "経験値" },
@@ -4945,9 +5080,24 @@ function abComposeQuestEnemies(q, clan) {
   }
   return { units: units, effLv: midLv };
 }
-function questRiceCost(q) { return Math.max(20, Math.round(riceCap() * q.rice)); }
+function questRiceCost(q) { return Math.max(20, Math.round(riceCapBase() * q.rice)); } /* v5.3：米コストは領地規模の物差しで据え置き */
+/* v5.3：魔物クエストの編成比。主種族（q.main）が q.mainShare を占め、残りを他3種が等分する。
+   カード表示（renderQuests）も同じ questMonsterMix を使うため、表示と実際の編成が一致する */
+function questMonsterMix(q) {
+  var mainId = q.main || "oni";
+  var ms = typeof q.mainShare === "number" ? q.mainShare : 0.6;
+  var rest = (1 - ms) / 3;
+  var mix = [{ id: mainId, share: ms }];
+  MONSTERS.forEach(function (md) { if (md.id !== mainId) mix.push({ id: md.id, share: rest }); });
+  return mix;
+}
+function pickWeightedMonster(mix) {
+  var r = Math.random(), acc = 0;
+  for (var i = 0; i < mix.length; i++) { acc += mix[i].share; if (r < acc) return mix[i].id; }
+  return mix[mix.length - 1].id;
+}
 /* v4.7：魔物クエストの敵編成。部隊数・兵力配分・レベル帯は通常クエストと同じ規則で、
-   各部隊を魔物（天狗・河童・大蜘蛛・鬼の巡回）に置き換える */
+   各部隊を魔物に置き換える（v5.3：種族は巡回ではなくクエストごとの編成比で決める。大将は主種族） */
 function abComposeMonsterEnemies(q) {
   var total = Math.max(2, Math.round(questEnemy(q)));
   var midLv = Math.round(((q.lvMin || 1) + (q.lvMax || q.lvMin || 1)) / 2);
@@ -4955,11 +5105,12 @@ function abComposeMonsterEnemies(q) {
   var share = count <= 5 ? 0.34 : 0.24;
   var leaderTr = Math.min(total - 1, Math.max(1, Math.round(total * share)));
   var frontN = Math.max(2, Math.round(count * 0.4));
+  var mix = questMonsterMix(q);
   var units = [];
   for (var e = 0; e < count; e++) {
     var tr = e === 0 ? leaderTr : Math.round((total - leaderTr) / (count - 1));
     var ulv = irand(q.lvMin, q.lvMax);
-    var u = abMonsterUnit(MONSTERS[e % MONSTERS.length].id, ulv, tr, e, frontN);
+    var u = abMonsterUnit(e === 0 ? mix[0].id : pickWeightedMonster(mix), ulv, tr, e, frontN);
     if (u) { if (e === 0) u.leader = true; units.push(u); }
   }
   return { units: units, effLv: midLv };
@@ -5126,7 +5277,7 @@ function renderQuests() {
   var stam = staminaNow();
   var html = '<p class="empty-note" style="padding-top:0;">出撃は「編成」タブの出撃編成（全軍・最大12部隊）で戦う。自軍総戦力 ' + fmt(sp) + '（兵力込みの実戦力）。出撃にはスタミナを消費する（現在 ' + stam + '／' + STAMINA_MAX + '・1分に1回復）。</p>';
   QUEST_LINEAGES.forEach(function (lin) {
-    html += '<h3 class="sec-title" style="margin:16px 0 6px;">' + lin.name + ' <span class="note">主報酬：' + lin.reward + '</span></h3>';
+    html += '<h3 class="sec-title qlin" id="qlin-' + lin.id + '" style="margin:16px 0 6px;">' + lin.name + ' <span class="note">主報酬：' + lin.reward + '</span></h3>';
     QUESTS.filter(function (q) { return (q.lineage || "exp") === lin.id; }).forEach(function (q) {
       var en = questEnemy(q), rc = questRiceCost(q);
       var ePow = questExpectedBattlePower(q);
@@ -5139,8 +5290,15 @@ function renderQuests() {
       else rewardNote = q.fame ? '／名声+' + q.fame : '';
       var bonusNote = q.bonus === "t4" ? '／追加戦利品の抽選あり' : q.bonus === "t5" ? '／戦利品（希少物資／経験値オーブ大／巻物のいずれか）確定' : '';
       var unlocked = questUnlocked(q);
-      var monFaces = (lin.id === "monP" || lin.id === "monW") ? '<div class="q-monfaces">' + MONSTERS.map(function (md) { return '<span class="q-monface"><span class="q-mf-img">' + monsterFaceHTML(md.id, 777) + '</span>' + esc(md.name) + '</span>'; }).join("") + '</div>' : ""; /* v5.1：魔物クエストの敵表示に種族ごとの顔絵を出す */
-      html += '<div class="fac' + (unlocked ? '' : ' locked') + '"><div class="f-top"><div class="f-main"><div class="f-name">Tier ' + q.tier + ' ― ' + q.tierName + '：' + q.name + '</div>' +
+      var monFaces = ""; /* v5.3：魔物クエストのカードは実際の編成比（questMonsterMix）を表示する。主種族は大きく、混ざる種族は小さく */
+      if (lin.id === "monP" || lin.id === "monW") {
+        var qmix = questMonsterMix(q);
+        var qMainMd = monsterDef(qmix[0].id);
+        monFaces = '<div class="q-monfaces"><span class="q-monface main"><span class="q-mf-img big">' + monsterFaceHTML(qmix[0].id, 777) + '</span><span class="q-mf-lab">主種族 ' + esc(qMainMd ? qMainMd.name : "") + '<br />約' + Math.round(qmix[0].share * 100) + '%</span></span>' +
+          qmix.slice(1).map(function (m) { var md = monsterDef(m.id); return '<span class="q-monface sub"><span class="q-mf-img small">' + monsterFaceHTML(m.id, 777) + '</span><span class="q-mf-lab">' + esc(md ? md.name : "") + '<br />約' + Math.round(m.share * 100) + '%</span></span>'; }).join("") + '</div>' +
+          '<div class="q-mixnote">編成：' + esc(qMainMd ? qMainMd.name : "") + 'が主体の群れ（他は ' + qmix.slice(1).map(function (m) { var md2 = monsterDef(m.id); return esc(md2 ? md2.name : ""); }).join("・") + ' が混ざる）／系統：' + (lin.id === "monP" ? "魔物・人員（キャラ素材）" : "魔物・武器（武器素材）") + '</div>';
+      }
+      html += '<div class="fac qcard-' + lin.id + (unlocked ? '' : ' locked') + '"><div class="f-top"><div class="f-main"><div class="f-name">Tier ' + q.tier + ' ― ' + q.tierName + '：' + q.name + '</div>' +
         '<div class="f-desc">' + q.desc + '<br />敵総戦力 約' + fmt(ePow) + '（敵兵力 約' + fmt(en) + '／敵Lv ' + q.lvMin + '〜' + q.lvMax + '）／経験値 参加した大将+' + q.xp + '・副将+' + Math.round(q.xp * 0.7) + rewardNote + '／鹵獲 金 約' + fmt(Math.round(en * 0.25)) + bonusNote + '<br />推奨戦力 ' + fmt(rec) + '／自軍総戦力 ' + fmt(sp) + '<br />勝算：' + powerOddsText(sp / ePow) + '（敗れても経験値は一部入る。兵の損害は実際の合戦結果で決まる）</div>' + monFaces + '</div></div>' +
         (unlocked
           ? '<div class="upgrade-row"><button class="btn btn-small btn-accent" data-quest="' + q.id + '"' + (S.rice < rc || stam < st ? " disabled" : "") + '>出撃する（米' + fmt(rc) + '・スタミナ' + st + '）</button></div></div>'
@@ -5172,7 +5330,7 @@ function doQuest(qid) {
 var EVENTS=[
 {title:"豊作！", desc:"田に実りがあふれた", choices:[{label:"米+300を受け取る", run:function(){S.rice=Math.min(riceCap(),S.rice+300);}},{label:"領民に分け与え名声+3", run:function(){S.fame+=3;}}]},
 {title:"商人の訪問", desc:"行商人が珍しい話を持ってきた", choices:[{label:"金+120", run:function(){S.gold=Math.min(goldCap(),S.gold+120);}},{label:"米150で薬×1を買う", run:function(){ if(S.rice>=150){S.rice-=150; S.items.medicine++;} else {S.gold=Math.min(goldCap(),S.gold+40);}}}]},
-{title:"流れ者の一団", desc:"腕に覚えのある者たちが現れた", choices:[{label:"兵を迎え入れる（領地の規模に応じて増加）", run:function(){S.troops=Math.min(troopCap(),S.troops+40*Math.max(1,Math.round(troopScale()))); clampAlloc();}},{label:"金で雇い経験に変える：先頭の家臣に経験値+10", run:function(){ if(S.personnel[0]) gainXp(S.personnel[0],10);}}]}
+{title:"流れ者の一団", desc:"腕に覚えのある者たちが現れた", choices:[{label:"兵を迎え入れる（領地の規模に応じて増加）", run:function(){gainTroops(40*Math.max(1,Math.round(troopScale()))); clampAlloc();}},{label:"金で雇い経験に変える：先頭の家臣に経験値+10", run:function(){ if(S.personnel[0]) gainXp(S.personnel[0],10);}}]}
 ];
 var activeEvent=null, nextEventAt=Date.now()+45000;
 function maybeEvent(){
@@ -5190,8 +5348,8 @@ setTimeout(function(){ if(activeEvent){ activeEvent=null; var b2=$("#eventBox");
 /* ================= v3.9：タップイベント（40タップごとの小イベント） ================= */
 var TAP_EV_NEED = 40;
 /* v5.0：タップイベントのコストは上限連動の相対量 */
-function evGold(frac) { return Math.max(20, Math.round(goldCap() * frac)); }
-function evRice(frac) { return Math.max(30, Math.round(riceCap() * frac)); }
+function evGold(frac) { return Math.max(20, Math.round(goldCapBase() * frac)); }
+function evRice(frac) { return Math.max(30, Math.round(riceCapBase() * frac)); }
 /* v5.0：剣客イベント用の強い浪人を生成する（大将クラスの補正つき） */
 function makeTapSwordsman(factor) {
   var p = genPerson(false);
@@ -5283,7 +5441,7 @@ function tick() {
   if (AB) return; /* 合戦中は内政・諸策停止 */
   var pr = production();
   S.gold = Math.min(goldCap(), S.gold + pr.gold * dt);
-  if (S.troops < troopCap()) S.troops = Math.min(troopCap(), S.troops + pr.troops * dt);
+  gainTroops(pr.troops * dt); /* v5.3：兵の生産はまず予備兵力へ（溢れた分は配属枠へ） */
   S.rice = Math.min(riceCap(), S.rice + pr.riceNet * dt);
   if (S.rice <= 0) { S.rice = 0; /* v0.3: 米切れでも兵は死なない。補充が止まるだけ */ }
   /* 領内諸策の進行 */
@@ -5330,6 +5488,18 @@ function switchTab(name) {
 }
 document.querySelectorAll(".tab-btn").forEach(function (b) {
   b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
+});
+/* v5.3：ショートカット行「遠征クエスト」― 内政タブへ切り替え、遠征クエストの見出しまで移動してハイライトする */
+var enseiBtn = $("#btnGoEnsei");
+if (enseiBtn) enseiBtn.addEventListener("click", function () {
+  switchTab("domestic");
+  setTimeout(function () {
+    var t = document.getElementById("qlin-fame") || document.getElementById("questList");
+    if (t) {
+      t.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (t.id === "qlin-fame") { t.classList.remove("qlin-flash"); void t.offsetWidth; t.classList.add("qlin-flash"); }
+    }
+  }, 40);
 });
 /* v2.4：軍備サブタブと武器庫フィルタの結線（状態は画面のみ・保存しない） */
 document.querySelectorAll("[data-arms-sub]").forEach(function (b) {
@@ -6799,12 +6969,14 @@ function abSettleRaid(kind, headline, dusk) {
   var myLoss = Math.max(0, (AB.myStart || 0) - myLeftAlloc);
   S.troops = Math.max(0, S.troops - myLoss);
   clampAlloc();
+  var repRaid53 = replenishAfterBattle(AB.units); /* v5.3：生き残った部隊を未配属→予備の順に自動補充 */
   var enLeft = 0;
   AB.units.forEach(function (u) { if (u.side === "enemy" && u.alive) enLeft += Math.max(0, u.troops); });
   var dmgRate = AB.enMax > 0 ? 1 - enLeft / AB.enMax : 0;
   S.battles++;
   var html = "<p>" + headline + "</p>";
   html += "<p>味方の損害：兵 −" + fmt(myLoss) + "／敵の損害率：" + Math.round(dmgRate * 100) + "%</p>";
+  if (repRaid53 > 0) html += "<p>兵舎の自動補充：兵 " + fmt(repRaid53) + " を補い、生き残った部隊は合戦前の配属まで回復した（予備兵力 残り " + fmt(stockReserve()) + "）。</p>";
   /* v2.3：部隊ごとの精算内訳（開始兵力→残兵・状態・経験値） */
   var xpCapTxt = kind === "win" ? "+10" : "+4", xpViceTxt = kind === "win" ? "+7" : "+3";
   html += '<table class="brief-table"><tr><th>部隊</th><th>精算</th></tr>' + AB.units.filter(function (u) { return u.side === "ally"; }).map(function (u) {
@@ -6895,7 +7067,8 @@ function abSettleQuest(win, headline) {
   });
   S.troops = Math.max(0, S.troops - myLoss);
   clampAlloc();
-  var html = "<p>" + headline + "</p><p>味方の損害：兵 −" + fmt(myLoss) + "</p>";
+  var repQuest53 = replenishAfterBattle(AB.units); /* v5.3：生き残った部隊を未配属→予備の順に自動補充 */
+  var html = "<p>" + headline + "</p><p>味方の損害：兵 −" + fmt(myLoss) + "</p>" + (repQuest53 > 0 ? "<p>兵舎の自動補充：兵 " + fmt(repQuest53) + " を補い、生き残った部隊は合戦前の配属まで回復した（予備兵力 残り " + fmt(stockReserve()) + "）。</p>" : "");
   var firstCap = null;
   AB.units.forEach(function (u) { if (u.side === "ally" && u.person && !firstCap) firstCap = u.person; });
   if (win) {
@@ -7036,9 +7209,12 @@ function abShowRaidBrief(cfg) {
 function abStartRaid() {
   if (AB) return;
   trimAlloc();
-  if (allocTotal() <= 0 && S.troops > 0) {
-    S.units[0].troops = Math.floor(S.troops);
-    addLog("合戦前に自動編成：第1部隊へ全兵を配分した。");
+  if (allocTotal() <= 0) {
+    pullReserve(allocAvail()); /* v5.3：予備兵力からも回す */
+    if (S.troops > 0) {
+      S.units[0].troops = Math.floor(S.troops);
+      addLog("合戦前に自動編成：第1部隊へ全兵を配分した。");
+    }
   }
   var allies = abBuildAllies();
   if (!allies.length) { toast("出撃できる部隊がない（「編成」タブで部隊に大将を置き、兵を配分しよう）"); return; }
@@ -7226,20 +7402,20 @@ if (hadSave) {
     var gRice = Math.max(0, pr2.riceNet) * awaySec * 0.5;
     var gGold = pr2.gold * awaySec * 0.5;
     var gTroops = pr2.troops * awaySec * 0.5;
-    var bRice = S.rice, bGold = S.gold, bTroops = S.troops;
+    var bRice = S.rice, bGold = S.gold;
     S.rice = Math.min(riceCap(), S.rice + gRice);
     S.gold = Math.min(goldCap(), S.gold + gGold);
-    S.troops = Math.min(troopCap(), S.troops + gTroops);
+    var addedTroops53 = gainTroops(gTroops); /* v5.3：不在中の兵は予備兵力へ */
     if (rawAwaySec >= 1800) {
       /* v3.7：30分以上あいた再開では、トーストではなく「おかえり」モーダルで一度だけ見せる。
          表示する増加量は備蓄上限で頭打ちになった後の実増分（積算ロジック自体は従来どおり） */
-      var aRice = S.rice - bRice, aGold = S.gold - bGold, aTroops = S.troops - bTroops;
+      var aRice = S.rice - bRice, aGold = S.gold - bGold, aTroops = addedTroops53;
       $("#awayBody").innerHTML =
         "<p>" + fmtDur(rawAwaySec) + "ぶりの帰城です。その間も領地では生産が続いていました。</p>" +
         '<table class="reward-table">' +
         "<tr><td>米</td><td>+" + fmt(aRice) + "</td></tr>" +
         "<tr><td>金</td><td>+" + fmt(aGold) + "</td></tr>" +
-        "<tr><td>兵力</td><td>+" + fmt(aTroops) + "</td></tr>" +
+        "<tr><td>兵（予備へ）</td><td>+" + fmt(aTroops) + "</td></tr>" +
         "</table>" +
         (rawAwaySec > 8 * 3600 ? "<p>※不在中の生産の積算は、最大8時間分までです。</p>" : "") +
         "<p>不在の間に襲撃は発生していません。</p>";
