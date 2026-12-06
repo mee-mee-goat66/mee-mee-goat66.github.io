@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ステータスメーカー試作 v0.1 ― 天界・魂査定窓口</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+    background: linear-gradient(180deg, #fdf6ec 0%, #f3e8ff 45%, #dbeafe 100%);
+    color: #4a3f55;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    padding: 10px 14px 4px;
+    text-align: center;
+  }
+  header h1 { font-size: 15px; font-weight: 700; letter-spacing: .08em; }
+  header p { font-size: 11px; opacity: .75; margin-top: 2px; }
+  #stage { flex: 1; position: relative; min-height: 150px; }
+  #stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #status {
+    position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+    background: rgba(255,255,255,.75); border-radius: 999px;
+    padding: 4px 14px; font-size: 11px; white-space: nowrap;
+    pointer-events: none; z-index: 2;
+  }
+
+  /* ---------- 会話ウィンドウ（VN風・ステージ下部に重ねる） ---------- */
+  #dlg {
+    position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 5;
+    background: rgba(255,255,255,.97); border: 2px solid #7c5cbf; border-radius: 14px;
+    padding: 24px 14px 10px; display: none; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(90,60,140,.25);
+  }
+  #dlgName {
+    position: absolute; top: -13px; left: 12px;
+    background: #7c5cbf; color: #fff; border-radius: 999px;
+    padding: 3px 14px; font-size: 12px; font-weight: 700;
+  }
+  #dlgSkip {
+    position: absolute; top: -13px; right: 12px;
+    background: #fff; color: #7c5cbf; border: 2px solid #7c5cbf; border-radius: 999px;
+    padding: 2px 12px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  #dlgText { font-size: 15px; line-height: 1.7; min-height: 3.4em; white-space: pre-wrap; }
+  #dlgNext { text-align: right; color: #7c5cbf; font-size: 12px; animation: dlgBlink 1s infinite; }
+  @keyframes dlgBlink { 0%,100% { opacity: 1; } 50% { opacity: .15; } }
+
+  /* ---------- パネル（入力／結果） ---------- */
+  #panel {
+    padding: 10px 12px 12px;
+    background: rgba(255,255,255,.55);
+    max-height: 46%; overflow-y: auto;
+  }
+  #phaseInput label { font-size: 12px; font-weight: 700; color: #5b4a7a; display: block; margin-bottom: 6px; }
+  .inputRow { display: flex; gap: 8px; }
+  #nameInput {
+    flex: 1; min-width: 0; font-size: 16px; padding: 11px 12px;
+    border: 2px solid #c9b8e8; border-radius: 12px; background: #fff; color: #4a3f55;
+  }
+  .primaryBtn {
+    appearance: none; border: none; border-radius: 12px; cursor: pointer;
+    background: #7c5cbf; color: #fff; font-size: 14px; font-weight: 800;
+    padding: 11px 16px; white-space: nowrap;
+  }
+  .primaryBtn:disabled { opacity: .45; }
+  #inputNote { font-size: 11px; opacity: .7; margin-top: 6px; }
+  #inputError { font-size: 12px; color: #c0392b; font-weight: 700; margin-top: 6px; display: none; }
+
+  /* ---------- 査定書 ---------- */
+  #phaseResult { display: none; }
+  #cert {
+    position: relative; background: #fffdf6; border: 2px solid #c9a227; border-radius: 10px;
+    padding: 16px 14px 12px; box-shadow: 0 4px 14px rgba(120,90,20,.18);
+  }
+  .certCatch { text-align: center; font-size: 16px; font-weight: 800; color: #7c5cbf; margin-bottom: 8px; }
+  .certNameRow { display: flex; align-items: baseline; gap: 8px; border-bottom: 1px solid #e5d9ae; padding-bottom: 6px; }
+  .certNameRow .lbl, .certRow .lbl { font-size: 11px; color: #9a8a5f; white-space: nowrap; }
+  .certName { font-size: 18px; font-weight: 800; }
+  .stamp {
+    position: absolute; right: 10px; top: 30px; width: 62px; height: 62px;
+    border: 3px solid rgba(212,61,42,.8); border-radius: 50%; color: rgba(212,61,42,.9);
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    transform: rotate(-12deg); font-weight: 900; font-size: 12px; line-height: 1.25;
+    pointer-events: none;
+  }
+  .certSkill {
+    font-size: 30px; font-weight: 900; color: #d43d2a; text-align: center;
+    line-height: 1.25; margin: 12px 0 4px; word-break: break-all;
+  }
+  .certSkillLbl { text-align: center; font-size: 11px; color: #9a8a5f; }
+  .certRow { display: flex; gap: 8px; border-bottom: 1px dotted #d8cfae; padding: 7px 0; font-size: 13px; line-height: 1.5; }
+  .certRow .lbl { padding-top: 1px; }
+  .certRankRow { display: flex; align-items: center; gap: 10px; padding: 8px 0 2px; }
+  .certRank { font-size: 30px; font-weight: 900; color: #e9a400; line-height: 1; }
+  .bars { margin-top: 6px; }
+  .barRow { display: grid; grid-template-columns: 62px 1fr 18px; align-items: center; gap: 8px; font-size: 12px; margin: 5px 0; }
+  .bar { height: 12px; background: #efe9d8; border-radius: 999px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #b79ced, #7c5cbf); border-radius: 999px; }
+  .barRow.hiddenRow { border: 1.5px dashed #c9a227; border-radius: 8px; padding: 4px 6px; margin: 8px -6px 2px; background: #fff8e1; }
+  .barRow.hiddenRow .bar > i { background: linear-gradient(90deg, #f2cd5c, #e9a400); }
+  .barRow .num { text-align: right; font-weight: 800; }
+  .resultBtns { display: flex; gap: 8px; margin-top: 10px; }
+  .resultBtns button {
+    flex: 1; appearance: none; border-radius: 12px; padding: 11px 4px;
+    font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  #copyBtn { background: #7c5cbf; border: 2px solid #7c5cbf; color: #fff; }
+  #retryBtn { background: #fff; border: 2px solid #c9b8e8; color: #5b4a7a; }
+  #copyMsg { font-size: 12px; color: #2e7d32; font-weight: 700; margin-top: 6px; display: none; }
+
+  /* ---------- 発表演出 ---------- */
+  #reveal {
+    position: fixed; inset: 0; z-index: 50; display: none;
+    align-items: center; justify-content: center; overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, #fff8e1 0%, #f3e8ff 55%, #dbeafe 100%);
+    cursor: pointer;
+  }
+  #reveal .rays {
+    position: absolute; left: 50%; top: 42%; width: 160vmax; height: 160vmax;
+    transform: translate(-50%, -50%);
+    background: repeating-conic-gradient(from 0deg, rgba(255,199,44,.30) 0deg 9deg, rgba(255,199,44,0) 9deg 18deg);
+    animation: raySpin 16s linear infinite;
+  }
+  @keyframes raySpin { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }
+  #reveal .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  #reveal.show .flash { animation: flashAnim .55s ease-out; }
+  @keyframes flashAnim { 0% { opacity: 1; } 100% { opacity: 0; } }
+  .revealInner { position: relative; text-align: center; padding: 24px 18px; animation: revealPop .45s ease-out; }
+  @keyframes revealPop { 0% { transform: scale(.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .revealLbl { font-size: 13px; font-weight: 700; color: #7c5cbf; letter-spacing: .2em; }
+  .revealSkill { font-size: 38px; font-weight: 900; color: #d43d2a; line-height: 1.3; margin: 10px 0 6px; word-break: break-all; text-shadow: 0 2px 0 #fff; }
+  .revealRank { font-size: 20px; font-weight: 800; color: #4a3f55; }
+  .revealRank b { font-size: 44px; color: #e9a400; vertical-align: -6px; margin-left: 6px; }
+  .revealTap { margin-top: 18px; font-size: 12px; color: #7c5cbf; animation: dlgBlink 1.2s infinite; }
+
+  /* ---------- モデル切替・ポーズ（確認用） ---------- */
+  #versionbar {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    padding: 8px 10px 0;
+  }
+  #versionbar button {
+    appearance: none; border: 2px solid #d9c27a; background: #fffdf4;
+    border-radius: 999px; padding: 7px 2px; font-size: 12px; font-weight: 700;
+    color: #7a6420; cursor: pointer;
+  }
+  #versionbar button.active { background: #e9b949; border-color: #e9b949; color: #fff; }
+  nav {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+  }
+  nav button {
+    appearance: none; border: 2px solid #c9b8e8; background: #fff;
+    border-radius: 12px; padding: 8px 2px; font-size: 12px; font-weight: 700;
+    color: #5b4a7a; cursor: pointer; line-height: 1.3;
+  }
+  nav button small { display: block; font-size: 9px; font-weight: 400; opacity: .7; }
+  nav button.active { background: #7c5cbf; border-color: #7c5cbf; color: #fff; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+    "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3/lib/three-vrm.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<header>
+  <h1>天界・魂査定窓口（ステータスメーカー試作 v0.1）</h1>
+  <p>名前を申請すると、女神があなたの魂を査定します。</p>
+</header>
+<div id="stage">
+  <div id="status">モデル読み込み中…</div>
+  <div id="dlg">
+    <div id="dlgName">女神</div>
+    <button id="dlgSkip" type="button">スキップ ≫</button>
+    <div id="dlgText"></div>
+    <div id="dlgNext">▼ タップで次へ</div>
+  </div>
+</div>
+
+<div id="panel">
+  <div id="phaseInput">
+    <label for="nameInput">転生申請書 ― お名前</label>
+    <div class="inputRow">
+      <input id="nameInput" type="text" maxlength="30" placeholder="名前を入力" autocomplete="off">
+      <button id="startBtn" class="primaryBtn" type="button">査定を受ける</button>
+    </div>
+    <div id="inputError">名前を入力してください（女神が呆れています）</div>
+    <div id="inputNote">同じ名前なら、いつも同じ結果になります。</div>
+  </div>
+
+  <div id="phaseResult">
+    <div id="cert"></div>
+    <div class="resultBtns">
+      <button id="copyBtn" type="button">結果をコピー（X投稿用）</button>
+      <button id="retryBtn" type="button">もう一度</button>
+    </div>
+    <div id="copyMsg">コピーしました。そのままXに貼れます。</div>
+  </div>
+</div>
+
+<div id="reveal">
+  <div class="rays"></div>
+  <div class="flash"></div>
+  <div class="revealInner">
+    <div class="revealLbl">― 固有スキル 発表 ―</div>
+    <div class="revealSkill" id="revealSkill"></div>
+    <div class="revealRank">ランク<b id="revealRank"></b></div>
+    <div class="revealTap">タップで査定書を見る</div>
+  </div>
+</div>
+
+<div id="versionbar">
+  <button data-version="normal">通常版（テスト配置では省略）</button>
+  <button data-version="goddess" class="active">女神版（白＋金＋後光）</button>
+</div>
+<nav>
+  <button data-pose="normal">通常<small>ふつうに立つ</small></button>
+  <button data-pose="worship">拝む<small>両手を上げて</small></button>
+  <button data-pose="demure">清楚<small>手を合わせる</small></button>
+  <button data-pose="haughty" class="active">高慢<small>見下ろす</small></button>
+</nav>
+
+<script src="./gen.js"></script>
+<script src="./modeldata-1.js"></script><script src="./modeldata-2.js"></script><script src="./modeldata-3.js"></script><script src="./modeldata-4.js"></script><script src="./modeldata-5.js"></script><script src="./modeldata-6.js"></script><script src="./modeldata-7.js"></script><script src="./modeldata-8.js"></script><script src="./modeldata-9.js"></script><script src="./modeldata-10.js"></script><script src="./modeldata-11.js"></script><script src="./modeldata-12.js"></script><script src="./modeldata-13.js"></script><script src="./modeldata-14.js"></script><script src="./modeldata-15.js"></script><script src="./modeldata-16.js"></script><script src="./modeldata-17.js"></script><script src="./modeldata-18.js"></script><script src="./modeldata-19.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { VRM, VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+
+const stage = document.getElementById('stage');
+const statusEl = document.getElementById('status');
+const setStatus = (t) => { statusEl.textContent = t; };
+
+// ---------- renderer / scene / camera ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 50);
+camera.position.set(0, 1.28, 2.7);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.02, 0);
+controls.enablePan = false;
+controls.minDistance = 1.2;
+controls.maxDistance = 5;
+controls.minPolarAngle = 0.6;
+controls.maxPolarAngle = 1.75;
+controls.enableDamping = true;
+
+// 天界っぽい柔らかい光
+scene.add(new THREE.AmbientLight(0xfff4e0, 1.15));
+const key = new THREE.DirectionalLight(0xffffff, 1.6);
+key.position.set(1.5, 3, 2.5);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xcfe4ff, 0.9);
+rim.position.set(-2, 2, -2);
+scene.add(rim);
+
+// 床代わりの淡い円盤（ pedestal ）
+const pedestal = new THREE.Mesh(
+  new THREE.CircleGeometry(0.85, 48),
+  new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 })
+);
+pedestal.rotation.x = -Math.PI / 2;
+pedestal.position.y = 0.001;
+scene.add(pedestal);
+
+// 女神版専用：頭上に浮かぶ金の後光（コード描画。女神版のときだけ表示）
+const halo = new THREE.Group();
+const haloRing = new THREE.Mesh(
+  new THREE.TorusGeometry(0.17, 0.014, 12, 48),
+  new THREE.MeshBasicMaterial({ color: 0xffd76a })
+);
+halo.add(haloRing);
+const haloGlow = new THREE.Mesh(
+  new THREE.TorusGeometry(0.17, 0.03, 12, 48),
+  new THREE.MeshBasicMaterial({
+    color: 0xffe9a8, transparent: true, opacity: 0.35,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  })
+);
+halo.add(haloGlow);
+halo.visible = false;
+scene.add(halo);
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ---------- poses ----------
+// three-vrm の normalized bone に対する回転 (x, y, z) [rad]
+// ※ 実機未検証のため、角度の符号・量は要調整
+const D = Math.PI / 180;
+const POSES = {
+  normal: {
+    label: '通常',
+    bones: {
+      leftUpperArm:  { x: -5 * D,  y: 0, z: -68 * D },
+      rightUpperArm: { x: -5 * D,  y: 0, z:  68 * D },
+      leftLowerArm:  { x: -8 * D,  y: 0, z: -10 * D },
+      rightLowerArm: { x: -8 * D,  y: 0, z:  10 * D },
+      leftHand:      { x: 0, y: 0, z: -5 * D },
+      rightHand:     { x: 0, y: 0, z:  5 * D },
+      head:          { x: 0, y: 0, z: 0 },
+      neck:          { x: 0, y: 0, z: 0 },
+      chest:         { x: 0, y: 0, z: 0 },
+    },
+    expressions: { joy: 0, angry: 0, surprised: 0 },
+  },
+  worship: { // 両手を上げて拝む
+    label: '拝む',
+    bones: {
+      leftUpperArm:  { x: -10 * D, y: 0, z: 138 * D },
+      rightUpperArm: { x: -10 * D, y: 0, z: -138 * D },
+      leftLowerArm:  { x: -12 * D, y: 0, z: 18 * D },
+      rightLowerArm: { x: -12 * D, y: 0, z: -18 * D },
+      leftHand:      { x: -20 * D, y: 0, z: 0 },
+      rightHand:     { x: -20 * D, y: 0, z: 0 },
+      head:          { x: 16 * D, y: 0, z: 0 },
+      neck:          { x: 8 * D,  y: 0, z: 0 },
+      chest:         { x: 6 * D,  y: 0, z: 0 },
+    },
+    expressions: { joy: 0.35, angry: 0, surprised: 0.55 },
+  },
+  demure: { // 清楚に手を合わせる（高ステータス相手への掌返し）
+    label: '清楚',
+    bones: {
+      leftUpperArm:  { x: -22 * D, y: 0, z: -34 * D },
+      rightUpperArm: { x: -22 * D, y: 0, z:  34 * D },
+      leftLowerArm:  { x: -18 * D, y: 0, z: -128 * D },
+      rightLowerArm: { x: -18 * D, y: 0, z:  128 * D },
+      leftHand:      { x: -10 * D, y: 0, z: -18 * D },
+      rightHand:     { x: -10 * D, y: 0, z:  18 * D },
+      head:          { x: 9 * D, y: 0, z: 4 * D },
+      neck:          { x: 4 * D, y: 0, z: 2 * D },
+      chest:         { x: 3 * D, y: 0, z: 0 },
+    },
+    expressions: { joy: 0.75, angry: 0, surprised: 0 },
+  },
+  haughty: { // 見下ろして高慢（腕組み気味＋顎を上げる）
+    label: '高慢',
+    bones: {
+      leftUpperArm:  { x: -16 * D, y: 0, z: -52 * D },
+      rightUpperArm: { x: -16 * D, y: 0, z:  52 * D },
+      leftLowerArm:  { x: -30 * D, y: 0, z: -82 * D },
+      rightLowerArm: { x: -38 * D, y: 0, z:  88 * D },
+      leftHand:      { x: 0, y: 0, z: 0 },
+      rightHand:     { x: 0, y: 0, z: 0 },
+      head:          { x: -13 * D, y: 10 * D, z: 7 * D },
+      neck:          { x: -6 * D,  y: 5 * D,  z: 3 * D },
+      chest:         { x: -4 * D,  y: 0, z: 0 },
+    },
+    expressions: { joy: 0, angry: 0.35, surprised: 0 },
+  },
+};
+
+// ---------- VRM load ----------
+let vrm = null;
+let blinkName = null; // モデル側の実表情名（'Blink' 等）を保持する
+const boneNodes = {};       // boneName -> normalized bone node
+const currentPose = {};     // boneName -> {x,y,z}（補間用）
+let targetPose = POSES.haughty; // 待機中は高慢ポーズ
+const exprCurrent = { joy: 0, angry: 0, surprised: 0 };
+const exprNames = {};       // 論理名 -> モデル側の実際の表情名
+
+function findExpressionName(manager, candidates) {
+  if (!manager) return null;
+  const all = (manager.expressions || []).map((e) => e.expressionName || e.name);
+  for (const c of candidates) {
+    const hit = all.find((n) => n && n.toLowerCase() === c.toLowerCase());
+    if (hit) return hit;
+  }
+  return null;
+}
+
+const loader = new GLTFLoader();
+loader.register((parser) => new VRMLoaderPlugin(parser));
+
+let modelVersion = 'goddess'; // v0.1 は女神版が主役
+
+function disposeCurrentModel() {
+  if (!vrm) return;
+  scene.remove(vrm.scene);
+  if (VRMUtils.deepDispose) VRMUtils.deepDispose(vrm.scene);
+  vrm = null;
+  blinkName = null;
+  for (const k of Object.keys(boneNodes)) delete boneNodes[k];
+  for (const k of Object.keys(currentPose)) delete currentPose[k];
+  for (const k of Object.keys(exprNames)) delete exprNames[k];
+  halo.visible = false;
+}
+
+let _modelUrl = null;
+function getModelUrl() {
+  if (_modelUrl) return _modelUrl;
+  const b64 = window.MODEL_PARTS.join('');
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  _modelUrl = URL.createObjectURL(new Blob([bytes], { type: 'model/gltf-binary' }));
+  return _modelUrl;
+}
+
+function loadModel(file) {
+  disposeCurrentModel();
+  setStatus('モデル読み込み中…');
+  loader.load(
+  file,
+  (gltf) => {
+    vrm = gltf.userData.vrm;
+    // VRM 0.x は向きの補正が必要な場合がある
+    if (vrm.meta && vrm.meta.metaVersion === '0') {
+      VRMUtils.rotateVRM0(vrm);
+    }
+    VRMUtils.removeUnnecessaryVertices(gltf.scene);
+    VRMUtils.combineSkeletons(gltf.scene);
+    scene.add(vrm.scene);
+
+    const boneNames = [
+      'leftUpperArm', 'rightUpperArm', 'leftLowerArm', 'rightLowerArm',
+      'leftHand', 'rightHand', 'head', 'neck', 'chest',
+    ];
+    for (const name of boneNames) {
+      const node = vrm.humanoid.getNormalizedBoneNode(name);
+      if (node) {
+        boneNodes[name] = node;
+        currentPose[name] = { x: 0, y: 0, z: 0 };
+      }
+    }
+    // 初期ポーズ（待機＝高慢）を即時適用
+    applyPoseImmediate(targetPose);
+
+    // 表情名の解決（VRM0.x は 'Blink'/'Joy' 等の表記ゆれがあるため実名を探す）
+    const em = vrm.expressionManager;
+    blinkName = findExpressionName(em, ['blink', 'Blink', 'まばたき']);
+    exprNames.joy = findExpressionName(em, ['joy', 'Joy', 'fun', 'Fun']);
+    exprNames.angry = findExpressionName(em, ['angry', 'Angry']);
+    exprNames.surprised = findExpressionName(em, ['surprised', 'Surprised', 'surprise']);
+
+    halo.visible = (modelVersion === 'goddess');
+    setStatus('女神が待機中（ドラッグで回転できます）');
+  },
+  (progress) => {
+    if (progress.total > 0) {
+      setStatus('モデル読み込み中… ' + Math.round((progress.loaded / progress.total) * 100) + '%');
+    }
+  },
+  (error) => {
+    console.error(error);
+    setStatus('モデルの読み込みに失敗しました（モデルファイルを同じフォルダに置いてください）');
+  }
+  );
+}
+
+// ---------- version switching ----------
+const versionButtons = document.querySelectorAll('#versionbar button[data-version]');
+versionButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (btn.dataset.version === modelVersion) return;
+    versionButtons.forEach((b) => b.classList.toggle('active', b === btn));
+    modelVersion = btn.dataset.version;
+    if (modelVersion === 'normal') { setStatus('テスト配置では通常版モデルは省略しています（女神版のみ配信中）'); return; }
+    loadModel(getModelUrl());
+  });
+});
+loadModel(getModelUrl());
+
+function applyPoseImmediate(pose) {
+  for (const [name, rot] of Object.entries(pose.bones)) {
+    const node = boneNodes[name];
+    if (!node) continue;
+    node.rotation.set(rot.x, rot.y, rot.z);
+    currentPose[name] = { ...rot };
+  }
+}
+
+// ---------- pose switching（ボタン＆フロー共通） ----------
+const poseButtons = document.querySelectorAll('nav button[data-pose]');
+function setPose(poseKey) {
+  targetPose = POSES[poseKey] || POSES.normal;
+  poseButtons.forEach((b) => b.classList.toggle('active', b.dataset.pose === poseKey));
+}
+poseButtons.forEach((btn) => {
+  btn.addEventListener('click', () => setPose(btn.dataset.pose));
+});
+
+// ---------- blink ----------
+let blinkValue = 0;
+let nextBlinkAt = performance.now() + 1800;
+let blinkStart = -1;
+function updateBlink(now) {
+  if (!vrm || !blinkName) return;
+  if (blinkStart < 0 && now >= nextBlinkAt) blinkStart = now;
+  if (blinkStart >= 0) {
+    const t = (now - blinkStart) / 220; // 220ms で開閉
+    if (t >= 1) {
+      blinkValue = 0;
+      blinkStart = -1;
+      nextBlinkAt = now + 1600 + Math.random() * 3200;
+    } else {
+      blinkValue = Math.sin(Math.min(t, 1) * Math.PI);
+    }
+  }
+  vrm.expressionManager.setValue(blinkName, blinkValue);
+}
+
+// ---------- main loop ----------
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const delta = clock.getDelta();
+  const now = performance.now();
+
+  if (vrm) {
+    // ポーズ補間
+    const k = 1 - Math.exp(-7 * delta);
+    for (const [name, target] of Object.entries(targetPose.bones)) {
+      const node = boneNodes[name];
+      const cur = currentPose[name];
+      if (!node || !cur) continue;
+      cur.x += (target.x - cur.x) * k;
+      cur.y += (target.y - cur.y) * k;
+      cur.z += (target.z - cur.z) * k;
+      node.rotation.set(cur.x, cur.y, cur.z);
+    }
+    // 表情補間
+    const em = vrm.expressionManager;
+    if (em) {
+      for (const key of Object.keys(exprCurrent)) {
+        const target = (targetPose.expressions && targetPose.expressions[key]) || 0;
+        exprCurrent[key] += (target - exprCurrent[key]) * k;
+        const realName = exprNames[key];
+        if (realName) em.setValue(realName, THREE.MathUtils.clamp(exprCurrent[key], 0, 1));
+      }
+    }
+    updateBlink(now);
+    vrm.update(delta);
+
+    // 後光を頭ボーンに追随させる（女神版のみ表示）
+    if (halo.visible && boneNodes.head) {
+      const headPos = new THREE.Vector3();
+      boneNodes.head.getWorldPosition(headPos);
+      halo.position.set(headPos.x, headPos.y + 0.30, headPos.z);
+      halo.rotation.set(1.15, now * 0.0006, 0); // 少し傾けてゆっくり回す
+      const s = 1 + Math.sin(now * 0.002) * 0.05; // ほのかな脈動
+      halo.scale.setScalar(s);
+    }
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+// ============================================================
+// 診断フロー（申請 → 会話 → 発表 → 査定書）
+// 生成は gen.js の StatusGen（名前ハッシュで決定的・実行時AIなし）
+// ============================================================
+const $ = (id) => document.getElementById(id);
+const nameInput = $('nameInput');
+const startBtn = $('startBtn');
+const inputError = $('inputError');
+const phaseInput = $('phaseInput');
+const phaseResult = $('phaseResult');
+const dlg = $('dlg');
+const dlgText = $('dlgText');
+const dlgSkip = $('dlgSkip');
+const reveal = $('reveal');
+let currentResult = null;
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+
+// ---------- タイプライター会話 ----------
+const talk = { lines: [], idx: 0, timer: null, typing: false, onDone: null };
+
+function talkShowLine() {
+  const line = talk.lines[talk.idx];
+  if (!line) { talkFinish(); return; }
+  setPose(line.pose || 'normal');
+  talk.typing = true;
+  dlgText.textContent = '';
+  let i = 0;
+  clearInterval(talk.timer);
+  talk.timer = setInterval(() => {
+    i++;
+    dlgText.textContent = line.text.slice(0, i);
+    if (i >= line.text.length) {
+      clearInterval(talk.timer);
+      talk.typing = false;
+    }
+  }, 28);
+}
+function talkNext() {
+  const line = talk.lines[talk.idx];
+  if (talk.typing) { // タイピング中タップ＝全文表示
+    clearInterval(talk.timer);
+    talk.typing = false;
+    dlgText.textContent = line.text;
+    return;
+  }
+  talk.idx++;
+  if (talk.idx >= talk.lines.length) talkFinish();
+  else talkShowLine();
+}
+function talkFinish() {
+  clearInterval(talk.timer);
+  talk.typing = false;
+  dlg.style.display = 'none';
+  const cb = talk.onDone;
+  talk.onDone = null;
+  if (cb) cb();
+}
+function talkStart(lines, onDone) {
+  talk.lines = lines;
+  talk.idx = 0;
+  talk.onDone = onDone;
+  dlg.style.display = 'block';
+  talkShowLine();
+}
+dlg.addEventListener('click', talkNext);
+dlgSkip.addEventListener('click', (e) => { e.stopPropagation(); talkFinish(); });
+
+// ---------- 発表演出 ----------
+function showReveal(result) {
+  $('revealSkill').textContent = result.skillName;
+  $('revealRank').textContent = result.rank;
+  setPose(result.rank === 'SS' ? 'worship' : (result.rank === 'S' ? 'demure' : 'normal'));
+  reveal.classList.remove('show');
+  reveal.style.display = 'flex';
+  void reveal.offsetWidth; // アニメーション再発火
+  reveal.classList.add('show');
+}
+reveal.addEventListener('click', () => {
+  reveal.style.display = 'none';
+  showCertificate(currentResult);
+});
+
+// ---------- 査定書 ----------
+function barRow(label, value, hidden) {
+  return '<div class="barRow' + (hidden ? ' hiddenRow' : '') + '">'
+    + '<div>' + escapeHtml(label) + '</div>'
+    + '<div class="bar"><i style="width:' + (value / 5 * 100) + '%"></i></div>'
+    + '<div class="num">' + value + '</div></div>';
+}
+function showCertificate(r) {
+  if (!r) return;
+  const defs = window.StatusGen.STAT_DEFS;
+  let bars = defs.map((d) => barRow(d.label, r.stats[d.key], false)).join('');
+  if (r.hidden) bars += barRow(r.hidden.label, r.hidden.value, true);
+  $('cert').innerHTML =
+    '<div class="certCatch">' + escapeHtml(r.catchCopy) + '</div>'
+    + '<div class="stamp">天界<br>認定</div>'
+    + '<div class="certNameRow"><span class="lbl">氏名</span><span class="certName">' + escapeHtml(r.name) + '</span></div>'
+    + '<div class="certSkillLbl">固有スキル</div>'
+    + '<div class="certSkill">' + escapeHtml(r.skillName) + '</div>'
+    + '<div class="certRow"><span class="lbl">能力</span><span>' + escapeHtml(r.abilityText) + '</span></div>'
+    + '<div class="certRow"><span class="lbl">肩書き</span><span>' + escapeHtml(r.role) + '</span></div>'
+    + '<div class="certRow"><span class="lbl">特徴</span><span>' + escapeHtml(r.trait) + '</span></div>'
+    + '<div class="certRow"><span class="lbl">処方箋</span><span>' + escapeHtml(r.prescription) + '</span></div>'
+    + '<div class="certRankRow"><span class="lbl">ランク</span><span class="certRank">' + escapeHtml(r.rank) + '</span></div>'
+    + '<div class="bars">' + bars + '</div>';
+  phaseInput.style.display = 'none';
+  phaseResult.style.display = 'block';
+  $('copyMsg').style.display = 'none';
+  setPose(r.isAllLow || r.rank === 'SS' || r.rank === 'S' ? 'demure' : 'normal');
+  setStatus('査定書を発行しました');
+}
+
+// ---------- フロー制御 ----------
+function startAssessment() {
+  const name = nameInput.value.trim();
+  if (!name) {
+    inputError.style.display = 'block';
+    setPose('haughty');
+    return;
+  }
+  inputError.style.display = 'none';
+  currentResult = window.StatusGen.generate(name);
+  startBtn.disabled = true;
+  phaseResult.style.display = 'none';
+  phaseInput.style.display = 'block';
+  setStatus('査定中…');
+  talkStart(currentResult.dialogue, () => {
+    startBtn.disabled = false;
+    showReveal(currentResult);
+  });
+}
+startBtn.addEventListener('click', startAssessment);
+nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') startAssessment(); });
+
+$('copyBtn').addEventListener('click', async () => {
+  if (!currentResult) return;
+  const text = currentResult.shareText;
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    ok = true;
+  } catch (e) {
+    // フォールバック（古いブラウザ・権限なし環境向け）
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    document.body.removeChild(ta);
+  }
+  $('copyMsg').style.display = 'block';
+  $('copyMsg').textContent = ok ? 'コピーしました。そのままXに貼れます。' : 'コピーに失敗しました：' + text;
+});
+$('retryBtn').addEventListener('click', () => {
+  phaseResult.style.display = 'none';
+  phaseInput.style.display = 'block';
+  currentResult = null;
+  setPose('haughty');
+  setStatus('女神が待機中');
+  nameInput.focus();
+});
+</script>
+</body>
+</html>
