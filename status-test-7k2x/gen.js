@@ -303,8 +303,74 @@ hidden: { label: '自由の翼', value: 5},
 pose: 'demure',
 line: '無職、ね。ふふ、肩書きに縛られない、自由な魂ということね。',
 },
+'転生者': {
+enabled: true,
+hidden: { label: '転生者の貫禄', value: 5},
+pose: 'normal',
+line: '転生者、ね。ふふ、この窓口の常連の肩書きだわ。手続きは慣れているはずよね。',
+},
+'最強': {
+enabled: true,
+hidden: { label: '最強の称号', value: 5},
+pose: 'demure',
+line: '「最強」と名乗る魂……！ ふふ、転生の間ではまず丁寧に扱う決まりなの。',
+},
+'無敵': {
+enabled: true,
+hidden: { label: '無敵の加護', value: 5},
+pose: 'demure',
+line: '無敵、ですって？ ……まあ、その自信に見合う許可を考えてあげる。',
+},
+'ざまぁ': {
+enabled: true,
+hidden: { label: 'ざまぁの因果', value: 5},
+pose: 'haughty',
+line: '『ざまぁ』……ふん、その言葉、因果が巡る響きがするわね。転生先では気をつけなさい。',
+},
+'神様': {
+enabled: true,
+hidden: { label: '神格', value: 5},
+forceRank: 'SS',
+pose: 'worship',
+line: 'か、神様……！？ わたくし、転生の間の女神でございます。……ど、どうぞこちらへ。',
+},
 };
-// ルール型エッグ（回文・長文）。優先度は 完全一致 > 回文 > 長文。
+// キーワード型エッグ（部分一致）。名前にキーワードを含むと女神が特別な反応をする。
+// 配列の並び順がそのまま優先度（具体的な語ほど先に置く。「魔王」は「王」より先、
+// 「神」は最も汎用的なので最後）。該当時は通常の名前読み上げ台詞をこの台詞に差し替える
+// （replaceNameLine は detectEgg が付与する）。{name} は名前に置換される。
+var KEYWORD_EGGS = [
+{ keyword: 'ドラゴン', hidden: { label: '竜の威厳', value: 5}, pose: 'demure',
+line: '「{name}」……ドラゴン、ですって？ 竜を名乗る魂は久しぶりね。……少し、丁寧に扱ってあげる。'},
+{ keyword: 'スライム', hidden: { label: 'ぷるぷる度', value: 5}, pose: 'demure',
+line: '「{name}」……スライム？ ふふ、最弱の名乗りね。……でも、ぷるぷるした魂は、嫌いじゃないわ。'},
+{ keyword: '魔王', hidden: { label: '魔王の威圧', value: 5}, pose: 'haughty',
+line: '「{name}」……魔王、ですって？ ふ、ふん！ 転生の間で暴れる気なら、許可は出さないわよ！'},
+{ keyword: '勇者', hidden: { label: '勇者の資質', value: 5}, pose: 'demure',
+line: '「{name}」……勇者を名乗る魂ね。ふふ、転生の間では一番モテる肩書きよ。期待してあげる。'},
+{ keyword: '賢者', hidden: { label: '知恵の輝き', value: 5}, pose: 'normal',
+line: '「{name}」……賢者、ね。物知りな魂は申請書も読みやすいはず。……期待してるわよ。'},
+{ keyword: '天使', hidden: { label: '天使の羽根', value: 5}, pose: 'demure',
+line: '「{name}」……天使？ 同業者じゃない。……まあ、身内みたいなものね。丁寧に扱ってあげる。'},
+{ keyword: '悪魔', hidden: { label: '悪魔の魅力', value: 5}, pose: 'haughty',
+line: '「{name}」……悪魔、ですって？ ふん、天界の窓口に悪魔が来るなんて、図々しい魂ね。'},
+{ keyword: '主人公', hidden: { label: '主人公補正', value: 5}, pose: 'normal',
+line: '「{name}」……主人公、と自分で名乗るのね。ふふ、その自信、嫌いじゃないわ。'},
+{ keyword: 'チート', hidden: { label: '規格外の気配', value: 5}, pose: 'normal',
+line: '「{name}」……チート、ですって？ 規格外は天界の規則で別枠審査よ。……ふん、面白いじゃない。'},
+{ keyword: '転生', hidden: { label: '転生者の貫禄', value: 5}, pose: 'normal',
+line: '「{name}」……転生を名乗る魂ね。ふふ、この窓口の意味、よく分かっているじゃない。'},
+{ keyword: '姫', hidden: { label: '高貴な気品', value: 5}, pose: 'demure',
+line: '「{name}」……あら、お姫様？ それならこちらも、それなりの作法でお迎えするわ。'},
+{ keyword: '猫', hidden: { label: 'にゃん度', value: 5}, pose: 'demure',
+line: '「{name}」……猫、ですって？ ふふ、猫の魂は気まぐれだけど……撫でたくなるのよね。'},
+{ keyword: '王', hidden: { label: '王者の風格', value: 5}, pose: 'demure',
+line: '「{name}」……王を名乗る魂ね。ふん、転生の間では平民も王も同じ列。……でも、少しだけ丁寧にしてあげる。'},
+{ keyword: '神', hidden: { label: '神格の気配', value: 5}, pose: 'worship',
+line: '「{name}」……神、という字が入っているわね。……失礼のないよう、扱わせていただくわ。'},
+];
+// ルール型エッグ（回文・長文）。優先度は 完全一致 > キーワード部分一致 > 回文 > 長文。
+// 複数該当した場合は、優先度が一番高いものだけが発動する。
 var EGG_RULES = [
 {
 id: 'palindrome', enabled: true,
@@ -330,6 +396,18 @@ function detectEgg(name) {
 if (Object.prototype.hasOwnProperty.call(EASTER_EGGS, name)) {
 var e = EASTER_EGGS[name];
 if (e.enabled) return Object.assign({ id: 'exact:' + name}, e);
+}
+for (var k = 0; k < KEYWORD_EGGS.length; k++) {
+var kw = KEYWORD_EGGS[k];
+if (name.indexOf(kw.keyword) !== -1) {
+return {
+id: 'keyword:' + kw.keyword,
+hidden: kw.hidden,
+pose: kw.pose,
+line: kw.line.replace('{name}', name),
+replaceNameLine: true,
+};
+}
 }
 for (var i = 0; i < EGG_RULES.length; i++) {
 var r = EGG_RULES[i];
@@ -411,21 +489,23 @@ var role = isAllLow? pick(rng, RESCUE_ROLES): pick(rng, ROLES);
 var catchCopy = isAllLow? pick(rng, RESCUE_CATCHES): pick(rng, CATCH_COPIES);
 var hidden = egg? egg.hidden: (isAllLow? { label: '温存の才', value: 5}: null);
 
-// 女神の会話（導入→エッグ→反応→締め）
+// 女神の会話（名前確認→死因確認→エッグ→反応→締め）
+// ※ ページを開いた直後の導入台詞は index.html 側の導入シーンが担当する。
+// キーワード型エッグ該当時は、名前読み上げ台詞そのものを専用台詞に差し替える。
 var dialogue = [];
-dialogue.push({
-text: '転生の間へようこそ。……あら、転生の申請？ 忙しい日だったのに。',
-pose: 'haughty',
-});
+if (egg && egg.replaceNameLine) {
+dialogue.push({ text: egg.line, pose: egg.pose || 'normal'});
+} else {
 dialogue.push({
 text: '申請書は受け取ったわ。「' + name + '」ね。……ふん、悪くない名前じゃない。',
 pose: 'normal',
 });
+}
 dialogue.push({
 text: '前世の死因を確認するわね。……「' + deathCause + '」。ふん、まあ、よくある死に方よ。油断は禁物、とだけ言っておくわ。',
 pose: 'normal',
 });
-if (egg) dialogue.push({ text: egg.line, pose: egg.pose || 'normal'});
+if (egg && !egg.replaceNameLine) dialogue.push({ text: egg.line, pose: egg.pose || 'normal'});
 if (isAllLow) {
 dialogue.push({ text: pick(rng, RESCUE_LINES), pose: 'demure'});
 } else {
@@ -471,6 +551,7 @@ generate: generate,
 fnv1a: fnv1a,
 detectEgg: detectEgg,
 EASTER_EGGS: EASTER_EGGS,
+KEYWORD_EGGS: KEYWORD_EGGS,
 EGG_RULES: EGG_RULES,
 STAT_DEFS: STAT_DEFS,
 POOLS: {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ステータスメーカー試作 v0.2 ― 転生の間</title>
+<title>ステータスメーカー試作 v0.3 ― 転生の間</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { height: 100%; overflow: hidden; }
@@ -211,8 +211,8 @@
 </head>
 <body>
 <header>
-  <h1>転生の間（ステータスメーカー試作 v0.2）</h1>
-  <p>名前を申請すると、女神があなたの転生先を決めます。</p>
+  <h1>転生の間（ステータスメーカー試作 v0.3）</h1>
+  <p>女神の話を聞いてから、転生許可を申請してください。</p>
 </header>
 <div id="stage">
   <div class="pillars"><i></i><i></i><i></i><i></i><i></i></div>
@@ -227,7 +227,7 @@
 </div>
 
 <div id="panel">
-  <div id="phaseInput">
+  <div id="phaseInput" style="display:none">
     <label for="nameInput">転生申請書 ― お名前</label>
     <div class="inputRow">
       <input id="nameInput" type="text" maxlength="30" placeholder="名前を入力" autocomplete="off">
@@ -436,7 +436,7 @@ function findExpressionName(manager, candidates) {
 const loader = new GLTFLoader();
 loader.register((parser) => new VRMLoaderPlugin(parser));
 
-let modelVersion = 'goddess'; // v0.2 も女神版が主役
+let modelVersion = 'goddess'; // v0.3 も女神版が主役
 
 function disposeCurrentModel() {
   if (!vrm) return;
@@ -787,6 +787,27 @@ $('retryBtn').addEventListener('click', () => {
   setStatus('女神が待機中');
   nameInput.focus();
 });
+
+// ---------- 導入シーン（v0.3：ページを開くとまず女神の会話から始まる） ----------
+// 転生テンプレの流れ（死後の世界への到着→女神との対面→申請）に寄せた導入台詞。
+// 会話が終わる（またはスキップされる）と転生申請書（名前入力欄）が現れる。
+const INTRO_LINES = [
+  { text: 'あら、また転生希望者？ ……ふん、いいわ。ここが転生の間。死んだ魂が次の世界へ行く前に、転生許可を受け取る場所よ。', pose: 'haughty' },
+  { text: '担当はわたくし、天界の女神。……あんた、前世ではもう死んでいるのよ。自覚はある？ なくても構わないけど。', pose: 'normal' },
+  { text: '転生するには、まず許可がいるの。そのための申請書よ。名前を書けば、あんたの死因と転生先を、わたくしが決めてあげる。', pose: 'normal' },
+  { text: 'さあ、転生申請書に名前を書きなさい。それが天界の決まりよ。……大丈夫、字が汚くても読んであげる。', pose: 'haughty' },
+];
+function startIntro() {
+  phaseInput.style.display = 'none';
+  phaseResult.style.display = 'none';
+  setPose('haughty');
+  talkStart(INTRO_LINES, () => {
+    phaseInput.style.display = 'block';
+    setStatus('転生申請書に名前を書いてください');
+    nameInput.focus();
+  });
+}
+startIntro();
 </script>
 </body>
 </html>
