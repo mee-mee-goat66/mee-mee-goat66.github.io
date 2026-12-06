@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ドット絵AI鑑定RPG 試作v0.1.1（非公開テスト）</title>
+<title>ドット絵AI鑑定RPG 試作v0.1.2（非公開テスト）</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; background:#171a26; color:#eef; font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif; }
@@ -58,7 +58,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>🎨 ドット絵AI鑑定RPG <span style="font-size:12px;color:#9fb">試作 v0.1.1・非公開テスト</span></h1>
+  <h1>🎨 ドット絵AI鑑定RPG <span style="font-size:12px;color:#9fb">試作 v0.1.2・非公開テスト</span></h1>
   <div class="sub">自分で描いたドット絵を、<b>あなたの端末の中のAI</b>が鑑定します（絵は端末の外に出ません）。<br>種族・レアリティ・名前・紐付け職業が決まったら、そのままバトルへ。</div>
 
   <div class="panel">
@@ -302,14 +302,16 @@ function injectScript(src){
   });
 }
 async function loadTransformers(){
-  if(window.Transformers) return window.Transformers;
+  const G = ()=> window.transformers || window.Transformers || null;
+  if(G()) return G();
   const mirrors = [
     "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js",
-    "https://unpkg.com/@xenova/transformers@2.17.2/dist/transformers.min.js"
+    "https://unpkg.com/@xenova/transformers@2.17.2/dist/transformers.min.js",
+    "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2"
   ];
   let lastErr = null;
   for(const m of mirrors){
-    try { await injectScript(m); if(window.Transformers) return window.Transformers; }
+    try { await injectScript(m); if(G()) return G(); lastErr = new Error("scriptは読めたがグローバル未定義: " + m); }
     catch(e){ lastErr = e; }
   }
   throw lastErr || new Error("Transformersの読み込みに失敗");
