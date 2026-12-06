@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ドット絵AI鑑定RPG 試作v0.1.2（非公開テスト）</title>
+<title>ドット絵AI鑑定RPG 試作v0.1.3（非公開テスト）</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; background:#171a26; color:#eef; font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif; }
@@ -58,7 +58,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>🎨 ドット絵AI鑑定RPG <span style="font-size:12px;color:#9fb">試作 v0.1.2・非公開テスト</span></h1>
+  <h1>🎨 ドット絵AI鑑定RPG <span style="font-size:12px;color:#9fb">試作 v0.1.3・非公開テスト</span></h1>
   <div class="sub">自分で描いたドット絵を、<b>あなたの端末の中のAI</b>が鑑定します（絵は端末の外に出ません）。<br>種族・レアリティ・名前・紐付け職業が決まったら、そのままバトルへ。</div>
 
   <div class="panel">
@@ -295,39 +295,43 @@ const SPECIES = [
 let clipPipe = null, clipMode = "";
 const aiStatus = document.getElementById("aiStatus"), aiBarWrap = document.getElementById("aiBarWrap"), aiBar = document.getElementById("aiBar");
 function setStatus(t){ aiStatus.textContent = t; }
-function injectScript(src){
-  return new Promise((res, rej)=>{
-    const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = ()=>rej(new Error("script load failed: " + src));
-    document.head.appendChild(s);
-  });
-}
-async function loadTransformers(){
-  const G = ()=> window.transformers || window.Transformers || null;
-  if(G()) return G();
-  const mirrors = [
-    "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js",
-    "https://unpkg.com/@xenova/transformers@2.17.2/dist/transformers.min.js",
-    "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2"
-  ];
-  let lastErr = null;
-  for(const m of mirrors){
-    try { await injectScript(m); if(G()) return G(); lastErr = new Error("scriptは読めたがグローバル未定義: " + m); }
-    catch(e){ lastErr = e; }
-  }
-  throw lastErr || new Error("Transformersの読み込みに失敗");
-}
 async function loadClip(){
   if(clipPipe) return clipPipe;
-  const T = await loadTransformers();
-  T.env.allowLocalModels = false;
-  if(T.env.backends && T.env.backends.onnx && T.env.backends.onnx.wasm){
-    T.env.backends.onnx.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/";
-  }
   const onProg = e=>{ if(e && e.status==="progress" && e.progress!=null){ aiBarWrap.style.display="block"; aiBar.style.width = Math.round(e.progress)+"%"; setStatus("AIモデル読み込み中… " + (e.file||"") + " " + Math.round(e.progress) + "%（あなたの端末に保存されます）"); } };
-  clipPipe = await T.pipeline("zero-shot-image-classification", "Xenova/clip-vit-base-patch32", { progress_callback:onProg });
-  clipMode = "WASM";
-  aiBarWrap.style.display="none";
-  return clipPipe;
+  const candidates = [
+    { url:"https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3/dist/transformers.min.js", ver:3 },
+    { url:"https://unpkg.com/@huggingface/transformers@3.3.3/dist/transformers.min.js", ver:3 },
+    { url:"https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js", ver:2 },
+    { url:"https://unpkg.com/@xenova/transformers@2.17.2/dist/transformers.min.js", ver:2 }
+  ];
+  let lastErr = null;
+  for(const c of candidates){
+    try {
+      setStatus("AIライブラリを読み込んでいます…（" + c.url.split("/npm/")[1].split("/dist")[0] + "）");
+      const T = await import(c.url);
+      if(!T || typeof T.pipeline !== "function") throw new Error("pipeline未定義");
+      if(c.ver === 2 && T.env && T.env.backends && T.env.backends.onnx && T.env.backends.onnx.wasm){
+        T.env.backends.onnx.wasm.wasmPaths = c.url.replace(/[^/]+$/, "");
+      }
+      if(c.ver === 3){
+        try {
+          clipPipe = await T.pipeline("zero-shot-image-classification", "Xenova/clip-vit-base-patch32", { device:"webgpu", dtype:"q8", progress_callback:onProg });
+          clipMode = "WebGPU(v3)";
+        } catch(eWeb){
+          clipPipe = await T.pipeline("zero-shot-image-classification", "Xenova/clip-vit-base-patch32", { dtype:"q8", progress_callback:onProg });
+          clipMode = "WASM(v3)";
+        }
+      } else {
+        clipPipe = await T.pipeline("zero-shot-image-classification", "Xenova/clip-vit-base-patch32", { progress_callback:onProg });
+        clipMode = "WASM(v2)";
+      }
+      aiBarWrap.style.display = "none";
+      return clipPipe;
+    } catch(e){
+      lastErr = new Error("[" + c.url.split("/npm/")[1].split("/dist")[0] + "] " + (e && e.message ? e.message.slice(0,140) : e));
+    }
+  }
+  throw lastErr || new Error("AIライブラリの読み込みに失敗");
 }
 async function clipSpecies(){
   const pipe = await loadClip();
